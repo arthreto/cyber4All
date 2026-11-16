@@ -14,9 +14,9 @@
         <?php foreach ($themes as $theme): ?>
             <?php
             if ($mode == 'entrainement') {
-                $url = base_url('apprend');
+                $url = base_url('apprend/'. $theme->id);
             } else {
-                $url = base_url('exerce');
+                $url = base_url('exerce/'. $theme->id);
             }
             ?>
             <?= anchor($url,

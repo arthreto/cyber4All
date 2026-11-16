@@ -48,10 +48,15 @@ $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
 });
 //Gestion de l'espace des Flashcard
-$routes->get('/selectionMode', 'FlashcardController::selection');
-$routes->get('choisirMode/(:segment)', 'FlashcardController::choisirMode/$1');
-$routes->get('/selectionTheme', 'FlashcardController::theme');
-$routes->get('/exerce', 'FlashcardController::sexercer');
-$routes->get('/apprend', 'FlashcardController::apprendre');
+$routes->get('/selectionMode', 'FlashCard\FlashcardController::selection');
+$routes->get('choisirMode/(:segment)', 'FlashCard\FlashcardController::choisirMode/$1');
+$routes->get('selectionTheme', 'FlashCard\FlashcardController::theme');
+
+// Mode entraînement
+$routes->match(['get', 'post'], 'apprend/(:num)', 'FlashCard\FlashcardController::apprendre/$1');
+
+// Mode exercice
+$routes->get('exerce', 'FlashcardController::sexercer');
+
 
 
