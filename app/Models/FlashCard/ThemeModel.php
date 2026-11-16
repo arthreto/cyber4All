@@ -47,6 +47,17 @@ class ThemeModel extends Model
         }
         return $result;
     }
+    function getVerifieMot($idCard)
+    {
+        $db = db_connect('default2');
+
+        return $db->table('verifie_mots vm')
+            ->select('mc.id, mc.mot')
+            ->join('mots_cle mc', 'mc.id = vm.id_mots_cle')
+            ->where('vm.id_card', $idCard)
+            ->get()
+            ->getResult();
+    }
     function getQuestionParId($idCard)
     {
         $result = false;
@@ -60,5 +71,36 @@ class ThemeModel extends Model
         }
         return $result;
     }
+    function getMotsCarte($idCard)
+    {
+        $db = db_connect('default2');
+
+        return $db->table('verifie_mots vm')
+            ->select('mc.id, mc.mot as libelle')
+            ->join('mots_cle mc', 'mc.id = vm.id_mots_cle')
+            ->where('vm.id_card', $idCard)
+            ->limit(8)
+            ->get()
+            ->getResult();
+    }
+    function getMotsAleatoires($idCarte)
+    {
+        $db = db_connect('default2');
+
+        return $db->table('mots_cle')
+            ->orderBy('RAND()')
+            ->get()
+            ->getResult();
+    }
+    public function getTousLesMots()
+    {
+        $db = db_connect('default2');
+
+        return $db->table('mots_cle')
+            ->select('id, mot')
+            ->get()
+            ->getResult();
+    }
+
 }
 

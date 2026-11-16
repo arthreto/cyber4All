@@ -56,7 +56,7 @@ $routes->get('selectionTheme', 'FlashCard\FlashcardController::theme');
 $routes->match(['get', 'post'], 'apprend/(:num)', 'FlashCard\FlashcardController::apprendre/$1');
 
 // Mode exercice
-$routes->get('exerce', 'FlashcardController::sexercer');
+$routes->match(['get', 'post'], 'exerce/(:num)', 'FlashCard\FlashcardController::sexercer/$1');
 
 
 

@@ -1,0 +1,271 @@
+/* =========================================================
+   Page "Exercice" — fichier COMPLET et autonome
+   À lier dans le <head>, APRÈS ton CSS global.
+   ========================================================= */
+
+
+
+/* ---------- Lien retour ---------- */
+.exo-page a.exo-page__retour {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: fit-content;
+    margin: 0 auto 70px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted, #6b6b6b);
+    text-decoration: none !important;
+    transition: color .2s ease;
+}
+
+.exo-page a.exo-page__retour:hover {
+    color: var(--text, #141414);
+}
+
+/* ---------- En-tête ---------- */
+.exo-page .exo-page__entete {
+    margin: 0 0 44px;
+}
+
+.exo-page .exo-page__surtitre {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 0 28px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted, #6b6b6b);
+}
+
+.exo-page .exo-page__surtitre::before {
+    content: "";
+    width: 44px;
+    height: 1px;
+    background: var(--text, #141414);
+}
+
+.exo-page .exo-page__titre {
+    margin: 0 0 28px;
+    padding: 0;
+    font-size: clamp(40px, 6vw, 88px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -3px;
+    text-align: left;
+    text-transform: none;
+    color: var(--text, #141414);
+}
+
+.exo-page .exo-page__consigne {
+    margin: 0;
+    max-width: 820px;
+    font-size: 20px;
+    line-height: 1.6;
+    text-align: left;
+    color: var(--muted, #6b6b6b);
+}
+
+/* ---------- Carte de l'exercice (formulaire) ---------- */
+.exo-page form.exo {
+    box-sizing: border-box;
+    padding: 72px 72px 64px;
+    background: #fbfbf9;
+    border: 1px solid var(--border, #d9d9d7);
+    border-radius: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .04);
+}
+
+.exo-page .exo__etiquette {
+    margin: 0 0 22px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted, #6b6b6b);
+}
+
+.exo-page .exo__question {
+    margin: 0;
+    max-width: 18em;
+    font-size: clamp(32px, 4.5vw, 68px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -2.5px;
+    text-align: left;
+    text-transform: none;
+    color: var(--text, #141414);
+}
+
+.exo-page .exo__separateur {
+    height: 1px;
+    margin: 64px 0 56px;
+    background: var(--border, #d9d9d7);
+}
+
+/* ---------- Mots-clés (pastilles) ---------- */
+.exo-page .exo__mots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 0 56px;
+}
+
+.exo-page label.exo__mot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 20px 26px;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--text, #141414);
+    background: #f1f1ef;
+    border: 1px solid var(--border, #d9d9d7);
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.exo-page label.exo__mot:hover {
+    border-color: #bdbdba;
+    background: #ebebe9;
+}
+
+/* la case est cachée : c'est la pastille qui sert de bouton */
+.exo-page .exo__input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* pastille cochée */
+.exo-page label.exo__mot:has(.exo__input:checked) {
+    background: var(--text, #141414);
+    border-color: var(--text, #141414);
+    color: #fff;
+}
+
+.exo-page label.exo__mot:has(.exo__input:focus-visible) {
+    outline: 2px solid var(--text, #141414);
+    outline-offset: 3px;
+}
+
+/* ---------- Après validation ---------- */
+.exo-page label.exo__mot:has(.exo__input:disabled) {
+    cursor: default;
+}
+
+.exo-page label.exo__mot--juste,
+.exo-page label.exo__mot--juste:has(.exo__input:checked) {
+    background: #e3f1e8;
+    border-color: #2f7d4f;
+    color: #1d5a37;
+}
+
+.exo-page label.exo__mot--faux,
+.exo-page label.exo__mot--faux:has(.exo__input:checked) {
+    background: #f6e3e1;
+    border-color: #b3261e;
+    color: #8a1c15;
+}
+
+.exo-page label.exo__mot--manque {
+    background: #fff3cd;
+    border: 1px dashed #ff9800;
+    color: #e65100;
+}
+
+.exo-page .exo__message {
+    margin: 0 0 32px;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.exo-page .exo__message--juste { color: #1d5a37; }
+.exo-page .exo__message--faux  { color: #8a1c15; }
+
+/* ---------- Bouton "Valider ma réponse" ---------- */
+.exo-page .exo__valider {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    padding: 26px 30px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    background: #b5b5b3;                 /* grisé : rien n'est coché */
+    border: 0;
+    border-radius: 999px;
+    cursor: not-allowed;
+    pointer-events: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background .2s ease;
+}
+
+/* actif dès qu'au moins un mot est coché */
+.exo-page form.exo:has(.exo__input:checked) .exo__valider,
+.exo-page .exo__valider--actif {
+    background: var(--text, #141414);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.exo-page form.exo:has(.exo__input:checked) .exo__valider:hover,
+.exo-page .exo__valider--actif:hover {
+    background: #333;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 700px) {
+    .exo-page {
+        padding: 100px 20px 50px;
+    }
+    .exo-page::after {
+        width: 300px;
+        height: 300px;
+        top: -170px;
+        right: -80px;
+    }
+    .exo-page .exo-page__titre {
+        letter-spacing: -1.5px;
+    }
+    .exo-page .exo-page__consigne {
+        font-size: 16px;
+    }
+    .exo-page form.exo {
+        padding: 32px 24px;
+        border-radius: 28px;
+    }
+    .exo-page .exo__question {
+        letter-spacing: -1px;
+    }
+    .exo-page .exo__separateur {
+        margin: 36px 0 32px;
+    }
+    .exo-page label.exo__mot {
+        padding: 16px 20px;
+        font-size: 16px;
+    }
+    .exo-page .exo__valider {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .exo-page a.exo-page__retour,
+    .exo-page label.exo__mot,
+    .exo-page .exo__valider {
+        transition: none;
+    }
+
+}

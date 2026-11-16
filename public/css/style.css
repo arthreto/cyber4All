@@ -24,6 +24,7 @@
 @import "flashcard/selectionMode.css";
 @import "flashcard/selectionTheme.css";
 @import "flashcard/entainement.css";
+@import "flashcard/exercice.css";
 
 @import 'lienUtile.css';
 @import 'communautaire.css';
