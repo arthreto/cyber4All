@@ -1,29 +1,20 @@
 <?php
-/*
- * Variables attendues (envoyées par le contrôleur) :
- *   $theme      objet  : ->titre                       (getThemes($idTheme))
- *   $carte      objet  : ->question                    (getQuestionParId($idCarte))
- *   $motsCles   array  : objets avec ->id, ->libelle, ->correct (1 ou 0)
- *   $idTheme    int    : id du thème (pour les formulaires)
- *   $numero     int    : position de la question (1, 2, 3…)
- *   $selection  array  : ids cochés par l'utilisateur (vide avant validation)
- *   $resultat   bool|null : null = pas encore validé, true = réussi, false = raté
- */
+
 $valide = ($resultat !== null);
 ?>
 <section class="exo-page">
 
-    <?= anchor(
-        base_url('selectionTheme'),
-        '<span>←</span> Retour aux thèmes',
-        [
-            'title' => "",
-            'class' => "exo-page__retour"
-        ]
-    ) ?>
-
     <div class="exo-page__entete">
         <p class="exo-page__surtitre">Exercice · <?= str_pad($numero, 2, '0', STR_PAD_LEFT) ?></p>
+
+        <?= anchor(
+                base_url('selectionTheme'),
+                '<span>←</span> Retour aux thèmes',
+                [
+                        'title' => "",
+                        'class' => "exo-page__retour"
+                ]
+        ) ?>
 
         <?php if ($theme): ?>
             <h1 class="exo-page__titre"><?= esc($theme->titre) ?></h1>

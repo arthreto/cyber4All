@@ -1,19 +1,17 @@
 <section class="memo-page">
 
-    <!-- 1) Retour aux thèmes : à gauche, tout en haut -->
-    <?= anchor(
-            base_url('selectionTheme'),
-            '<span>←</span> Retour aux thèmes',
-            [
-                    'title' => "",
-                    'class' => "memo-page__retour"
-            ]
-    ) ?>
-
     <!-- 2) En-tête : "Carte mémo" + titre du thème à gauche, aide à droite -->
     <div class="memo-page__entete">
         <div>
             <p class="intro__surtitre">Carte mémo</p>
+            <?= anchor(
+                    base_url('selectionTheme'),
+                    '<span>←</span> Retour aux thèmes',
+                    [
+                            'title' => "",
+                            'class' => "memo-page__retour"
+                    ]
+            ) ?>
             <?php if ($theme): ?>
                 <h1 class="memo-page__titre"><?= esc($theme->titre) ?></h1>
             <?php endif; ?>

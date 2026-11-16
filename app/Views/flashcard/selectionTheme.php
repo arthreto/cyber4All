@@ -6,7 +6,7 @@
     </p>
     <?php
     if($themes == false) :
-    echo "<h3>Aucun personnage trouvé</h3>";
+    echo "<h3>Aucun thème trouvé</h3>";
     else:
     ?>
     <div class="themes">
@@ -30,7 +30,6 @@
                     ]
             ) ?>
         <?php endforeach; ?>
-        <?= $mode ?>
 
 </section>
 <?php endif; ?>
