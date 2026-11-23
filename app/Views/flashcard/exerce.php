@@ -39,10 +39,14 @@ $valide = ($resultat !== null);
 
 
         <?php if (! $valide && ! empty($aChrono)): ?>
-            <p class="exo__chrono">⏱Temps restant : <?= (int) $restant ?> s</p>
-            <div class="exo__barre">
-                <div class="exo__barre-fill" style="animation-duration: <?= (int) $restant ?>s"></div>
-            </div>
+            <p class="exo__chrono">
+                ⏱ Temps restant :
+                <span id="temps-restant"
+                      data-total="<?= (int) $restant ?>">
+            <?= (int) $restant ?>
+        </span> s
+            </p>
+        
         <?php endif; ?>
 
 
@@ -112,7 +116,7 @@ $valide = ($resultat !== null);
 
             </p>
 
-            <?php if (! empty($derniere)): ?>
+            <?php if (! empty($dernier)): ?>
 
                 <div class="exo__fin-boutons">
 
@@ -127,9 +131,9 @@ $valide = ($resultat !== null);
                     ) ?>
 
                     <?= anchor(
-                            base_url('selectionTheme'),
+                            base_url('retourExercice/' . $idTheme),
                             '<span>←</span> Retour aux thèmes',
-                            ['class' => 'exo__valider exo__valider--lien']
+                            ['class' => 'exo__valider ']
                     ) ?>
 
                 </div>
@@ -157,5 +161,60 @@ $valide = ($resultat !== null);
         <p class="exo-page__consigne">Aucun exercice pour ce thème.</p>
 
     <?php endif; ?>
+    <!-- SCRIPT DU CHRONOMETRE -->
+    <script>
+        (function () {
+
+            function lancerChrono() {
+
+                const compteur = document.getElementById("temps-restant");
+                const barre = document.getElementById("barre-chrono");
+
+                if (!compteur) return;
+
+                const total = parseInt(compteur.dataset.total, 10);
+
+                if (total <= 0) return;
+
+                const fin = Date.now() + total * 1000;
+
+                let interval = null;
+
+                function actualiser() {
+
+                    const restant = Math.max(
+                        0,
+                        Math.ceil((fin - Date.now()) / 1000)
+                    );
+
+                    compteur.textContent = restant;
+
+                    if (barre) {
+                        barre.style.width =
+                            (restant / total * 100) + "%";
+                    }
+
+                    if (restant <= 0) {
+                        clearInterval(interval);
+                        compteur.textContent = "0";
+                    }
+                }
+
+                actualiser();
+
+                interval = setInterval(actualiser, 200);
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener(
+                    "DOMContentLoaded",
+                    lancerChrono
+                );
+            } else {
+                lancerChrono();
+            }
+
+        })();
+    </script>
 
 </section>

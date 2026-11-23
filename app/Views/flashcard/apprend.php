@@ -61,23 +61,44 @@
         ]) ?>
 
 
-        <!-- 3) Bouton question suivante avec les helpers -->
-
         <div class="memo-page__actions">
 
-            <?= form_open(base_url('apprend/' . $idTheme)) ?>
+            <?php if (! empty($derniere)): ?>
 
-            <?= form_button([
-                    'type' => 'submit',
-                    'name' => 'suivant',
-                    'class' => 'memo-page__suivant',
-                    'content' => 'Question suivante <span>→</span>'
-            ]) ?>
+                <?= form_open(base_url('apprend/' . $idTheme)) ?>
 
-            <?= form_close() ?>
+                <?= form_button([
+                        'type'    => 'submit',
+                        'name'    => 'action',
+                        'value'   => 'recommencer',
+                        'class'   => 'memo-page__suivant',
+                        'content' => 'Recommencer <span>↻</span>'
+                ]) ?>
+
+                <?= form_close() ?>
+
+                <?= anchor(
+                        base_url('selectionTheme'),
+                        '<span>←</span> Retour aux thèmes',
+                        ['class' => 'memo-page__suivant']
+                ) ?>
+
+            <?php else: ?>
+
+                <?= form_open(base_url('apprend/' . $idTheme)) ?>
+
+                <?= form_button([
+                        'type'    => 'submit',
+                        'name'    => 'suivant',
+                        'class'   => 'memo-page__suivant',
+                        'content' => 'Question suivante <span>→</span>'
+                ]) ?>
+
+                <?= form_close() ?>
+
+            <?php endif; ?>
 
         </div>
-
 
     <?php else: ?>
 
