@@ -1,19 +1,25 @@
-:root{
+/* css/css_grp/grp.css */
+
+/* =====================================================================
+   VARIABLES
+   ===================================================================== */
+:root {
     --grey_sous_titre: #8c8c8c;
     --black_font: #000000;
     --blu_quiz: #38a2d3;
     --blu_text: #5b8aa0;
     --blu_background: #9fd3e8;
 
+    /* hauteur du header : À AJUSTER (sert au calcul de la hauteur du main) */
+    --hauteur-header: 80px;
 
-    /* couleur pour les carte*/
+    /* couleur pour les cartes */
     .carte--d { --c: #f5a623; }
     .carte--i { --c: #2fb89a; }
     .carte--c { --c: #7c6cf0; }
     .carte--t { --c: #e85d9c; }
 
-    /* couleur des reponse */
-
+    /* couleur des réponses */
     --vert_bon_background: #dcfce7;
     --vert_bon: #16a34a;
     --rouge_faux_background: #fee2e2;
@@ -23,10 +29,9 @@
 }
 
 
-/* css/css_grp/grp.css */
-
-
-
+/* =====================================================================
+   STRUCTURE GÉNÉRALE
+   ===================================================================== */
 main {
     display: flex;
     flex-wrap: wrap;
@@ -36,32 +41,53 @@ main {
     padding: 0;
 }
 
-/* page principale quiz vue quiz.php */
-.presentation {
-    flex: 0 0 50%;            /* exactement la moitié, pas flex: 1 */
-    max-width: 50%;
-    margin: 0;                /* pas de marge : elle ferait dépasser 100% */
-    padding: 20px 45px 0;           /* l'espace passe en padding (box-sizing: border-box est déjà global) */
+/* Pages de question et de correction : contenu collé en haut */
+main:has(.progression-ligne) {
+    align-content: flex-start;   /* annule le space-evenly du main (media query en bas) */
 }
 
-.titre_quiz {
 
+/* =====================================================================
+   PAGE PRINCIPALE QUIZ (quiz.php)
+   ===================================================================== */
+
+/* ----- .presentation ----- */
+.presentation {
+    flex: 0 0 50%;               /* exactement la moitié */
+    max-width: 50%;
+    margin: 0;
+    padding: 20px 45px 0;
+}
+
+/* variante : bouton retour en haut à gauche (prend toute la ligne) */
+.presentation--retour {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding: 10px 20px 0;
+}
+
+/* ----- textes ----- */
+.titre_quiz {
     text-align: left;
     font-size: 30px;
+    white-space: nowrap;
 }
-.sous_titre{
+
+.sous_titre {
     text-align: left;
     font-size: 20px;
 }
-.nom_train{
+
+.nom_train {
     font-size: 15px;
-    color : var(--blu_quiz)
-}
-.span_titre{
-    color : var(--blu_quiz);
+    color: var(--blu_quiz);
 }
 
+.span_titre {
+    color: var(--blu_quiz);
+}
 
+/* ----- image ----- */
 .image_dict {
     flex: 0 0 50%;
     max-width: 50%;
@@ -71,67 +97,79 @@ main {
 }
 
 .img-dict {
-    max-width: 100%;   /* l'image s'adapte à sa moitié */
-    height: 270px;      /* garde les proportions */
+    max-width: 100%;             /* l'image s'adapte à sa moitié */
+    height: 120px;
     width: auto;
 }
 
-/* panneau */
+/* ----- panneau ----- */
 .panneau {
     flex: none;
     width: 100%;
     max-width: 1500px;
-    margin: 0px auto 10px;        /* centré */
+    margin: 0 auto 10px;         /* centré */
     padding: 30px;
     background: white;
     border: 1px solid #243038;
     border-radius: 12px;
     color: black;
-
 }
 
-/* "tableau des 4 concenpt */
+/* ----- tableau des 4 concepts ----- */
 .cartes {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     margin-top: 24px;
 }
-.carte-question:has(input:checked) {
-    opacity: 1;
-}
+
+/* ----- cartes cliquables (checkbox de la question) ----- */
 .carte-question {
-    --c: #f5a623;                 /* couleur par défaut */
+    --c: #f5a623;                /* couleur par défaut */
     display: flex;
-    align-items: center;
+    align-items: stretch;        /* le label prend toute la hauteur : pas de zone morte */
     gap: 14px;
-    padding: 18px;
+    padding: 0;                  /* le padding est porté par .carte-label */
     border: 1px solid var(--c);
     border-radius: 8px;
     cursor: pointer;
     opacity: 0.4;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s, transform 0.2s;
 }
 
+.carte-question:has(input:checked) {
+    opacity: 1;
+}
 
+.carte-question input {
+    display: none;
+}
+
+/* grossissement au survol (sauf page de correction) */
+.carte-question:not(.carte-correction):hover {
+    transform: scale(1.02);      /* 1.02 = discret, 1.06 = marqué */
+    opacity: 1;
+}
+
+/* ----- cartes d'information (page d'accueil) ----- */
 .carte {
-    --c: #f5a623;                 /* couleur par défaut */
+    --c: #f5a623;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 18px;
     border: 1px solid var(--c);
     border-radius: 8px;
-
 }
+
 .carte-label {
     display: flex;
+    padding: 18px;
     align-items: center;
     gap: 14px;
     flex: 1;
     cursor: pointer;
 }
-
 
 .lettre {
     display: grid;
@@ -145,7 +183,9 @@ main {
 }
 
 
-/*  Choix du nombre de question*/
+/* =====================================================================
+   CHOIX DU NOMBRE DE QUESTIONS
+   ===================================================================== */
 .ligne-duree {
     display: flex;
     justify-content: space-between;
@@ -156,12 +196,12 @@ main {
 
 .ligne-duree h2 {
     font-size: 22px;
-    color: black    ;
+    color: black;
 }
 
 .duree {
     display: flex;
-    margin-left: auto;               /* collé à droite */
+    margin-left: auto;           /* collé à droite */
     padding: 4px;
     border: 1px solid #243038;
     border-radius: 6px;
@@ -185,7 +225,12 @@ main {
     font-weight: bold;
 }
 
-/* ===== LIGNE 2 : bouton seul, en dessous, à droite ===== */
+
+/* =====================================================================
+   BOUTONS DU FORMULAIRE
+   ===================================================================== */
+
+/* ligne du bouton, en dessous, à droite */
 .ligne-bouton {
     display: flex;
     justify-content: flex-end;
@@ -193,32 +238,74 @@ main {
     margin-top: 24px;
 }
 
+/* bouton "Lancer le quiz" */
 .btn-lancer {
-    padding: 14px 24px;
-    background: var(--blu_background);
-    color: black;
-    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    background: var(--blu_quiz);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;         /* même rayon que .btn-val */
     cursor: pointer;
     text-decoration: none;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--blu_quiz) 70%, black);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
-
 
 .btn-lancer:hover {
     filter: brightness(1.1);
-}
-.quiz-form .ligne-bouton {
-    justify-content: space-between;   /* texte à gauche, bouton à droite */
-    align-items: center;
+    background: color-mix(in srgb, var(--blu_quiz) 90%, white);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--blu_quiz) 70%, black);
 }
 
+.btn-lancer:active {
+    transform: translateY(2px);  /* effet d'enfoncement */
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--blu_quiz) 70%, black);
+}
+
+.btn-lancer:focus-visible {
+    outline: 3px solid var(--blu_background);
+    outline-offset: 3px;
+}
+
+.btn-lancer:disabled {
+    background: #9ca3af;
+    color: #e5e7eb;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-fleche {
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.btn-lancer:hover .btn-fleche {
+    transform: translateX(5px);  /* la flèche avance au survol */
+}
+
+/* ligne du bouton dans le formulaire : texte à gauche, bouton à droite, séparé par un trait */
+.quiz-form .ligne-bouton {
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* message "Connectez-vous" */
 .msg-connexion {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 10px 16px;
-    background: #eef7fc;                          /* même fond que .btn-secondaire:hover */
+    background: #eef7fc;
     border: 1px solid var(--blu_background);
     border-left: 4px solid var(--blu_quiz);
     border-radius: 8px;
@@ -234,8 +321,13 @@ main {
 .msg-connexion-icone {
     font-size: 18px;
 }
+
+
+/* =====================================================================
+   LIENS "NOMBRE DE TERMES"
+   ===================================================================== */
 .termes {
-    margin-left: auto;        /* pousse le nombre au bord droit de la carte */
+    margin-left: auto;           /* pousse le nombre au bord droit de la carte */
     font-family: monospace;
     font-size: 11px;
     color: var(--blu_text);
@@ -243,17 +335,13 @@ main {
 
 .termes a,
 .lien-termes {
-    color: var(--grey_sous_titre);   /* gris #8c8c8c */
-    text-decoration: none;           /* pas de soulignement */
+    color: var(--grey_sous_titre);
+    text-decoration: none;
 }
 
 .termes a:hover,
 .lien-termes:hover {
-    color: var(--blu_quiz);          /* optionnel : bleu au survol */
-}
-
-.termes a:visited {
-    color: var(--grey_sous_titre);   /* reste gris après un clic */
+    color: var(--blu_quiz);
 }
 
 .quiz {
@@ -261,8 +349,12 @@ main {
     text-align: center;
     font-size: 20px;
     margin: 20px 0;
-}   /* accolade ajoutée */
+}
 
+
+/* =====================================================================
+   FORMULAIRE DU QUIZ
+   ===================================================================== */
 .quiz-form {
     flex: 0 0 100%;
     max-width: 1500px;
@@ -308,7 +400,7 @@ main {
     gap: 14px;
     margin-top: 0;
     padding-left: 30px;
-    border-left: 1px solid #e5e7eb;   /* petite séparation verticale */
+    border-left: 1px solid #e5e7eb;
 }
 
 .texte-duree {
@@ -329,12 +421,7 @@ main {
     font-size: 14px;
 }
 
-/* bouton en bas, séparé par un trait */
-.quiz-form .ligne-bouton {
-    margin-top: 24px;
-    padding-top: 24px;
-    border-top: 1px solid #e5e7eb;
-}
+/* ----- durée verrouillée (utilisateur non connecté) ----- */
 .duree--verrouillee {
     opacity: 0.5;
     cursor: not-allowed;
@@ -355,43 +442,30 @@ main {
     color: #9ca3af;
     font-weight: bold;
 }
-/* mobile : une seule colonne */
-@media (max-width: 800px) {
-    .quiz-form-corps {
-        grid-template-columns: 1fr;
-    }
 
-    .quiz-form .ligne-duree {
-        padding-left: 0;
-        border-left: none;
-        align-items: flex-start;
-    }
 
-    .texte-duree {
-        text-align: left;
-    }
+/* =====================================================================
+   PAGE DES QUESTIONS (questionQuiz.php) ET CORRECTION
+   ===================================================================== */
+
+/* ----- bouton retour ----- */
+.retour-question {
+    height: auto;
 }
 
-/*===============================================================
-/* page des question vu questionQuiz.php*/
-
-.retour-question{
-    height: 100px; /* Ajuste la taille de l'image selon tes besoins */
-
-
-}
 .btn-image_retour {
     display: block;
-    height: 150px;                       /* 90px était un peu massif, ajuste à ton goût */
+    height: 80px;
     width: auto;
 }
 
+/* ----- bouton "Valider" ----- */
 .btn-val {
     display: inline-block;
     padding: 14px 28px;
     border: none;
     border-radius: 10px;
-    background: var(--blu_quiz);     /* reprends la couleur de ton ancien bouton */
+    background: var(--blu_quiz);
     color: #fff;
     font-size: 1rem;
     font-weight: 600;
@@ -402,13 +476,32 @@ main {
 .btn-val:hover {
     opacity: 0.9;
 }
-.progression-ligne {
-    flex: 0 0 100%;          /* occupe toute une ligne, force le retour à la ligne */
-    display: flex;
-    justify-content: center; /* centre .progression horizontalement */
-    padding: 20px 0px 20px;
-    box-sizing: border-box;
 
+.btn-val:disabled {
+    background: #9ca3af;
+    color: #e5e7eb;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.btn-val:disabled:hover {
+    opacity: 1;                  /* annule l'effet de survol */
+}
+
+/* ----- barre de progression ----- */
+.progression-ligne {
+    flex: 0 0 100%;              /* occupe toute une ligne */
+    display: flex;
+    justify-content: center;
+    padding: 0 0 10px;           /* aucun espace au-dessus de la barre */
+    box-sizing: border-box;
+    padding-bottom: 30px;   /* était 10px : à ajuster (20px = petit, 40px = grand) */
+
+}
+
+/* marge plus grande entre la barre et le panneau, uniquement sur la page de correction */
+main:has(.carte-correction) .progression-ligne {
+    padding-bottom: 30px;
 }
 
 .progression {
@@ -429,20 +522,29 @@ main {
 }
 
 .prog-barre {
-    width: 100%;              /* même largeur que le bloc */
+    width: 100%;
     height: 10px;
     appearance: none;
     border: none;
     border-radius: 5px;
     overflow: hidden;
 }
+
 .prog-barre::-webkit-progress-bar   { background: #e5e7eb; }
 .prog-barre::-webkit-progress-value { background: var(--blu_quiz); }
 .prog-barre::-moz-progress-bar      { background: var(--blu_quiz); }
 
+/* ----- cartes de correction ----- */
 .carte-correction {
-    opacity: 1;              /* annule les 0.4 des cartes de la question */
+    padding: 18px;               /* même espacement que les cartes de la question */
+    opacity: 1;                  /* annule les 0.4 des cartes de la question */
     cursor: default;
+}
+
+/* aucun effet de survol sur les réponses */
+.carte-correction:hover {
+    transform: none;
+    opacity: 1;
 }
 
 .carte-correction.ok {
@@ -460,8 +562,17 @@ main {
     background: var(--vert_bon_background);
 }
 
-.msg-ok { color:var(--vert_bon); font-weight: 700; }
-.msg-ko { color:var(--rouge_faux); font-weight: 700; }
+/* ----- messages de correction ----- */
+.msg-ok      { color: var(--vert_bon);       font-weight: 700; }
+.msg-ko      { color: var(--rouge_faux);     font-weight: 700; }
+.msg-partiel { color: var(--orange_partiel); font-weight: 700; }
+.msgCorrection { color: var(--gris_message); font-weight: 600; }
+
+.ligne-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
 
 .explication {
     margin-top: 20px;
@@ -469,21 +580,12 @@ main {
     border-left: 4px solid var(--blu_quiz);
 }
 
-.btn-val:disabled {
-    background: #9ca3af;     /* gris */
-    color: #e5e7eb;
-    cursor: not-allowed;
-    opacity: 1;
-}
 
-.btn-val:disabled:hover {
-    opacity: 1;              /* annule l'effet de survol */
-}
-
-/* =========== page des resultat resultatQuiz.php */
-
+/* =====================================================================
+   PAGE DES RÉSULTATS (resultatQuiz.php)
+   ===================================================================== */
 .resultat-ligne {
-    flex: 0 0 100%;        /* occupe une ligne entière dans le main en flex-wrap */
+    flex: 0 0 100%;
     display: flex;
     justify-content: center;
     padding: 0;
@@ -491,13 +593,11 @@ main {
 
 .resultat {
     flex: none;
-    width: 100%;           /* identique à .panneau */
-    max-width: 1500px;     /* identique à .panneau */
-    margin: 40px auto;     /* identique à .panneau */
+    width: 100%;
+    max-width: 1500px;
+    margin: 40px auto;
     text-align: center;
 }
-
-
 
 .resultat-titre {
     margin: 6px 0;
@@ -573,7 +673,7 @@ main {
     font-size: 14px;
 }
 
-.stat-ok { background: var(--vert_bon_background); color: var(--vert_bon); }
+.stat-ok { background: var(--vert_bon_background);   color: var(--vert_bon); }
 .stat-ko { background: var(--rouge_faux_background); color: var(--rouge_faux); }
 
 /* Boutons */
@@ -596,82 +696,121 @@ main {
     background: #eef7fc;
 }
 
-.msg-partiel { color: var(--orange_partiel); font-weight: 700; }
-.msg-ko { color: var(--rouge_faux); font-weight: 700; }
-.msg-ok { color: var(--vert_bon); font-weight: 700; }
-.msgCorrection{ color: var(--gris_message); font-weight: 600}
 
-.ligne-message {
-    display: flex;
-    align-items: center;   /* alignement vertical */
-    gap: 10px;             /* espace entre les deux */
+/* =====================================================================
+   MEDIA QUERIES (placées en dernier pour l'emporter sur les règles de base)
+   ===================================================================== */
+
+/* ----- mobile : une seule colonne ----- */
+@media (max-width: 800px) {
+    .quiz-form-corps {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-form .ligne-duree {
+        padding-left: 0;
+        border-left: none;
+        align-items: flex-start;
+    }
+
+    .texte-duree {
+        text-align: left;
+    }
 }
 
+/* ----- desktop : la page d'accueil tient sur un écran, le footer demande un scroll ----- */
+@media (min-width: 801px) {
 
-/* Bouton retour remonté en haut à gauche */
-.presentation--retour {
-    flex: 0 0 100%;        /* prend toute la ligne (évite d'être sur 50%) */
-    max-width: 100%;
-    padding: 10px 20px 0;  /* écrase uniquement pour cette variante */
-}
+    /* le main fait au moins la hauteur visible (écran - header) */
+    main {
+        min-height: calc(100vh - var(--hauteur-header));
+        align-content: space-evenly;   /* répartit les blocs sur toute la hauteur */
+    }
 
-.retour-question {
-    height: auto;          /* supprime les 100px fixes qui poussaient vers le bas */
-}
+    /* en-tête : titre + image */
+    .presentation {
+        align-self: flex-start;        /* colle le bloc texte en haut de sa ligne */
+        padding: 20px 45px 0;
+    }
+    .nom_train p {
+        margin: 0;
+        font-size: 16px;
+    }
+    .titre_quiz {
+        font-size: 40px;
+    }
+    .titre_quiz h1 {
+        font-size: 1em;                /* le h1 hérite de la taille du titre */
+        margin: 6px 0;
+    }
+    .img-dict {
+        height: 130px;
+    }
 
-.btn-image_retour {
-    height: 80px;          /* plus petit, ajuste à ton goût */
-}   /* accolade ajoutée */
+    /* panneau des 4 piliers */
+    .panneau {
+        padding: 24px 28px;
+        margin: 0 auto;
+    }
+    .panneau h2 {
+        margin: 0 0 8px;
+        font-size: 24px;
+    }
+    .cartes {
+        margin-top: 14px;
+        gap: 14px;
+    }
+    .carte {
+        padding: 16px 20px;
+        gap: 14px;
+    }
+    .carte small {
+        font-size: 14px;
+    }
+    .lettre {
+        width: 42px;
+        height: 42px;
+        font-size: 20px;
+    }
 
-.carte-question input {
-    display: none;
-}
-.btn-lancer {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 28px;
-    background: var(--blu_quiz);
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 10px;              /* même rayon que .btn-val */
-    cursor: pointer;
-    text-decoration: none;
-    box-shadow: 0 4px 0 color-mix(in srgb, var(--blu_quiz) 70%, black);
-    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
-}
+    /* durée */
+    .duree label {
+        padding: 10px 24px;
+        font-size: 17px;
+    }
 
-.btn-lancer:hover {
-    background: color-mix(in srgb, var(--blu_quiz) 90%, white);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 0 color-mix(in srgb, var(--blu_quiz) 70%, black);
-}
+    /* bouton */
+    .btn-lancer {
+        padding: 14px 30px;
+        font-size: 1.1rem;
+    }
 
-.btn-lancer:active {
-    transform: translateY(2px);       /* effet d'enfoncement */
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--blu_quiz) 70%, black);
-}
-
-.btn-lancer:focus-visible {
-    outline: 3px solid var(--blu_background);
-    outline-offset: 3px;
-}
-
-.btn-fleche {
-    display: inline-block;
-    transition: transform 0.2s;
-}
-
-.btn-lancer:hover .btn-fleche {
-    transform: translateX(5px);       /* la flèche avance au survol */
-}
-
-.btn-lancer:disabled {
-    background: #9ca3af;              /* même gris que .btn-val:disabled */
-    color: #e5e7eb;
-    box-shadow: none;
-    cursor: not-allowed;
-    transform: none;
+    /* formulaire */
+    .quiz-form {
+        margin: 4px auto 0;            /* petit espace entre .panneau et .quiz-form */
+        padding: 10px 28px 24px;
+    }
+    .quiz-form-corps {
+        gap: 26px;
+    }
+    .intro-quiz .sous_titre {
+        margin: 0 0 6px;
+        font-size: 18px;
+    }
+    .intro-quiz .sous_titre:first-child {
+        font-size: 22px;
+    }
+    .quiz-form .ligne-duree {
+        gap: 12px;
+    }
+    .quiz-form .ligne-duree h2 {
+        font-size: 22px;
+    }
+    .texte-duree p {
+        font-size: 15px;
+    }
+    .quiz-form .ligne-bouton {
+        margin-top: 18px;
+        padding-top: 18px;
+    }
 }

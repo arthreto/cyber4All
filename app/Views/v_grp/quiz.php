@@ -9,9 +9,8 @@
         </div>
 
         <div class="titre_quiz">
-            <h1>Le bon terme.</h1>
             <h1>
-                La bonne
+                Le bon terme, la bonne
                 <span class="span_titre">Catégorie.</span>
             </h1>
         </div>
@@ -85,9 +84,6 @@
             </label>
         </div>
     </div>
-    <div class="quiz">
-        <h1><span class="span_titre">Quiz</span></h1>
-    </div>
     <?php $verrouille = empty($utilisateur); ?>
 
     <?php
@@ -98,6 +94,8 @@
     $bloque = $verrouille ? ['disabled' => 'disabled'] : [];
     ?>
 
+    <!--Ouvre le formulaire : action = quiz/start, méthode POST par défaut.
+ Ajoute automatiquement le jeton CSRF si le filtre est activé. -->
     <?= form_open('quiz/start', ['class' => 'quiz-form']) ?>
 
     <div class="quiz-form-corps">
@@ -113,8 +111,11 @@
                 <p>Combien de questions voulez-vous ?</p>
             </div>
 
+            <!-- La classe --verrouillee est ajoutée si l'utilisateur n'est pas connecté -->
             <div class="duree <?= $verrouille ? 'duree--verrouillee' : '' ?>">
+                <!--form_radio() génère un <input type="radio">, $bloque ajoute des attributs (ex. disabled) si verrouillé -->
                 <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree5', 'value' => '5', 'checked' => true], $bloque)) ?>
+                <!-- form_label() génère un <label> relié au radio via son id -->
                 <?= form_label('5', 'duree5') ?>
 
                 <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree10', 'value' => '10', 'checked' => false], $bloque)) ?>
@@ -128,17 +129,25 @@
 
     <div class="ligne-bouton">
         <?php if ($verrouille): ?>
+            <!-- Utilisateur non connecté : message + lien vers la page de connexion -->
             <div class="msg-connexion">
                 <span class="msg-connexion-icone">🔒</span>
                 <p>Connectez-vous pour faire le quiz →</p>
+                <!-- anchor() génère le lien <a href="...."> -->
                 <?= anchor('connexion', 'Connexion', [
                         'title' => "Se connecter ou s'inscrire",
                         'class' => 'btn-connex-quiz',
                 ]) ?>
             </div>
         <?php else: ?>
-            <button type="submit" class="btn-lancer">Lancer le quiz →</button>
+            <!-- form_button() remplace le <button> écrit à la main : on garde la même balise <button> et la même classe CSS -->
+            <?= form_button([
+                    'type'    => 'submit',
+                    'content' => 'Lancer le quiz →',
+                    'class'   => 'btn-lancer',
+            ]) ?>
         <?php endif; ?>
     </div>
     <?= form_close() ?>
+
 </main>
