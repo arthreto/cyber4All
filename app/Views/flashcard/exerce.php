@@ -46,7 +46,7 @@ $valide = ($resultat !== null);
             <?= (int) $restant ?>
         </span> s
             </p>
-        
+
         <?php endif; ?>
 
 
