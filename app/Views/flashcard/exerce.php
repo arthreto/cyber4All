@@ -17,12 +17,9 @@ $valide = ($resultat !== null);
         <?php endif; ?>
 
         <?= anchor(
-                base_url('selectionTheme'),
+                base_url('retourExercice/' . $idTheme),
                 '<span>←</span> Retour aux thèmes',
-                [
-                        'title' => '',
-                        'class' => 'exo-page__retour'
-                ]
+                ['title' => '', 'class' => 'exo-page__retour']
         ) ?>
 
         <p class="exo-page__consigne">

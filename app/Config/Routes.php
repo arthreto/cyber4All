@@ -57,6 +57,7 @@ $routes->match(['get', 'post'], 'apprend/(:num)', 'FlashCard\FlashcardController
 
 // Mode exercice
 $routes->match(['get', 'post'], 'exerce/(:num)', 'FlashCard\FlashcardController::sexercer/$1');
+$routes->get('retourExercice/(:num)', 'FlashCard\FlashcardController::retourExercice/$1');
 
 
 
