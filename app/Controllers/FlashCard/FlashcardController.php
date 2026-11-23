@@ -174,6 +174,7 @@ class FlashcardController extends BaseController
             ])
             . view('footer');
     }
+    
 
     public function apprendre($idTheme)
     {

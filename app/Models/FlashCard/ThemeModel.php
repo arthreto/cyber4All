@@ -63,7 +63,7 @@ class ThemeModel extends Model
         $result = false;
         $db = db_connect('default2');
         $query = $db->table('flash_card')
-            ->select('id, question, expication')
+            ->select('id, question, expication,ex_temps')
             ->where('id', $idCard)
             ->get();
         if ($query->getNumRows() > 0) {

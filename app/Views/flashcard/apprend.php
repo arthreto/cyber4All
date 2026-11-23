@@ -7,6 +7,12 @@
         <div>
             <p class="intro__surtitre">Carte mémo</p>
 
+            <?php if ($theme): ?>
+                <h1 class="memo-page__titre">
+                    <?= esc($theme->titre) ?>
+                </h1>
+            <?php endif; ?>
+
             <?= anchor(
                     base_url('selectionTheme'),
                     '<span>←</span> Retour aux thèmes',
@@ -16,11 +22,6 @@
                     ]
             ) ?>
 
-            <?php if ($theme): ?>
-                <h1 class="memo-page__titre">
-                    <?= esc($theme->titre) ?>
-                </h1>
-            <?php endif; ?>
         </div>
 
         <p class="memo-page__aide">

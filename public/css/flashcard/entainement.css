@@ -7,6 +7,9 @@
 
 .memo-page {
     width: 100%;
+    max-width: 1475px;
+    margin: 0 auto;
+    padding: 0;
     font-family: 'Inter', sans-serif;
     box-sizing: border-box;
 }
@@ -19,16 +22,12 @@
     display: flex;
     align-items: center;
     gap: 14px;
-
     width: fit-content;
-    margin: 0 0 85px;
-
+    margin: 0 0 25px;
     font-size: 17px;
     font-weight: 600;
-
     color: #64748b;
     text-decoration: none !important;
-
     transition: .2s;
 }
 
@@ -44,9 +43,19 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-
+    width: 100%;
+    min-width: 0;
     gap: 40px;
-    margin: 0 0 40px;
+    margin: 0 0 20px;
+    box-sizing: border-box;
+}
+
+/* CONTENEUR DU TITRE */
+
+.memo-page .memo-page__entete > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* SURTITRE */
@@ -55,37 +64,38 @@
     display: flex;
     align-items: center;
     gap: 20px;
-
-    margin: 0 0 30px;
-
+    margin: 0 0 18px;
     font-size: 15px;
     font-weight: 700;
-
     letter-spacing: 3px;
     text-transform: uppercase;
-
     color: #64748b;
 }
 
 .memo-page .intro__surtitre::before {
     content: "";
-
     width: 60px;
     height: 2px;
-
     background: #6c63ff;
+    flex-shrink: 0;
 }
 
-/* GRAND TITRE */
+/* =========================================================
+   GRAND TITRE CENTRÉ
+========================================================= */
 
 .memo-page .memo-page__titre {
+    display: block;
+    width: calc(100% + 340px);
+    max-width: none;
+    min-width: 0;
     margin: 0;
-
+    font-family: 'Inter', sans-serif;
     font-size: clamp(32px, 4.5vw, 64px);
     font-weight: 800;
-
     line-height: 1.05;
     letter-spacing: -2px;
+    text-align: center;
 
     background: linear-gradient(
             135deg,
@@ -97,16 +107,22 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    -webkit-text-fill-color: transparent;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
-/* TEXTE D'AIDE */
+/* =========================================================
+   TEXTE D'AIDE
+========================================================= */
 
 .memo-page .memo-page__aide {
+    flex: 0 0 300px;
     max-width: 300px;
-
+    min-width: 0;
+    margin: 0;
     font-size: 15px;
     line-height: 1.7;
-
     color: #64748b;
 }
 
@@ -117,32 +133,22 @@
 .memo-page button.memo {
     position: relative;
     overflow: hidden;
-
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: stretch;
-
     width: 100%;
     max-width: 1250px;
     min-height: 440px;
-
     margin: 0 auto;
     padding: 36px 50px 30px;
-
     box-sizing: border-box;
-
     text-align: center;
-
     background: #fff;
-
     border: 1px solid #e2e8f0;
     border-radius: 28px;
-
     box-shadow: 0 8px 24px rgba(79, 172, 254, .12);
-
     cursor: pointer;
-
     transition: .3s;
 }
 
@@ -150,13 +156,10 @@
 
 .memo-page button.memo::before {
     content: "";
-
     position: absolute;
-
     top: 0;
     left: 0;
     right: 0;
-
     height: 4px;
 
     background: linear-gradient(
@@ -171,9 +174,7 @@
 
 .memo-page button.memo:hover {
     transform: translateY(-3px);
-
     border-color: #cbd5e1;
-
     box-shadow: 0 14px 30px rgba(108, 99, 255, .16);
 }
 
@@ -192,17 +193,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     width: 100%;
-
     font-size: 11px;
     font-weight: 700;
-
     letter-spacing: 2.5px;
     text-transform: uppercase;
-
     color: #64748b;
-
     text-align: left;
 }
 
@@ -210,22 +206,25 @@
    TEXTE PRINCIPAL
 ========================================================= */
 
+.memo-page .memo__corps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+}
+
 .memo-page .memo__texte {
     display: block;
-
     width: 100%;
     max-width: 20em;
-
     margin: 26px auto;
-
     font-size: clamp(26px, 3vw, 44px);
     font-weight: 700;
-
     line-height: 1.15;
     letter-spacing: -1.5px;
-
     color: #1e293b;
-
     text-align: center;
     overflow-wrap: break-word;
 }
@@ -234,12 +233,9 @@
 
 .memo-page .memo--reponse .memo__texte {
     max-width: 30em;
-
     font-size: clamp(21px, 2.5vw, 34px);
-
     line-height: 1.3;
     letter-spacing: -1px;
-
     text-align: center;
 }
 
@@ -251,19 +247,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     width: 100%;
-
     padding-top: 18px;
-
     border-top: 1px solid #e2e8f0;
-
     font-size: 11px;
     font-weight: 600;
-
     letter-spacing: 2px;
     text-transform: uppercase;
-
     color: #64748b;
 }
 
@@ -274,11 +264,9 @@
 .memo-page .memo-page__actions {
     display: flex;
     justify-content: flex-end;
-
     width: 100%;
     max-width: 1250px;
-
-    margin: 22px auto 0;
+    margin: 18px auto 0;
 }
 
 .memo-page .memo-page__actions form {
@@ -290,18 +278,14 @@
 .memo-page .memo-page__suivant {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 12px;
-
     padding: 14px 26px;
-
     font-size: 12px;
     font-weight: 700;
-
     letter-spacing: 2px;
     text-transform: uppercase;
-
     color: #fff;
-
     border: none;
     border-radius: 999px;
 
@@ -313,7 +297,6 @@
     );
 
     cursor: pointer;
-
     transition: .3s;
 }
 
@@ -327,10 +310,27 @@
 
 @media (min-width: 701px) and (max-width: 1000px) {
 
+    .memo-page {
+        padding: 0 20px;
+    }
+
+    .memo-page .memo-page__entete {
+        gap: 25px;
+    }
+
+    .memo-page .memo-page__titre {
+        font-size: clamp(32px, 4.5vw, 48px);
+        letter-spacing: -1.5px;
+        text-align: center;
+    }
+
+    .memo-page .memo-page__aide {
+        flex-basis: 230px;
+    }
+
     .memo-page button.memo {
         width: 100%;
         max-width: 1250px;
-
         min-height: 400px;
         padding: 32px 36px 28px;
     }
@@ -346,11 +346,15 @@
 
 @media (max-width: 700px) {
 
+    .memo-page {
+        padding: 0 16px;
+    }
+
     /* RETOUR */
 
     .memo-page a.memo-page__retour {
         font-size: 16px;
-        margin-bottom: 55px;
+        margin-bottom: 30px;
     }
 
     /* EN-TÊTE */
@@ -358,15 +362,18 @@
     .memo-page .memo-page__entete {
         flex-direction: column;
         align-items: flex-start;
-
         gap: 16px;
-        margin-bottom: 30px;
+        margin-bottom: 20px;
+    }
+
+    .memo-page .memo-page__entete > div {
+        width: 100%;
     }
 
     .memo-page .intro__surtitre {
         font-size: 13px;
         gap: 14px;
-        margin-bottom: 24px;
+        margin-bottom: 16px;
     }
 
     .memo-page .intro__surtitre::before {
@@ -376,9 +383,12 @@
     .memo-page .memo-page__titre {
         font-size: clamp(28px, 7vw, 40px);
         letter-spacing: -1px;
+        line-height: 1.1;
+        text-align: center;
     }
 
     .memo-page .memo-page__aide {
+        flex: none;
         max-width: 100%;
         font-size: 14px;
     }
@@ -388,11 +398,8 @@
     .memo-page button.memo {
         width: 100%;
         max-width: 100%;
-
         min-height: 340px;
-
         padding: 26px 22px;
-
         border-radius: 24px;
     }
 
@@ -408,10 +415,8 @@
     .memo-page .memo__texte {
         max-width: 100%;
         margin: 22px auto;
-
         font-size: clamp(23px, 6vw, 32px);
         letter-spacing: -1px;
-
         text-align: center;
     }
 
@@ -424,7 +429,6 @@
 
     .memo-page .memo__bas {
         padding-top: 16px;
-
         font-size: 10px;
         letter-spacing: 1.5px;
     }
