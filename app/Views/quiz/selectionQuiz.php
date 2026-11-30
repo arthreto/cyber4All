@@ -20,15 +20,12 @@
         <p class="quiz-page__intro">Chaque réponse est corrigée avec son explication.</p>
     </header>
 
-    <!-- Catégories : un onglet par thème -->
-    <nav class="quiz-onglets" aria-label="Thèmes des quiz">
-        <?php foreach ($themeList as $theme): ?>
-            <?php $estActif = ((int) $theme->id === (int) $themeActif->id); ?>
-            <a href="<?= site_url('quiz/' . $theme->id) ?>"
-               class="quiz-onglets__lien<?= $estActif ? ' quiz-onglets__lien--actif' : '' ?>"
-               <?= $estActif ? 'aria-current="page"' : '' ?>><?= esc($theme->nom) ?></a>
-        <?php endforeach; ?>
-    </nav>
+    <!-- Catégories : un onglet par thème + « Mes erreurs » -->
+    <?= view('quiz/onglets', [
+        'themeList'   => $themeList,
+        'ongletActif' => (int) $themeActif->id,
+        'nbErreurs'   => $nbErreurs ?? 0,
+    ]) ?>
 
     <section class="quiz-liste" aria-labelledby="quiz-liste-titre">
         <div class="quiz-liste__entete">

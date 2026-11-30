@@ -24,6 +24,11 @@ $routes->get('theme/(:num)/(:num)', 'ThemeController::afficherPageLecon/$1/$2', 
 
 // Quiz Vrai / Faux
 $routes->get('quiz', 'QuizController::index');
+// Mes erreurs : liste des questions ratées et révision
+$routes->get('quiz/erreurs', 'QuizController::erreurs');
+$routes->get('quiz/erreurs/jouer', 'QuizController::rejouerErreurs');
+$routes->get('quiz/erreurs/jouer/(:num)', 'QuizController::rejouerErreurs/$1');
+$routes->post('quiz/erreurs/repondre', 'QuizController::repondreErreur');
 $routes->get('quiz/(:num)', 'QuizController::index/$1');
 $routes->match(['GET', 'POST'], 'quiz/(:num)/(:num)', 'QuizController::jouerQuiz/$1/$2');
 

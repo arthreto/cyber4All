@@ -163,7 +163,8 @@ class QuestionModel extends Model
     public function getQuestionFromQuiz(int $idQuiz): array
     {
         try {
-            return $this->select('question.*, extrait.*')
+            // id_question en dernier : extrait.* écrase question.id (NULL sans extrait)
+            return $this->select('question.*, extrait.*, question.id AS id_question')
                 ->join('quiz_question', 'quiz_question.id_question = question.id')
                 ->join('quiz', 'quiz.id = quiz_question.id_quiz')
                 // Extrait supprimé (inactif) : pas affiché, la question reste jouée sans extrait
