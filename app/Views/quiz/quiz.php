@@ -6,6 +6,8 @@
 $corrige = $corrige ?? false;
 $reponsesUtilisateur = $reponsesUtilisateur ?? [];
 $quizTitre = (isset($quizData->titre) && $quizData->titre !== '') ? $quizData->titre : 'Quiz';
+// Erreurs restantes du thème après correction : bouton « Retravailler mes erreurs »
+$nbErreursTheme = (int) ($nbErreursTheme ?? 0);
 ?>
 <div class="quiz-page quiz-joueur<?= $corrige ? ' quiz-joueur--corrige' : '' ?>">
 
@@ -18,13 +20,21 @@ $quizTitre = (isset($quizData->titre) && $quizData->titre !== '') ? $quizData->t
 
     <?php if ($corrige): ?>
         <div id="resultat" class="quiz-resultat" role="status">
-            <p class="quiz-resultat__score">Résultat : <?= $bonneReponseResultat ?> / <?= esc($nbQuestions) ?></p>
-            <p><?= $bonneReponseResultat ?> bonne<?= $bonneReponseResultat > 1 ? 's' : '' ?> réponse<?= $bonneReponseResultat > 1 ? 's' : '' ?>,
-               <?= $nbQuestions - $bonneReponseResultat ?> mauvaise<?= ($nbQuestions - $bonneReponseResultat) > 1 ? 's' : '' ?>.</p>
+            <div class="quiz-resultat__texte">
+                <p class="quiz-resultat__score">Résultat : <?= $bonneReponseResultat ?> / <?= esc($nbQuestions) ?></p>
+                <p><?= $bonneReponseResultat ?> bonne<?= $bonneReponseResultat > 1 ? 's' : '' ?> réponse<?= $bonneReponseResultat > 1 ? 's' : '' ?>,
+                   <?= $nbQuestions - $bonneReponseResultat ?> mauvaise<?= ($nbQuestions - $bonneReponseResultat) > 1 ? 's' : '' ?>.</p>
+            </div>
+
+            <?php if ($nbErreursTheme > 0): ?>
+                <a href="<?= site_url('quiz/erreurs/jouer/' . $themeId) ?>" class="quiz-bouton quiz-resultat__action">
+                    Retravailler mes erreurs (<?= $nbErreursTheme ?>) <span aria-hidden="true">→</span>
+                </a>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
-    <?= form_open(site_url('quiz/' . $themeId . "/" . $quizNum), ['class' => 'quiz-form quiz-joueur__corps', 'id' => 'quiz-form']) ?>
+    <?= form_open(site_url('quiz/' . $themeId . '/' . $quizNum), ['class' => 'quiz-form quiz-joueur__corps', 'id' => 'quiz-form']) ?>
         <?= form_hidden('id_quiz', '3') ?>
 
         <div class="quiz-joueur__questions">
