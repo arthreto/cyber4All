@@ -832,3 +832,82 @@ body.web {
 
 }
 
+/* ===== Administration : tableau des menaces ===== */
+.detail-preview.admin-wide,
+.admin-wide .detail-page {
+    max-width: none;
+    width: 100%;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #e8eaf3;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.admin-table th {
+    padding: 18px 28px;
+    text-align: left;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7a90;
+    background: #f7f8fc;
+    border-bottom: 1px solid #e8eaf3;
+}
+
+.admin-table td {
+    padding: 22px 28px;
+    border-bottom: 1px solid #eef0f7;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+    background: var(--accent-bg);
+}
+
+.admin-table .col-id {
+    width: 90px;
+    color: #9aa5b8;
+    font-weight: 700;
+}
+
+.admin-table .col-nom {
+    font-weight: 700;
+}
+
+.admin-table th.col-action,
+.admin-table td.col-action {
+    width: 110px;
+    text-align: center;
+}
+
+.icon-btn {
+    display: inline-grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.icon-btn.edit {
+    background: var(--accent-bg);
+}
+
+.icon-btn.delete {
+    background: #fdecea;
+}
+
+.icon-btn:hover {
+    transform: translateY(-2px);
+}

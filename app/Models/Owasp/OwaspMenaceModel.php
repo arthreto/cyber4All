@@ -44,10 +44,21 @@ class OwaspMenaceModel extends Model
     public function updateMenace(int $id, array $data): bool
     {
         return $this->db->table('menace')
+            ->where('id_menace', $id)
             ->update([
                 'desc_menace' => $data['desc_menace'],
                 'nom_menace' => $data['nom_menace'],
                 'prog_menace' => $data['prog_menace']
             ]);
     }
+    public function ajouterMenace(array $data): bool
+    {
+        return $this->db->table('menace')->insert([
+            'nom_menace'  => $data['nom_menace'],
+            'desc_menace' => $data['desc_menace'],
+            'prog_menace' => $data['prog_menace'],
+            'tops_id'     => $data['tops_id'],
+        ]);
+    }
+
 }

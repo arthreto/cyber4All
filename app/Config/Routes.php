@@ -68,7 +68,8 @@ $routes->group('floribondant', static function ($routes) {
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/ajouter', 'admin\owasp\AdminContenuOwaspController::ajouterContreMesure/$1/$2');
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)', 'admin\owasp\AdminContenuOwaspController::enregistrerContreMesure/$1/$2/$3');
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)/supprimer', 'admin\owasp\AdminContenuOwaspController::supprimerContreMesure/$1/$2/$3');
-    $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
+    $routes->get('menace/create/(:segment)',  'Admin\Owasp\AdminContenuOwaspController::ajouterMenace/$1');
+    $routes->post('menace/create/(:segment)', 'Admin\Owasp\AdminContenuOwaspController::enregistrerNouvelleMenace/$1');
 });
 
 $routes->group('top10', static function ($routes) {

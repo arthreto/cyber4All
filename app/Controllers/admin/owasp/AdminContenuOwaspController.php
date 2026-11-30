@@ -39,6 +39,7 @@ class AdminContenuOwaspController extends BaseController
             'top' => $top,
             'menaces' => $this->menace->getMenaces($id),
         ];
+
         return view('header') .
             view('admin/owasp/tabOwaspContenu', $data) .
             view('footer');
@@ -112,5 +113,52 @@ class AdminContenuOwaspController extends BaseController
         }
 
         return redirect()->to($url)->with('succes', 'La contre-mesure a été supprimée.');
+    }
+
+    public function ajouterMenace(string $idTop): string
+    {
+        $top = $this->top->getTopById(strtoupper($idTop))
+            ?? throw PageNotFoundException::forPageNotFound();
+
+        return view('header')
+            . view('admin/owasp/ajoutMenace', ['top' => $top]) .
+            view('footer');
+    }
+
+    public function enregistrerNouvelleMenace(string $idTop)
+    {
+        $top = $this->top->getTopById(strtoupper($idTop))
+            ?? throw PageNotFoundException::forPageNotFound();
+
+        $regles = [
+            'nom_menace' => [
+                'label' => 'Nom',
+                'rules' => 'required|min_length[3]|max_length[100]',
+            ],
+            'desc_menace' => [
+                'label' => 'Description',
+                'rules' => 'required|min_length[10]',
+            ],
+            'prog_menace' => [
+                'label' => 'Code',
+                'rules' => 'required|max_length[50]',
+            ],
+        ];
+
+        if (! $this->validate($regles)) {
+            return redirect()->back()->withInput();
+        }
+
+        $data = $this->request->getPost(['nom_menace', 'desc_menace', 'prog_menace']);
+        $data['tops_id'] = $top->id_top;
+
+        if (! $this->menace->ajouterMenace($data)) {
+            return redirect()->back()->withInput()
+                ->with('erreur', "L'ajout a échoué, veuillez réessayer.");
+        }
+
+        return redirect()
+            ->to(site_url('floribondant/owasp/contenu/' . $top->id_top))
+            ->with('succes', 'Menace ajoutée.');
     }
 }
