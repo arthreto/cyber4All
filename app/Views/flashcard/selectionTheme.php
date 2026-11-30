@@ -6,7 +6,7 @@
     </p>
     <?php
     if($themes == false) :
-    echo "<h3>Aucun personnage trouvé</h3>";
+    echo "<h3>Aucun thème trouvé</h3>";
     else:
     ?>
     <div class="themes">
@@ -14,9 +14,9 @@
         <?php foreach ($themes as $theme): ?>
             <?php
             if ($mode == 'entrainement') {
-                $url = base_url('apprend');
+                $url = base_url('apprend/'. $theme->id);
             } else {
-                $url = base_url('exerce');
+                $url = base_url('exerce/'. $theme->id);
             }
             ?>
             <?= anchor($url,
@@ -30,7 +30,6 @@
                     ]
             ) ?>
         <?php endforeach; ?>
-        <?= $mode ?>
 
 </section>
 <?php endif; ?>

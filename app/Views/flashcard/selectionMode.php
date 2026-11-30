@@ -1,7 +1,7 @@
 <section class="intro">
     <p class="intro__surtitre">Apprendre et S'éxércer</p>
 
-    <h1 class="intro__titre">Sécurisation d'un mot de passe<span class="intro__point">.</span></h1>
+    <h3 class="intro__titre">Sécurisation d'un mot de passe<span class="intro__point">.</span></h3>
 
     <p class="intro__texte">
         Un mot de passe solide est votre première ligne de défense. Choisissez
