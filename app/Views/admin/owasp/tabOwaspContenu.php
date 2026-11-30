@@ -1,6 +1,7 @@
 <main class="detail-preview admin-wide theme-<?= esc(strtolower($top->id_top), 'attr') ?>">
 
     <article class="detail-page">
+        <?= anchor(base_url('floribondant/contenu'), '← Retour aux tops', ['class' => 'back-button']) ?>
 
         <header class="detail-header">
             <div class="release-title-row">
@@ -34,7 +35,7 @@
                         </td>
                         <td class="col-action">
                             <a class="icon-btn delete" title="Supprimer"
-                               href="<?= esc(site_url('floribondant/owasp/menace/delete/' . $menace->id_menace), 'attr') ?>"
+                               href="<?= esc(site_url('floribondant/owasp/menace/delete/' . $menace->id_menace)) ?>"
                                onclick="return confirm('Supprimer cette menace et toutes ses contre-mesures ?');">🗑️</a>
                         </td>
                     </tr>
@@ -44,7 +45,7 @@
         </section>
 
         <div class="detail-footer-actions">
-            <a href="<?= esc(site_url('floribondant/owasp/menace/create/' . rawurlencode($top->id_top)), 'attr') ?>"
+            <a href="<?= esc(site_url('floribondant/menace/create/' . $top->id_top), 'attr') ?>"
                class="back-button">➕ Ajouter une menace</a>
         </div>
 

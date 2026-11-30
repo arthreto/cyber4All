@@ -39,8 +39,15 @@ class OwaspContreMesureModel extends Model
     {
        return $supprime = $this->db->table('contre_mesure')
             ->where('menace_id', $menaceId)
-            ->where('id_cm', $id)
+            ->where('id_cm', $id )
             ->delete();
+    }
+
+    public function supprimerContreMesuresTop(string $topId): bool
+    {
+        return $this->whereIn('menace_id', static function ($builder) use ($topId) {
+            return $builder->select('id_menace')->from('menace')->where('tops_id', $topId);
+        })->delete();
     }
 
 }

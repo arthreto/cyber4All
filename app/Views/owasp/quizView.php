@@ -45,16 +45,13 @@
                         $classe = ' is-wrong';
                     }
                 } ?>
-                <label class="quiz-option<?= $classe ?>">
-                    <?= form_radio(
+                <?= form_label(form_radio(
                             'reponse[' . $q['id_question'] . ']',
                             $r['id_reponse'],
                             $estChoisie,
                             $detail ? 'disabled' : 'required'
-                    ) ?>
-                    <span class="quiz-letter"><?= chr(65 + $j) ?></span>
-                    <span><?= esc($r['libelle_reponse']) ?></span>
-                </label>
+                    ) . ' <span class="quiz-letter">' . chr(65 + $j) . '</span>'
+                    . ' <span>' . esc($r['libelle_reponse']) . '</span>', '', ['class' => 'quiz-option' . $classe]) ?>
             <?php endforeach; ?>
 
                 <?php if ($detail && !empty($q['explication_question'])): ?>

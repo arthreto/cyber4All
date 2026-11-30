@@ -1,17 +1,73 @@
-<main class="owasp-edit">
-    <h1>Ajouter une menace à <?= esc($top->nom_top) ?></h1>
-    <?php if (session()->getFlashdata('erreur')): ?><p role="alert"><?= esc(session()->getFlashdata('erreur')) ?></p><?php endif; ?>
-    <?php if (session()->getFlashdata('errors')): ?>
-        <?php foreach (session()->getFlashdata('errors') as $erreur): ?><p role="alert"><?= esc($erreur) ?></p><?php endforeach; ?>
-    <?php endif; ?>
-    <?= form_open('floribondant/owasp/menace/create/' . $top->id_top, ['class' => 'owasp-edit__card']) ?>
-        <?= form_label('Nom', 'nom-menace') ?>
-        <?= form_input(['name' => 'nom_menace', 'id' => 'nom-menace', 'value' => old('nom_menace'), 'required' => 'required', 'maxlength' => 100]) ?>
-        <?= form_label('Description', 'description-menace') ?>
-        <?= form_textarea(['name' => 'desc_menace', 'id' => 'description-menace', 'required' => 'required'], old('desc_menace')) ?>
-        <?= form_label('Code', 'code-menace') ?>
-        <?= form_textarea(['name' => 'prog_menace', 'id' => 'code-menace'], old('prog_menace')) ?>
-        <?= form_submit('ajouter', 'Ajouter la menace') ?>
-    <?= form_close() ?>
-    <a href="<?= esc(site_url('floribondant/owasp/contenu/' . $top->id_top), 'attr') ?>">Retour</a>
+<?= link_tag(base_url('css/admin/tableMenaces.css')) ?>
+
+<main class="detail-preview admin-wide theme-<?= esc(strtolower($top->id_top), 'attr') ?>">
+    <article class="detail-page">
+
+        <header class="detail-header">
+            <div class="release-title-row">
+                <span class="release-mark"><?= esc(strtoupper($top->id_top)) ?></span>
+                <div>
+                    <p class="eyebrow">Administration OWASP</p>
+                    <h1>Ajouter une menace</h1>
+                    <p class="detail-intro"><?= esc($top->nom_top) ?></p>
+                </div>
+            </div>
+        </header>
+
+        <?php if (session()->getFlashdata('erreur')): ?>
+            <p class="admin-alert admin-alert--error"><?= esc(session()->getFlashdata('erreur')) ?></p>
+        <?php endif; ?>
+
+        <section class="top-ten">
+            <?= form_open('floribondant/menace/create/' . $top->id_top, ['class' => 'admin-form']) ?>
+
+            <div class="admin-field">
+                <?= form_label('Nom de la menace', 'nom_menace') ?>
+                <?= form_input([
+                    'name' => 'nom_menace',
+                    'id'   => 'nom_menace',
+                    'type' => 'text',
+                ], set_value('nom_menace')) ?>
+                <?php if (validation_show_error('nom_menace')): ?>
+                    <small class="admin-error"><?= validation_show_error('nom_menace') ?></small>
+                <?php endif; ?>
+            </div>
+
+            <div class="admin-field">
+                <?= form_label('Exemple de code', 'prog_menace') ?>
+                <?= form_input([
+                    'name' => 'prog_menace',
+                    'id'   => 'prog_menace',
+                    'type' => 'text',
+                ], set_value('prog_menace')) ?>
+                <?php if (validation_show_error('prog_menace')): ?>
+                    <small class="admin-error"><?= validation_show_error('prog_menace') ?></small>
+                <?php endif; ?>
+            </div>
+
+            <div class="admin-field">
+                <?= form_label('Description', 'desc_menace') ?>
+                <?= form_textarea([
+                    'name' => 'desc_menace',
+                    'id'   => 'desc_menace',
+                    'rows' => 6,
+                ], set_value('desc_menace')) ?>
+                <?php if (validation_show_error('desc_menace')): ?>
+                    <small class="admin-error"><?= validation_show_error('desc_menace') ?></small>
+                <?php endif; ?>
+            </div>
+
+            <div class="admin-form-actions">
+                <?= anchor('floribondant/owasp/contenu/' . $top->id_top, 'Annuler', ['class' => 'admin-cancel']) ?>
+                <?= form_button([
+                    'type'    => 'submit',
+                    'class'   => 'back-button',
+                    'content' => 'Enregistrer',
+                ]) ?>
+            </div>
+
+            <?= form_close() ?>
+        </section>
+
+    </article>
 </main>
