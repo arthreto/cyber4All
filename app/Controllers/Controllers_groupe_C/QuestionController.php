@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers\c_grp;
+namespace App\Controllers\Controllers_groupe_C;
 
 use App\Controllers\BaseController;
 use App\Models\Model_groupe_C\ModelQuiz;

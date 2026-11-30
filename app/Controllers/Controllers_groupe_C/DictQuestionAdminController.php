@@ -15,7 +15,7 @@ use CodeIgniter\HTTP\RedirectResponse;
  *                                       (contrôle d'accès).
  *  - Cette classe                     : affiche la page des questions et traite ses 3 formulaires.
  *  - Vue affichée                     : groupe_c/admin/questions
- *                                       (qui étend le layout layout_admin_groupeC)
+ *                                       (qui étend le layout layoutAdmin_groupeC)
  *  - Modèles utilisés                 : QuestionQuizModel (question_quiz) et MotCleModel (liste des termes classés).
  *  - Aucune requête SQL ici : tout passe par les modèles (les transactions sont dans QuestionQuizModel).
  *

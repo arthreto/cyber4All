@@ -22,7 +22,7 @@
  *
  * LAYOUT ET MESSAGE DE SUCCÈS
  * --------------------------
- * La vue étend layout_admin_groupeC : l'en-tête, la notice, le CSS, le <body>, le pied de page
+ * La vue étend layoutAdmin_groupeC : l'en-tête, la notice, le CSS, le <body>, le pied de page
  * et le pop-up de succès (message flash 'succes') y sont déjà. Ici, il ne reste que le contenu de la page.
  *
  * FORMULAIRES : HELPER "form" DE CODEIGNITER 4
@@ -48,7 +48,7 @@
 helper('form'); // charge les fonctions form_open(), form_textarea(), etc. (sans effet si déjà chargé)
 
 // Cette vue s'insère dans le layout (en-tête, notice, CSS, <body>, pied de page, pop-up de succès)
-$this->extend('groupe_c/admin/layout_admin');
+$this->extend('groupe_c/admin/layoutAdmin');
 
 // Tout ce qui suit jusqu'à endSection() est injecté à l'endroit de renderSection('contenu') du layout
 $this->section('contenu');

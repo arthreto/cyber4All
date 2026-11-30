@@ -15,7 +15,7 @@ use CodeIgniter\HTTP\RedirectResponse;
  *                                       (contrôle d'accès).
  *  - Cette classe                     : affiche la page des termes et traite ses 3 formulaires.
  *  - Vue affichée                     : groupe_c/admin/termes
- *                                       (qui étend le layout layout_admin_groupeC)
+ *                                       (qui étend le layout layoutAdmin_groupeC)
  *  - Modèles utilisés                 : MotCleModel (table mot_cle)
  *                                       et ConceptCyberModel (table conceptcyber).
  *  - Aucune requête SQL ici : tout passe par les modèles (les transactions sont dans ConceptCyberModel).
