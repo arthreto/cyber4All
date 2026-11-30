@@ -42,7 +42,7 @@ class AdminQuizController extends AdminController
 
         $colonnes = [
             'titre'        => ['entete' => 'Titre', 'phrase' => 'par titre', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'theme_nom'    => ['entete' => 'Thème', 'phrase' => 'par thème', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
+            'theme_nom'    => ['entete' => 'Thème'], // non triable : le filtre par thème est au-dessus du tableau
             'nb_questions' => ['entete' => 'Questions', 'phrase' => 'par nombre de questions', 'asc' => 'du plus petit au plus grand', 'desc' => 'du plus grand au plus petit'],
             'actif'        => ['entete' => 'Actif'], // non triable : les inactifs sont toujours à la fin
         ];
@@ -50,7 +50,7 @@ class AdminQuizController extends AdminController
         $themeSelect = (int) ($this->request->getGet('id_theme') ?? -1);
 
         $tri = $this->request->getGet('tri');
-        if (! in_array($tri, ['titre', 'theme_nom', 'nb_questions'], true)) {
+        if (! in_array($tri, ['titre', 'nb_questions'], true)) {
             $tri = null;
         }
 

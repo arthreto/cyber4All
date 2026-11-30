@@ -14,11 +14,14 @@
 
 $dateMaj  = $lecon->date_modif ?? $lecon->date_ajout;
 $nbLecons = count($leconsTheme);
+
+// Couleur du thème (1 à 6, voir .lecon-theme-N dans lecon.css) : le même thème garde toujours la même couleur
+$couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
 ?>
 
-<?= link_tag(base_url('/css/lecon/lecon.css')) ?>
+<?= link_tag(base_url('/css/lecon/lecon.css') . '?v=' . filemtime(FCPATH . 'css/lecon/lecon.css')) ?>
 
-<div class="lecon-page">
+<div class="lecon-page lecon-theme-<?= $couleurTheme ?>">
 
     <!-- Fil d'Ariane -->
     <nav class="lecon-ariane" aria-label="Fil d'Ariane">
@@ -52,11 +55,13 @@ $nbLecons = count($leconsTheme);
             <!-- Markdown de la leçon, échappé par esc(). Aucun espace autour du PHP : 4 espaces en début de ligne = bloc de code en Markdown -->
             <div class="lecon__contenu"><?= esc($lecon->contenu) ?></div>
 
-            <!-- Bibliothèques : marked (Markdown -> HTML) et DOMPurify (sécurité XSS). Versions majeures épinglées -->
+            <!-- Bibliothèques : marked (Markdown -> HTML), DOMPurify (sécurité XSS)
+                 et highlight.js (coloration des blocs de code, couleurs définies dans lecon.css). -->
             <?= script_tag('https://cdn.jsdelivr.net/npm/marked@18/lib/marked.umd.js') ?>
             <?= script_tag('https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js') ?>
+            <?= script_tag('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js') ?>
 
-            <!-- Doit rester après les deux scripts ci-dessus -->
+            <!-- Doit rester après les scripts ci-dessus -->
             <script>
                 const bloc = document.querySelector('.lecon__contenu');
 
@@ -68,8 +73,59 @@ $nbLecons = count($leconsTheme);
                     const html = DOMPurify.sanitize(marked.parse(markdown));
 
                     bloc.innerHTML = html;
+                    decorerEncadres(bloc);
+                    decorerBlocsCode(bloc);
                 } else {
                     console.error('marked ou DOMPurify non chargé : Markdown affiché brut');
+                }
+
+                /**
+                 * Encadrés typés : une citation qui commence par un mot-clé en gras
+                 * (> **Info** : …) reçoit une couleur et une icône. Autre citation : style par défaut.
+                 */
+                function decorerEncadres(conteneur) {
+                    const types = ['info', 'astuce', 'attention', 'danger'];
+
+                    conteneur.querySelectorAll('blockquote').forEach((citation) => {
+                        const motCle = citation.querySelector('p:first-child > strong:first-child');
+                        if (!motCle) return;
+
+                        // « Attention : » → « attention » (sans ponctuation, sans accents ni majuscules)
+                        const cle = motCle.textContent.trim().replace(/[\s:!.]+$/, '')
+                            .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+                        if (types.includes(cle)) {
+                            citation.classList.add('lecon-encadre', 'lecon-encadre--' + cle);
+                            motCle.classList.add('lecon-encadre__titre');
+                        }
+                    });
+                }
+
+                /**
+                 * Blocs de code : coloration syntaxique (si le langage est indiqué après ```),
+                 * étiquette du langage, et aspect « terminal » pour les commandes.
+                 */
+                function decorerBlocsCode(conteneur) {
+                    const terminaux = ['bash', 'sh', 'shell', 'console', 'zsh', 'powershell', 'ps', 'cmd'];
+
+                    conteneur.querySelectorAll('pre > code').forEach((code) => {
+                        const pre = code.parentElement;
+                        // marked ajoute la classe language-xxx quand le langage est écrit après ```
+                        const classe = Array.from(code.classList).find((c) => c.startsWith('language-'));
+                        if (!classe) return;
+
+                        const langage = classe.slice('language-'.length).toLowerCase();
+                        pre.dataset.langage = langage;
+
+                        if (terminaux.includes(langage)) {
+                            pre.classList.add('lecon-code--terminal');
+                        }
+
+                        // highlight.js échappe le code : pas de risque XSS. Langage inconnu : code laissé tel quel.
+                        if (window.hljs && hljs.getLanguage(langage)) {
+                            hljs.highlightElement(code);
+                        }
+                    });
                 }
             </script>
 

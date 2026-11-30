@@ -1,10 +1,37 @@
-/* ===== Mise en forme du Markdown converti ===== */
+/* ===== Mise en forme du Markdown converti =====
+   Vue : app/Views/lecon/lecon.php
+   Couleurs : uniquement les variables de base/colors.css */
+
+/* ---------- Couleur du thème ----------
+   Chaque thème a sa couleur (classe lecon-theme-N posée par la vue, N = 1 à 6).
+   --lecon-debut / --lecon-fin colorent les titres, puces, tableaux, séparateurs et blocs de code.
+   Couleurs foncées choisies pour rester lisibles en texte sur fond blanc. */
+.lecon-page {
+    --lecon-debut: var(--color-primary-blue);
+    --lecon-fin: var(--color-primary-purple);
+    --lecon-degrade: linear-gradient(135deg, var(--lecon-debut) 0%, var(--lecon-fin) 100%);
+    --lecon-teinte: color-mix(in srgb, var(--lecon-debut) 10%, transparent);
+}
+
+.lecon-theme-1 { --lecon-debut: var(--color-primary-blue);     --lecon-fin: var(--color-primary-purple); }
+.lecon-theme-2 { --lecon-debut: var(--blue-cyan-dark);         --lecon-fin: var(--blue-marine); }
+.lecon-theme-3 { --lecon-debut: var(--green-turquoise);        --lecon-fin: var(--green-olive-dark); }
+.lecon-theme-4 { --lecon-debut: var(--pink-magenta);           --lecon-fin: var(--pink-magenta-dark); }
+.lecon-theme-5 { --lecon-debut: var(--orange-golden-dark);     --lecon-fin: var(--orange-terracotta); }
+.lecon-theme-6 { --lecon-debut: var(--purple-bordeaux-light);  --lecon-fin: var(--purple-bordeaux); }
+
+/* Étiquette « Thème : … » au-dessus du titre */
+.lecon-page .lecon__theme {
+    color: var(--lecon-fin);
+    font-weight: 600;
+}
 
 /* Conteneur : interligne, et annulation des retours à la ligne générés par marked */
 .lecon__contenu {
     display : block;
     white-space: normal;
     line-height: 1.5;
+    color: var(--text-primary);
 }
 
 /* Pas de marge au-dessus du premier élément */
@@ -13,19 +40,63 @@
 }
 
 /* --- Titres : plus d'espace au-dessus (nouvelle section) qu'en dessous --- */
+
+/* Titre de section : barre verticale au dégradé du thème */
 .lecon__contenu h2 {
-    margin: 1.5rem 0 0.5rem;
+    margin: 2rem 0 0.75rem;
+    padding: 0.15rem 0 0.15rem 0.85rem;
+    border-left: 4px solid var(--lecon-debut);
+    border-image: var(--lecon-degrade) 1;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    color: var(--text-title);
 }
 
+/* Sous-titre : couleur du thème */
 .lecon__contenu h3 {
-    margin: 1.25rem 0 0.5rem;
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.2rem;
+    color: var(--lecon-fin);
 }
 
-/* --- Paragraphes et listes --- */
+.lecon__contenu h4 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+/* --- Paragraphes et mise en valeur --- */
 .lecon__contenu p {
     margin: 0 0 0.75rem;
 }
 
+.lecon__contenu strong {
+    font-weight: 700;
+    color: var(--text-title);
+}
+
+.lecon__contenu em {
+    color: var(--text-secondary);
+}
+
+/* --- Liens --- */
+.lecon__contenu a {
+    color: var(--text-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--shadow-purple);
+    text-underline-offset: 3px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.lecon__contenu a:hover {
+    color: var(--text-link-hover);
+    text-decoration-color: currentColor;
+}
+
+/* --- Listes : puces et numéros aux couleurs du site --- */
 .lecon__contenu ul,
 .lecon__contenu ol {
     margin: 0 0 0.75rem;
@@ -34,55 +105,260 @@
 
 .lecon__contenu li {
     margin-bottom: 0.25rem;
+    padding-left: 0.25rem;
 }
 
-/* --- Code en ligne (`code` en Markdown) --- */
+.lecon__contenu ul > li::marker {
+    color: var(--lecon-debut);
+}
+
+.lecon__contenu ol > li::marker {
+    color: var(--lecon-fin);
+    font-weight: 700;
+}
+
+/* --- Citation (> en Markdown) : encadré aux couleurs du thème --- */
+.lecon__contenu blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--lecon-debut);
+    border-radius: 0 8px 8px 0;
+    background: var(--lecon-teinte);
+    color: var(--text-secondary);
+}
+
+.lecon__contenu blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+/* --- Encadrés typés : > **Info** / **Astuce** / **Attention** / **Danger** : …
+   Classes posées par le script de lecon.php. --encadre : couleur de l'encadré --- */
+.lecon__contenu .lecon-encadre {
+    position: relative;
+    padding: 0.85rem 1rem 0.85rem 3rem;
+    border-left-color: var(--encadre);
+    background: color-mix(in srgb, var(--encadre) 10%, transparent);
+    color: var(--text-primary);
+}
+
+/* Icône Font Awesome (chargé par header.php), dans une pastille de la couleur de l'encadré */
+.lecon__contenu .lecon-encadre::before {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.85rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--encadre);
+    color: var(--white);
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 0.75rem;
+    content: var(--encadre-icone);
+}
+
+.lecon__contenu .lecon-encadre__titre {
+    color: var(--encadre);
+}
+
+.lecon-encadre--info      { --encadre: var(--state-info);    --encadre-icone: "\f129"; } /* i */
+.lecon-encadre--astuce    { --encadre: var(--state-success); --encadre-icone: "\f0eb"; } /* ampoule */
+.lecon-encadre--attention { --encadre: var(--state-warning); --encadre-icone: "\f12a"; } /* ! */
+.lecon-encadre--danger    { --encadre: var(--state-error);   --encadre-icone: "\f00d"; } /* croix */
+
+/* Le titre orange serait peu lisible sur fond clair : on le fonce */
+.lecon__contenu .lecon-encadre--attention .lecon-encadre__titre {
+    color: var(--orange-terracotta-dark);
+}
+
+/* --- Code en ligne (`code` en Markdown) : pastille violette claire --- */
 .lecon__contenu code {
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.9em;
-    background: #f6f8fa;
-    padding: 0.15em 0.4em;
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--shadow-form-focus);
     border-radius: 4px;
+    background: var(--bg-hover-primary);
+    color: var(--purple-primary-dark);
 }
 
-/* --- Blocs de code (``` en Markdown) : encadré avec défilement horizontal --- */
+/* --- Blocs de code (``` en Markdown) : fond sombre, comme les extraits des quiz --- */
 .lecon__contenu pre {
-    background: #f6f8fa;
-    border: 1px solid #d0d7de;
-    border-radius: 6px;
-    padding: 1rem;
-    overflow-x: auto;        /* les longues lignes défilent au lieu de déborder */
+    position: relative;      /* repère de l'étiquette du langage */
     margin: 0.5rem 0 1rem;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;        /* les longues lignes défilent au lieu de déborder */
+    border-left: 4px solid var(--lecon-debut);
+    border-radius: 10px;
+    background: var(--gray-800);
+    color: var(--gray-100);
+    line-height: 1.6;
 }
 
 /* Le code dans un bloc ne reçoit pas le style du code en ligne */
 .lecon__contenu pre code {
-    background: none;
     padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
     font-size: 0.875rem;
 }
 
-/* --- Tableaux : bordures, en-tête marqué, défilement sur mobile --- */
+/* Étiquette du langage (```bash → « bash »), en haut à droite.
+   Un peu d'espace en haut pour qu'elle ne recouvre pas la première ligne. */
+.lecon__contenu pre[data-langage] {
+    padding-top: 2rem;
+}
+
+.lecon__contenu pre[data-langage]::after {
+    content: attr(data-langage);
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--lecon-degrade);
+    color: var(--white);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Aspect « terminal » pour les commandes (bash, shell, powershell…) :
+   barre de titre avec les trois pastilles rouge / jaune / vert */
+.lecon__contenu pre.lecon-code--terminal {
+    padding-top: 2.75rem;
+    border-left: none;
+    background:
+        linear-gradient(var(--gray-700), var(--gray-700)) top / 100% 2rem no-repeat,
+        var(--gray-900);
+}
+
+.lecon__contenu pre.lecon-code--terminal::before {
+    content: "";
+    position: absolute;
+    top: 0.65rem;
+    left: 0.9rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--red-prune);
+    box-shadow: 1.1rem 0 0 var(--orange-amber), 2.2rem 0 0 var(--green-apple-dark);
+}
+
+.lecon__contenu pre.lecon-code--terminal::after {
+    top: 0.4rem;
+}
+
+/* --- Coloration syntaxique (highlight.js, classes hljs-*) : palette du site sur fond sombre --- */
+.lecon__contenu .hljs-comment,
+.lecon__contenu .hljs-quote {
+    color: var(--gray-400);
+    font-style: italic;
+}
+
+.lecon__contenu .hljs-keyword,
+.lecon__contenu .hljs-selector-tag,
+.lecon__contenu .hljs-literal {
+    color: var(--purple-light);
+    font-weight: 600;
+}
+
+.lecon__contenu .hljs-string,
+.lecon__contenu .hljs-regexp {
+    color: var(--green-lime);
+}
+
+.lecon__contenu .hljs-number,
+.lecon__contenu .hljs-symbol {
+    color: var(--orange-primary);
+}
+
+.lecon__contenu .hljs-built_in,
+.lecon__contenu .hljs-title,
+.lecon__contenu .hljs-section {
+    color: var(--blue-primary);
+}
+
+.lecon__contenu .hljs-variable,
+.lecon__contenu .hljs-template-variable,
+.lecon__contenu .hljs-attr,
+.lecon__contenu .hljs-attribute,
+.lecon__contenu .hljs-params {
+    color: var(--pink-primary);
+}
+
+.lecon__contenu .hljs-meta,
+.lecon__contenu .hljs-type,
+.lecon__contenu .hljs-name,
+.lecon__contenu .hljs-tag {
+    color: var(--green-mint);
+}
+
+.lecon__contenu .hljs-deletion { color: var(--red-primary); }
+.lecon__contenu .hljs-addition { color: var(--green-apple); }
+.lecon__contenu .hljs-emphasis { font-style: italic; }
+.lecon__contenu .hljs-strong   { font-weight: 700; }
+
+/* --- Tableaux : en-tête au dégradé du site, défilement sur mobile --- */
 .lecon__contenu table {
     display: block;          /* permet le défilement horizontal sur petit écran */
+    max-width: 100%;
     overflow-x: auto;
-    border-collapse: collapse;
     margin: 1rem 0;
+    border-collapse: collapse;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--shadow-light);
 }
 
 .lecon__contenu th,
 .lecon__contenu td {
-    border: 1px solid #d0d7de;
-    padding: 0.5rem 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border-input);
     text-align: left;
 }
 
+/* Dégradé posé une seule fois sur toute la ligne d'en-tête : sur chaque <th>,
+   il recommencerait à chaque colonne et ferait des cassures */
+.lecon__contenu thead {
+    background: var(--lecon-degrade);
+}
+
 .lecon__contenu th {
-    background: #f6f8fa;
+    border: none;
+    background: transparent;
+    color: var(--white);
     font-weight: 600;
 }
 
-/* Une ligne sur deux légèrement grisée */
+/* Une ligne sur deux légèrement teintée, ligne survolée en bleu clair */
 .lecon__contenu tr:nth-child(even) td {
-    background: #fafbfc;
+    background: var(--gray-50);
+}
+
+.lecon__contenu tbody tr:hover td {
+    background: var(--lecon-teinte);
+}
+
+/* --- Séparateur (--- en Markdown) : trait au dégradé du thème --- */
+.lecon__contenu hr {
+    height: 3px;
+    margin: 2rem 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--lecon-degrade);
+    opacity: 0.6;
+}
+
+/* --- Images --- */
+.lecon__contenu img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-divider-medium);
+    border-radius: 10px;
 }
