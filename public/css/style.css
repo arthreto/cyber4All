@@ -15,15 +15,20 @@
 
 @import 'base/colors.css';
 @import 'admin/tableMots.css';
+@import 'admin/modifOwasp.css';
 
 @import 'quiz/finishQuiz.css';
 @import 'quiz/quiz.css';
 @import 'quiz/questionsQuiz.css';
 @import 'quiz/reviserQuiz.css';
 
+@import "flashcard/selectionMode.css";
+@import "flashcard/selectionTheme.css";
+
 @import 'lienUtile.css';
 @import 'communautaire.css';
 @import 'signalement.css';
+
 
 /* ========== VARIABLES CSS GLOBALES - cyber4all ========== */
 

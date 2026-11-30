@@ -1,3 +1,17 @@
 .env
 writable/*
 app/Config/Database.php
+.idea/workspace.xml
+vendor/*
+composer.lock
+composer.json
+.idea/cyber4All.iml
+.idea/inspectionProfiles/Project_Default.xml
+.idea/php.xml
+.idea/phpspec.xml
+.idea/codeception.xml
+writable/logs/*
+writable/debugar/*
+writable/session/*
+app/Config/App.php
+.idea/vcs.xml

@@ -44,6 +44,18 @@ class AdminUtilisateurController extends BaseController
      */
     public function index()
     {
-        // TO_DO
+        $ordre = (string) ($this->request->getVar('ordre') ?? '');
+        $recherche = trim((string) ($this->request->getPost('recherche') ?? ''));
+
+        // Les utilisateurs vont à la vue de la page (tabUtilisateurs.php attend $utilisateurs et $pager)
+        $data = [
+            'utilisateurs' => $this->utilisateur_model->getUtilisateursPaginatedOrderBy($ordre, $recherche),
+            'pager'        => $this->utilisateur_model->pager,
+        ];
+
+        return view('header')
+            . view('notice')
+            . view('admin/adminUtilisateurs', $data)
+            . view('footer');
     }
 }
