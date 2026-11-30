@@ -82,9 +82,9 @@ endif;
                         <li class="menu-nav__item">
                             <?= anchor(
                                     base_url('floribondant/flashcard'),
-                                    'Flashcard',
+                                    'FlashCard',
                                     [
-                                            'title'=>"Se diriger vers l'espace Flashcard",
+                                            'title'=>"Se diriger vers l'espace FlashCard",
                                             'class'=>"menu-nav__lien"
                                     ]
                             ) ?>

@@ -50,16 +50,19 @@ $routes->group('floribondant', static function ($routes) {
     $routes->get('flashcard/(:num)', 'admin\AdminFlashcardController::index/$1');
 
 // Thèmes
+    $routes->get('flashcard/ajoutTheme', 'admin\AdminFlashcardController::ajoutTheme');
     $routes->post('flashcard/creer', 'admin\AdminFlashcardController::creer');
     $routes->post('flashcard/supprimer/(:num)', 'admin\AdminFlashcardController::supprimer/$1');
 
 // Cartes (questions)
+    $routes->get('flashcard/modifieQuestion/(:num)', 'admin\AdminFlashcardController::modifiQuestion/$1');
+    $routes->get('flashcard/ajoutQuestion/(:num)', 'admin\AdminFlashcardController::ajoutQuestion/$1');
     $routes->post('flashcard/carte/enregistrer', 'admin\AdminFlashcardController::enregistrerCarte');
     $routes->post('flashcard/carte/supprimer/(:num)', 'admin\AdminFlashcardController::supprimerCarte/$1');
 
 
 });
-//Gestion de l'espace des Flashcard
+//Gestion de l'espace des FlashCard
 $routes->get('/selectionMode', 'FlashCard\FlashcardController::selection');
 $routes->get('choisirMode/(:segment)', 'FlashCard\FlashcardController::choisirMode/$1');
 $routes->get('selectionTheme', 'FlashCard\FlashcardController::theme');

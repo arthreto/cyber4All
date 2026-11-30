@@ -15,7 +15,8 @@
 @import 'form/formConnexion.css';
 
 @import 'admin/tableMots.css';
-@import 'admin/tabFlashcard.css';
+@import 'admin/FlashCard/tabFlashcard.css';
+@import 'admin/FlashCard/nouveauTheme.css';
 
 @import 'quiz/finishQuiz.css';
 @import 'quiz/quiz.css';

@@ -71,23 +71,88 @@ class AdminFlashcardController extends BaseController
             . view('footer');
     }
 
-    /** POST floribondant/flashcard/creer */
+    public function ajoutTheme()
+    {
+
+
+        return view('header')
+            . view('admin/ajoutTheme')
+            . view('footer');
+    }
+    public function ajoutQuestion($idTheme)
+    {
+        $theme = $this->m()->theme($idTheme);
+
+        return view('header')
+            . view('admin/ajoutQuestion', ['theme' => $theme])
+            . view('footer');
+    }
+    public function modifiQuestion($idTheme)
+    {
+        $theme = $this->m()->theme($idTheme);
+
+        return view('header')
+            . view('admin/modifiQuestion', ['theme' => $theme])
+            . view('footer');
+    }
     public function creer()
     {
+        $retour = base_url('floribondant/flashcard/ajoutTheme');
+
+        $titre = preg_replace('/\s+/u', ' ', trim((string) $this->request->getPost('titre')));
+        $libelle = preg_replace('/\s+/u', ' ', trim((string) $this->request->getPost('libelle')));
+
         $regles = [
-            'titre'   => 'required|max_length[100]',
-            'libelle' => 'permit_empty|max_length[255]',
+            'titre'   => 'required|min_length[5]|max_length[100]',
+            'libelle' => 'required|min_length[10]|max_length[255]',
         ];
-        if (! $this->validate($regles)) {
-            return redirect()->to(base_url('floribondant/flashcard'))->with('erreur', 'Le titre du thème est obligatoire.');
+
+        $messages = [
+            'titre' => [
+                'required'   => 'Le titre est obligatoire.',
+                'min_length' => 'Le titre doit contenir au moins 5 caractères.',
+                'max_length' => 'Le titre ne peut pas dépasser 100 caractères.',
+            ],
+            'libelle' => [
+                'required'   => 'La description est obligatoire.',
+                'min_length' => 'La description doit contenir au moins 10 caractères.',
+                'max_length' => 'La description ne peut pas dépasser 255 caractères.',
+            ],
+        ];
+
+        if (! $this->validateData(
+            ['titre' => $titre, 'libelle' => $libelle],
+            $regles,
+            $messages
+        )) {
+            return redirect()->to($retour)
+                ->withInput()
+                ->with('erreur', implode(' ', $this->validator->getErrors()));
         }
 
-        $id = $this->m()->creerTheme(
-            trim($this->request->getPost('titre')),
-            trim((string) $this->request->getPost('libelle'))
-        );
+        if ($this->m()->titreThemeExiste($titre)) {
+            return redirect()->to($retour)
+                ->withInput()
+                ->with('erreur', 'Un thème « ' . $titre . ' » existe déjà.');
+        }
 
-        return redirect()->to(base_url('floribondant/flashcard/' . $id) . '#questions')->with('message', 'Thème créé.');
+        try {
+
+            $id = $this->m()->creerTheme($titre, $libelle);
+
+            return redirect()
+                ->to(base_url('floribondant/flashcard'))
+                ->with('message', 'Thème « ' . $titre . ' » créé.');
+
+        } catch (\Throwable $e) {
+
+            log_message('error', 'Création de thème : ' . $e->getMessage());
+
+            return redirect()
+                ->to($retour)
+                ->withInput()
+                ->with('erreur', $e->getMessage());
+        }
     }
 
     /** POST floribondant/flashcard/supprimer/ID */
@@ -144,6 +209,7 @@ class AdminFlashcardController extends BaseController
         $this->m()->supprimerCarte($id);
         $idTheme = (int) $this->request->getPost('theme_id');
 
-        return redirect()->to(base_url('floribondant/flashcard/' . $idTheme) . '#questions')->with('message', 'Question supprimée.');
+        return redirect()->to(base_url('floribondant/flashcard/' . $idTheme)
+            . '#questions')->with('message', 'Question supprimée.');
     }
 }

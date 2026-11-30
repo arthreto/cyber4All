@@ -17,11 +17,7 @@
 $message = session()->getFlashdata('message');
 $erreur  = session()->getFlashdata('erreur');
 
-// Pas de colonne icône/couleur en base : on les déduit de l'id du thème.
-$couleurs = ['violet', 'coral', 'green', 'blue'];
-$icones   = ['🔑', '✉️', '📱', '🛡️'];
-$couleurDe = static fn($t) => $couleurs[(int) $t->id % count($couleurs)];
-$iconeDe   = static fn($t) => $icones[(int) $t->id % count($icones)];
+
 
 $urlTheme = $theme ? base_url('floribondant/flashcard/' . $theme->id) : base_url('floribondant/flashcard');
 
@@ -43,7 +39,6 @@ if (! $options) {
 
     <div class="adm__entete">
         <h1 class="adm__titre">Thèmes et questions</h1>
-        <p class="adm__consigne">Organisez simplement vos exercices de mots-clés.</p>
     </div>
 
     <?php if ($message): ?><p class="adm__flash"><?= esc($message) ?></p><?php endif; ?>
@@ -68,7 +63,7 @@ if (! $options) {
         <?= form_button(['type' => 'submit', 'name' => 'action', 'value' => 'rechercher', 'class' => 'adm__bouton'], 'Rechercher') ?>
 
         <label class="adm-barre__champ">
-            <span class="adm__etiquette">Thème (<?= count($themes) ?>)</span>
+
             <?= form_dropdown('theme', $options, $theme ? (string) $theme->id : '', ['class' => 'adm__select']) ?>
         </label>
 
@@ -95,7 +90,7 @@ if (! $options) {
     </div>
 
     <!-- ===================== QUESTIONS DU THÈME ===================== -->
-    <div id="questions" class="adm-panneau<?= $theme ? ' adm-theme--' . $couleurDe($theme) : '' ?>">
+    <div id="questions" class="adm-panneau<?= $theme ? ' adm-theme--' : '' ?>">
 
         <?php if ($theme): ?>
 

@@ -23,10 +23,15 @@ class AdminModel extends Model
             ->orderBy('t.id')
             ->get()->getResult();
     }
-
-    public function themeExiste(int $idTheme): bool
+    /**
+     * Récupère un thème par son identifiant.
+     */
+    public function theme(int $idTheme): ?object
     {
-        return $this->db->table('theme')->where('id', $idTheme)->countAllResults() > 0;
+        return $this->db->table('theme')
+            ->where('id', $idTheme)
+            ->get()
+            ->getRow();
     }
 
     /** Crée un thème et retourne son id. */
@@ -146,5 +151,10 @@ class AdminModel extends Model
         }
         $this->db->table('mots_cle')->insert(['mot' => $mot]);
         return (int) $this->db->insertID();
+    }
+    /** Vrai si un thème porte déjà ce titre (insensible à la casse et aux accents, selon la collation de la base). */
+    public function titreThemeExiste(string $titre): bool
+    {
+        return $this->db->table('theme')->where('titre', $titre)->countAllResults() > 0;
     }
 }
