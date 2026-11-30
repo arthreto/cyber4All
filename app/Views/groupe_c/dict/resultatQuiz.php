@@ -1,4 +1,4 @@
-<?= link_tag(base_url('/css/groupe_c_css/grp.css')) ?>
+<?= link_tag(base_url('/css/groupe_c_css/quiz.css')) ?>
 
 <?php
 $pourcentage = $total > 0 ? (int) round($score / $total * 100) : 0;
@@ -32,17 +32,25 @@ if ($pourcentage === 100) {
             <div class="resultat-stats">
                 <div class="stat stat-ok">
                     <strong><?= esc($score) ?></strong>
-                    <span>bonne<?= $score > 1 ? 's' : '' ?> réponse<?= $score > 1 ? 's' : '' ?></span>
+                    <span>Bonne<?= $score > 1 ? 's' : '' ?> réponse<?= $score > 1 ? 's' : '' ?></span>
                 </div>
                 <div class="stat stat-ko">
                     <strong><?= esc($total - $score) ?></strong>
-                    <span>erreur<?= ($total - $score) > 1 ? 's' : '' ?></span>
+                    <span>Erreurs<?= ($total - $score) > 1 ? 's' : '' ?></span>
                 </div>
             </div>
 
             <div class="resultat-boutons">
-                <?= anchor('quiz', 'Rejouer ↻', ['class' => 'btn-lancer']) ?>
                 <?= anchor('/', 'Accueil', ['class' => 'btn-secondaire']) ?>
+                <?= form_open('quiz/start') ?>
+                <?= form_hidden('duree', (string)$total) ?>
+                <?= form_button([
+                        'type' => 'submit',
+                        'content' => 'Rejouer (' . $total . ' questions) ↻',
+                        'class' => 'btn-lancer',
+                ]) ?>
+                <?= form_close() ?>
+
             </div>
 
         </div>

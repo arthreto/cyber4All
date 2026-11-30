@@ -38,6 +38,8 @@ class QuizController extends BaseController
             return redirect()->to(base_url('quiz'));
         }
 
+
+
         $duree = $this->request->getPost('duree');
         $nb    = (int) $duree;
         $nb    = max(1, min($nb, $total));
