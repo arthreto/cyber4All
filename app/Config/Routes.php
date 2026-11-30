@@ -1,5 +1,6 @@
 <?php
 
+use App\Controllers\admin\AdminLeconController;
 use CodeIgniter\Router\RouteCollection;
 
 /**
@@ -21,6 +22,20 @@ $routes->group('glossaire', static function ($routes) {
 $routes->group('quiz', static function ($routes) {
     $routes->get('/', 'c_grp\QuizController::AfficherQuiz');
 });
+
+// Gestion des leçons et thèmes
+$routes->get('theme/(:num)', 'ThemeController::afficherPageLecon/$1');
+$routes->get('theme/(:num)/(:num)', 'ThemeController::afficherPageLecon/$1/$2', ['as' => 'lecon']);
+
+// Quiz Vrai / Faux
+$routes->get('quiz-tracabilite', 'QuizController::index');
+// Mes erreurs : liste des questions ratées et révision
+$routes->get('quiz-tracabilite/erreurs', 'QuizController::erreurs');
+$routes->get('quiz-tracabilite/erreurs/jouer', 'QuizController::rejouerErreurs');
+$routes->get('quiz-tracabilite/erreurs/jouer/(:num)', 'QuizController::rejouerErreurs/$1');
+$routes->post('quiz-tracabilite/erreurs/repondre', 'QuizController::repondreErreur');
+$routes->get('quiz-tracabilite/(:num)', 'QuizController::index/$1');
+$routes->match(['GET', 'POST'], 'quiz-tracabilite/(:num)/(:num)', 'QuizController::jouerQuiz/$1/$2');
 
 //Gestion de l'espace de connexion
 $routes->match(['GET', 'POST'], '/connexion', 'ConnexionController::connexion');
@@ -49,6 +64,33 @@ $routes->group('floribondant', static function ($routes) {
     $routes->post('mots/switchStatutMotCle', 'admin\AdminMotController::switchStatutMotCle');
     $routes->match(['GET', 'POST'], 'mots/validations', 'admin\AdminMotController::afficherValidations');
     $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::decisionMotCle/$1');
+
+    // Espace Traçabilité : un contrôleur par section (le parent commun est AdminController)
+    $routes->match(['GET', 'POST'], 'theme', 'admin\AdminQuestionController::index');
+    $routes->match(['GET', 'POST'], 'theme/questions/ajouter', 'admin\AdminQuestionController::questionAjouter');
+    $routes->match(['GET', 'POST'], 'theme/questions/modifier/(:num)', 'admin\AdminQuestionController::questionAjouter/$1');
+    $routes->match(['GET', 'POST'], 'theme/questions/supprimer/(:num)', 'admin\AdminQuestionController::questionSupprimer/$1');
+    $routes->post('theme/questions/reactiver/(:num)', 'admin\AdminQuestionController::questionReactiver/$1');
+
+    $routes->match(['GET', 'POST'], 'theme/quiz', 'admin\AdminQuizController::index', ['as' => 'quizList']);
+    $routes->match(['GET', 'POST'], 'theme/quiz/ajouter', 'admin\AdminQuizController::quizAjouter');
+    $routes->match(['GET', 'POST'], 'theme/quiz/modifier/(:num)', 'admin\AdminQuizController::quizAjouter/$1');
+    $routes->match(['GET', 'POST'], 'theme/quiz/supprimer/(:num)', 'admin\AdminQuizController::quizSupprimer/$1');
+    $routes->post('theme/quiz/reactiver/(:num)', 'admin\AdminQuizController::quizReactiver/$1');
+
+    $routes->match(['GET', 'POST'], 'theme/lecons', 'admin\AdminLeconController::index');
+    $routes->match(['GET', 'POST'], 'theme/lecons/ajouter', 'admin\AdminLeconController::leconAjouter');
+    $routes->match(['GET', 'POST'], 'theme/lecons/modifier/(:num)', 'admin\AdminLeconController::leconAjouter/$1');
+    $routes->match(['GET', 'POST'], 'theme/lecons/supprimer/(:num)', 'admin\AdminLeconController::leconSupprimer/$1');
+    $routes->post('theme/lecons/reactiver/(:num)', 'admin\AdminLeconController::leconReactiver/$1');
+
+    $routes->match(['GET', 'POST'], 'theme/extrait', 'admin\AdminExtraitController::index');
+    $routes->match(['GET', 'POST'], 'theme/extrait/ajouter', 'admin\AdminExtraitController::extraitAjouter');
+    $routes->match(['GET', 'POST'], 'theme/extrait/modifier/(:num)', 'admin\AdminExtraitController::extraitAjouter/$1');
+    $routes->match(['GET', 'POST'], 'theme/extrait/supprimer/(:num)', 'admin\AdminExtraitController::extraitSupprimer/$1');
+    $routes->post('theme/extrait/reactiver/(:num)', 'admin\AdminExtraitController::extraitReactiver/$1');
+
+
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
     $routes->match(['GET', 'POST'], 'QuizzConcept', 'Controllers_groupe_C\Groupe_C_Admin::GroupeC_Admin'); //ROUTE POUR L'ADMIN DU QUIZZ CONCEPT

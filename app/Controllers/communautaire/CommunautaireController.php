@@ -8,6 +8,7 @@ use App\Entities\MotCle;
 use App\Entities\Utilisateur;
 use App\Models\CategorieModel;
 use App\Models\ImageModel;
+use App\Models\ThemeModel;
 use App\Models\MotCle\MotCleCategorieModel;
 use App\Models\MotCle\MotCleModel;
 use App\Models\MotCle\MotCleValidationModel;
@@ -37,6 +38,7 @@ class CommunautaireController extends BaseController
     protected MotCleCategorieModel $motCleCategorie_model;
     protected MotCleVoteModel $motCleVote_model;
     protected ImageModel $image_model;
+    protected ThemeModel $theme_model;
     protected VoteModel $vote_model;
     protected UtilisateurModel $utilisateur_model;
 
@@ -52,6 +54,7 @@ class CommunautaireController extends BaseController
         $this->categorie_model = new CategorieModel();
         $this->image_model = new ImageModel();
         $this->utilisateur_model = new UtilisateurModel();
+        $this->theme_model = new ThemeModel();
         // Vérification de la session et du rôle de l'utilisateur
         $utilisateur = $this->session->get('utilisateur');
 
@@ -75,7 +78,11 @@ class CommunautaireController extends BaseController
         $mots = $this->motCleVote_model->getAllMotCleVotesCetteSemaineByUtilisateurId(
             $this->session->get('utilisateur')->id);
 
-        $data = $this->setDataCommunautaire($mots);
+        $data = [
+            'DataCommunautaire' => $this->setDataCommunautaire($mots),
+            'themeList' => $this->theme_model->getAllThemes(),
+        ];
+
         return view('header', $data)
             . view('notice')
             . view('communautaire/communautaire')
@@ -89,6 +96,7 @@ class CommunautaireController extends BaseController
         $hasImage = $file && $file->isValid();
 
         $data['categoriesOptions'] = $this->getCategoriesOptions();
+        $data['themeList'] = $this->theme_model->getAllThemes();
 
         // Validation des champs
         $this->validation->setRules([
@@ -417,26 +425,26 @@ class CommunautaireController extends BaseController
         }
 
         if (!$file->isValid()) {
-            log_message('error', 'File is not valid: ' . $file->getErrorString());
+            log_message('error', 'File is not valid: {error}', ['error' => $file->getErrorString()]);
             return false; // ❌ Fichier invalide = erreur
         }
 
-        log_message('debug', 'File is valid: ' . $file->getName());
+        log_message('debug', 'File is valid: {name}', ['name' => $file->getName()]);
 
         try {
             $uploadPath = FCPATH . IMAGES_PATH;
 
             if (!is_dir($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
-                log_message('debug', 'Created upload directory: ' . $uploadPath);
+                log_message('debug', 'Created upload directory: {path}', ['path' => $uploadPath]);
             }
             $newName = $file->getName();
             if (!$file->move($uploadPath, $newName)) {
-                log_message('error', 'Failed to move file: ' . $file->getErrorString());
+                log_message('error', 'Failed to move file: {error}', ['error' => $file->getErrorString()]);
                 return false;
             }
 
-            log_message('debug', 'File moved successfully: ' . $newName);
+            log_message('debug', 'File moved successfully: {name}', ['name' => $newName]);
 
             $imageEntity = new Image([
                 'mot_id' => $idMotcle,
@@ -447,12 +455,12 @@ class CommunautaireController extends BaseController
 
             $result = $this->image_model->insertImageMotCle($imageEntity);
 
-            log_message('debug', 'Image insert result: ' . ($result ? 'success' : 'failed'));
+            log_message('debug', 'Image insert result: {result}', ['result' => $result ? 'success' : 'failed']);
 
             return (bool)$result;
 
         } catch (\Exception $e) {
-            log_message('error', '[Upload] ' . $e->getMessage());
+            log_message('error', '[Upload] {exception}', ['exception' => $e]);
             return false;
         }
     }
