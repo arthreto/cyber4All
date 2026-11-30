@@ -1,10 +1,25 @@
-.env
-writable/*
-writable/logs/*
-writable/debugbar/*
-writable/session/*
+# Configuration propre à chaque poste
 app/Config/Database.php
-app/Config/App.php
-.idea/vcs.xml
-.idea/workspace.xml
-.idea/php.xml
+
+# writable : on garde les dossiers (index.html, .htaccess), pas leur contenu
+writable/*
+!writable/.htaccess
+!writable/index.html
+!writable/*/
+writable/*/*
+!writable/*/index.html
+
+# Dépendances installées
+vendor/
+node_modules/
+composer.lock
+
+# Éditeurs et outils
+.idea/
+.vscode/
+.ai/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
