@@ -91,4 +91,5 @@ $routes->group('floribondant', static function ($routes) {
 
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
+    $routes->post('utilisateurs/supprimer', 'admin\AdminUtilisateurController::supprimer');
 });

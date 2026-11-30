@@ -579,6 +579,11 @@ class AdminQuestionController extends AdminController
 
                     $idQuestion = false;
 
+                    // Image de la question avant l'enregistrement (supprimée du disque si elle est remplacée ou retirée)
+                    $imageAvant = $estModification
+                        ? (string) ($this->question_model->find((int) $form->modifier)['image'] ?? '')
+                        : '';
+
                     // Quiz de la question avant l'enregistrement
                     $quizAvant = $estModification
                         ? $this->quiz_question_model->getIdsQuizByQuestion((int) $form->modifier)
@@ -600,6 +605,10 @@ class AdminQuestionController extends AdminController
                         && $this->quiz_question_model->updateLiaisons($idQuestion, $form->quiz)) {
                         $db->transCommit();
                         $this->session->remove('questionForm');
+
+                        if ($imageAvant !== '' && $imageAvant !== $formData['image']) {
+                            $this->supprimerImageInutilisee($imageAvant);
+                        }
 
                         // Désactive les quiz devenus incomplets
                         $quizDesactives = $this->quiz_question_model->desactiverQuizIncomplets(
@@ -793,5 +802,30 @@ class AdminQuestionController extends AdminController
         $form->image_envoyee = $nom;
 
         return null;
+    }
+
+    /**
+     * Supprime du disque une image qui n'est plus utilisée par aucune question.
+     *
+     * @param string $image Nom du fichier dans public/images/questions/
+     * @return void
+     */
+    private function supprimerImageInutilisee(string $image): void
+    {
+        $image = basename($image);
+        $chemin = FCPATH . 'images/questions/' . $image;
+
+        if ($image === '' || ! is_file($chemin)) {
+            return;
+        }
+
+        // Une autre question peut encore l'utiliser
+        if ($this->question_model->where('image', $image)->countAllResults() > 0) {
+            return;
+        }
+
+        if (! unlink($chemin)) {
+            log_message('warning', 'Image de question non supprimée : ' . $image);
+        }
     }
 }

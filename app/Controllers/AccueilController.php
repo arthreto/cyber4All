@@ -65,7 +65,6 @@ class AccueilController extends BaseController
             'themeList' => $this->theme_model->getAllThemes(),
         ];
 
-        log_message('error',json_encode($data['themeList']));
 
         return view('header', $data)
             . view('notice')

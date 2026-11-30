@@ -67,7 +67,8 @@ class ExtraitModel extends Model
         try {
             $builder = $this->db->table($this->table)
                 ->select('extrait.*, COUNT(question.id) AS nb_questions')
-                ->join('question', 'question.id_extrait = extrait.id', 'left')
+                // Seules les questions actives sont comptées
+                ->join('question', 'question.id_extrait = extrait.id AND question.actif = 1', 'left')
                 ->groupBy('extrait.id')
                 ->orderBy('extrait.type', 'ASC')
                 ->orderBy('extrait.titre', 'ASC');
