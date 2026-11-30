@@ -164,6 +164,17 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                                         'class'=>"menu-nav__lien"
                                 ]
                         ) ?>
+
+                    </li>
+                    <li class="menu-nav__item">
+                        <?= anchor(
+                                base_url('selectionMode'),
+                                'flashcard',
+                                [
+                                        'title'=>"",
+                                        'class'=>"menu-nav__lien"
+                                ]
+                        ) ?>
                     </li>
                     <li class="menu-nav__item">
                             <?= anchor(
@@ -243,17 +254,6 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                             ]
                     ) ?>
                 <?php endif; ?>
-            </div>
-            <!-- Bouton pour les Flashcard -->
-            <div>
-                <?= anchor(
-                        base_url('selectionMode'),
-                        'flashcard',
-                        [
-                                'title'=>"",
-                                'class'=>"btn-connexion"
-                        ]
-                ) ?>
             </div>
         </div>
     </header>

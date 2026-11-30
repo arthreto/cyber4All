@@ -48,20 +48,4 @@ class ThemeModel extends Model
             return [];
         }
     }
-
-    /**
-     * Thèmes des flashcards (base default2)
-     */
-    public function getThemes()
-    {
-        $result = false;
-        $db = db_connect('default2');
-        $query = $db->table('theme')
-            ->select ('titre,libelle')
-            ->get();
-        if ($query->getNumRows() > 0) {
-            $result = $query->getResult();
-        }
-        return $result;
-    }
 }
