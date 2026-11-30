@@ -1,4 +1,4 @@
-<?= link_tag(base_url('/css/css_grp/grp.css')) ?>
+<?= link_tag(base_url('/css/groupe_c_css/grp.css')) ?>
 
 <?php
 $pourcentage = $total > 0 ? (int) round($score / $total * 100) : 0;
