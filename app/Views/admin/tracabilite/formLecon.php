@@ -44,6 +44,7 @@ $actionFormulaire = $estModification
             </div>
         <?php endif; ?>
 
+        <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
         <?= form_open($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
         <!-- Thème -->

@@ -96,6 +96,7 @@ $caseQuestion = function (array $question, bool $cochee): string {
             </div>
         <?php endif; ?>
 
+        <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
         <?= form_open($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
         <div class="sio-admin__colonnes sio-admin__colonnes--quiz">

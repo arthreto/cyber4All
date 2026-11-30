@@ -354,20 +354,6 @@
     border-color: var(--state-error);
 }
 
-/* ---------- Confirmation de suppression ---------- */
-.sio-admin__confirmation {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.sio-admin__citation {
-    padding: 0.75rem 1rem;
-    border-left: 4px solid var(--color-primary-blue);
-    background: var(--gray-50);
-    font-style: italic;
-}
-
 /* ---------- Focus clavier ---------- */
 .sio-admin a:focus-visible,
 .sio-admin button:focus-visible,
@@ -1094,12 +1080,14 @@
     color: #b91c1c;
 }
 
+/* Teintes foncées pour les deux : avec un vert clair (--state-success), le navigateur dessine
+   un point sombre au centre du bouton radio, alors que le rouge garde un anneau blanc */
 .sio-admin__choix--vrai input {
-    accent-color: var(--state-success);
+    accent-color: #15803d;
 }
 
 .sio-admin__choix--faux input {
-    accent-color: var(--state-error);
+    accent-color: #b91c1c;
 }
 
 /* ---------- Formulaire : extrait facultatif ---------- */

@@ -30,6 +30,8 @@ $erreurChamp = function (string $champ) use ($erreurs): string {
         <h2><?= esc($erreur) ?></h2>
     <?php endif; ?>
 
+    <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
+
     <div class="input-wrapper">
         <?= form_label('Identifiant', 'identifiant', ['class' => 'form-label--required']); ?>
         <div class="input-container">
@@ -79,7 +81,6 @@ $erreurChamp = function (string $champ) use ($erreurs): string {
         <?= anchor(base_url('inscription'), "<span class='important'>S'inscrire</span>") ?>
     </p>
     <?= form_close(); ?>
-?>
 
 <script>
     // Fonction pour basculer l'affichage du mot de passe
