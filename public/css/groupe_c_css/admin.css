@@ -405,3 +405,75 @@
 .colonne-droite > .carte {
     width: 100%;
 }
+
+/* ==========================================================================
+   MENU DÉROULANT "DICT" (header administration)
+   NB : ce bloc concerne le header, présent sur toutes les pages admin.
+   Idéalement à déplacer dans style.css (voir explication).
+   ========================================================================== */
+.menu-nav__item--deroulant {
+    position: relative;
+}
+
+/* Le bouton garde le style de .menu-nav__lien (spécificité 0 grâce à :where) */
+:where(.menu-nav__bouton) {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.menu-nav__fleche {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: .9em;
+    transition: transform .15s ease;
+}
+
+.menu-nav__item--deroulant:hover .menu-nav__fleche,
+.menu-nav__item--deroulant:focus-within .menu-nav__fleche {
+    transform: rotate(180deg);
+}
+
+.menu-nav__sous-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 160px;
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    z-index: 100;
+
+    /* caché par défaut */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .15s ease;
+}
+
+/* Affiché au survol ou quand un élément du menu a le focus (clavier / mobile) */
+.menu-nav__item--deroulant:hover .menu-nav__sous-menu,
+.menu-nav__item--deroulant:focus-within .menu-nav__sous-menu {
+    opacity: 1;
+    visibility: visible;
+}
+
+.menu-nav__sous-lien {
+    display: block;
+    padding: 10px 20px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.menu-nav__sous-lien:hover {
+    background: #f1f2fb;
+}

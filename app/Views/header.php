@@ -79,25 +79,34 @@ endif;
                                     ]
                             ) ?>
                         </li>
-                        <li class="menu-nav__item">
-                            <?= anchor(
-                                    base_url('floribondant/DICT'),
-                                    'DICT',
-                                    [
-                                            'title'=>"Se diriger vers l'espace d'administration DICT",
-                                            'class'=>"menu-nav__lien"
-                                    ]
-                            ) ?>
-                        </li>
-                        <li class="menu-nav__item">
-                            <?= anchor(
-                                    base_url('floribondant/Questions'),
-                                    'DICT Quiz',
-                                    [
-                                            'title'=>"Se diriger vers l'espace d'administration Question Quizz",
-                                            'class'=>"menu-nav__lien"
-                                    ]
-                            ) ?>
+                        <li class="menu-nav__item menu-nav__item--deroulant">
+                            <button type="button" class="menu-nav__lien menu-nav__bouton"
+                                    aria-haspopup="true" title="Espace d'administration DICT">
+                                DICT <span class="menu-nav__fleche" aria-hidden="true">▾</span>
+                            </button>
+
+                            <ul class="menu-nav__sous-menu">
+                                <li>
+                                    <?= anchor(
+                                            base_url('floribondant/DICT'),
+                                            'Termes',
+                                            [
+                                                    'title' => "Administrer les termes du quiz DICT",
+                                                    'class' => "menu-nav__sous-lien"
+                                            ]
+                                    ) ?>
+                                </li>
+                                <li>
+                                    <?= anchor(
+                                            base_url('floribondant/Questions'),
+                                            'Questions',
+                                            [
+                                                    'title' => "Administrer les questions du quiz DICT",
+                                                    'class' => "menu-nav__sous-lien"
+                                            ]
+                                    ) ?>
+                                </li>
+                            </ul>
                         </li>
                     <?php else: ?>
 
