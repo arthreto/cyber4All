@@ -1,4 +1,4 @@
-/* css/groupe_c_css/grp.css */
+/* css/groupe_c_css/quiz.css */
 
 /* =====================================================================
    VARIABLES
@@ -25,7 +25,7 @@
     --rouge_faux_background: #fee2e2;
     --rouge_faux: #dc2626;
     --orange_partiel: #d97706;
-    --gris_message: #d3d3d3;
+    --gris_message: rgb(165 164 164 / 0.76);
 }
 
 
