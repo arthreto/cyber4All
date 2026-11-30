@@ -14,7 +14,7 @@
     <nav class="quiz-ariane" aria-label="Fil d'Ariane">
         <ol class="quiz-ariane__liste">
             <li class="quiz-ariane__item">Comprendre les accès</li>
-            <li class="quiz-ariane__item"><a href="<?= site_url('quiz') ?>" class="quiz-ariane__lien">Quiz Vrai / Faux</a></li>
+            <li class="quiz-ariane__item"><a href="<?= site_url('quiz-tracabilite') ?>" class="quiz-ariane__lien">Quiz Vrai / Faux</a></li>
             <li class="quiz-ariane__item" aria-current="page">Mes erreurs</li>
         </ol>
     </nav>
@@ -37,7 +37,7 @@
                 <p class="quiz-erreurs__intro">Une question disparaît de la liste dès que vous y répondez juste.</p>
             </div>
             <?php if ($nbErreurs > 0): ?>
-                <a href="<?= site_url('quiz/erreurs/jouer') ?>" class="quiz-bouton">
+                <a href="<?= site_url('quiz-tracabilite/erreurs/jouer') ?>" class="quiz-bouton">
                     Tout retravailler (<?= $nbErreurs ?>) <span aria-hidden="true">→</span>
                 </a>
             <?php endif; ?>
@@ -47,7 +47,7 @@
             <div class="quiz-erreurs__vide">
                 <p class="quiz-erreurs__vide-titre">Aucune erreur à revoir</p>
                 <p>Toutes vos réponses sont justes pour l'instant. Continuez avec un nouveau quiz.</p>
-                <a href="<?= site_url('quiz') ?>" class="quiz-page__lecon">Voir les quiz <span aria-hidden="true">→</span></a>
+                <a href="<?= site_url('quiz-tracabilite') ?>" class="quiz-page__lecon">Voir les quiz <span aria-hidden="true">→</span></a>
             </div>
         <?php else: ?>
             <div class="quiz-erreurs__themes">
@@ -61,7 +61,7 @@
                                 <p class="quiz-carte__questions"><?= $nb ?> question<?= $nb > 1 ? 's' : '' ?> à revoir</p>
                             </div>
                             <?= anchor(
-                                base_url('quiz/erreurs/jouer/' . (int) $theme['id']),
+                                base_url('quiz-tracabilite/erreurs/jouer/' . (int) $theme['id']),
                                 'Retravailler ce thème <span aria-hidden="true">→</span>',
                                 [
                                     'class'      => 'quiz-carte__btn quiz-erreurs__btn',

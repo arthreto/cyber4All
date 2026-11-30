@@ -13,8 +13,8 @@ $aleatoireActif = $ongletActif === 'aleatoire';
 ?>
 <nav class="quiz-onglets" aria-label="Thèmes des quiz">
     <?php foreach ($themeList as $theme): ?>
-        <?php $estActif = is_int($ongletActif) && (int) $theme->id === $ongletActif; ?>
-        <a href="<?= site_url('quiz/' . $theme->id) ?>"
+        <?php $estActif = ! $erreursActif && (int) $theme->id === (int) $ongletActif; ?>
+        <a href="<?= site_url('quiz-tracabilite/' . $theme->id) ?>"
            class="quiz-onglets__lien<?= $estActif ? ' quiz-onglets__lien--actif' : '' ?>"
            <?= $estActif ? 'aria-current="page"' : '' ?>><?= esc($theme->nom) ?></a>
     <?php endforeach; ?>
@@ -23,7 +23,7 @@ $aleatoireActif = $ongletActif === 'aleatoire';
        class="quiz-onglets__lien quiz-onglets__lien--aleatoire<?= $aleatoireActif ? ' quiz-onglets__lien--actif' : '' ?>"
        <?= $aleatoireActif ? 'aria-current="page"' : '' ?>>Aléatoire</a>
 
-    <a href="<?= site_url('quiz/erreurs') ?>"
+    <a href="<?= site_url('quiz-tracabilite/erreurs') ?>"
        class="quiz-onglets__lien quiz-onglets__lien--erreurs<?= $erreursActif ? ' quiz-onglets__lien--actif' : '' ?>"
        <?= $erreursActif ? 'aria-current="page"' : '' ?>
        aria-label="Mes erreurs, <?= $nbErreurs ?> question<?= $nbErreurs > 1 ? 's' : '' ?> à revoir">

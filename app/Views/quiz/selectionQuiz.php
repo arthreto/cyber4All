@@ -10,7 +10,7 @@
     <nav class="quiz-ariane" aria-label="Fil d'Ariane">
         <ol class="quiz-ariane__liste">
             <li class="quiz-ariane__item">Comprendre les accès</li>
-            <li class="quiz-ariane__item"><a href="<?= site_url('quiz') ?>" class="quiz-ariane__lien">Quiz Vrai / Faux</a></li>
+            <li class="quiz-ariane__item"><a href="<?= site_url('quiz-tracabilite') ?>" class="quiz-ariane__lien">Quiz Vrai / Faux</a></li>
             <li class="quiz-ariane__item" aria-current="page"><?= esc($themeActif->nom) ?></li>
         </ol>
     </nav>
@@ -64,7 +64,7 @@
 
                         <?php if ($nb > 0): ?>
                             <?= anchor(
-                                base_url('/quiz/' . $themeActif->id . '/' . $element['position']),
+                                base_url('/quiz-tracabilite/' . $themeActif->id . '/' . $element['position']),
                                 'Commencer <span aria-hidden="true">→</span>',
                                 [
                                     'class'      => 'quiz-carte__btn',

@@ -345,7 +345,7 @@ class QuizController extends BaseController
         $questions = $this->reponse_model->getErreurs($idUtilisateur, $idTheme, self::MAX_QUESTIONS_REVISION, $idTheme === null);
 
         if ($questions === []) {
-            return redirect()->to(base_url('quiz/erreurs'));
+            return redirect()->to(base_url('quiz-tracabilite/erreurs'));
         }
 
         $themeNom = $idTheme !== null ? ($questions[0]['theme_nom'] ?? null) : null;
@@ -387,7 +387,7 @@ class QuizController extends BaseController
         $idQuestion = (int) $this->request->getPost('id_question');
         $reponse = (string) $this->request->getPost('reponse');
         $idTheme = (int) $this->request->getPost('id_theme');
-        $urlRetour = base_url('quiz/erreurs/jouer' . ($idTheme > 0 ? '/' . $idTheme : ''));
+        $urlRetour = base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme > 0 ? '/' . $idTheme : ''));
 
         // La question doit faire partie des erreurs de l'utilisateur
         $question = $this->reponse_model->getQuestionsParIds($idUtilisateur, [$idQuestion])[0] ?? null;

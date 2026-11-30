@@ -22,7 +22,7 @@ $urlErreurs = $urlErreurs ?? site_url('quiz/erreurs/jouer/' . $themeId);
 ?>
 <div class="quiz-page quiz-joueur<?= $corrige ? ' quiz-joueur--corrige' : '' ?>">
 
-    <?= anchor($urlRetour, $libelleRetour, ['class' => 'quiz-page__retour']) ?>
+    <?= anchor(base_url('/quiz-tracabilite/' . $themeId), '← Retour aux quiz', ['class' => 'quiz-page__retour']) ?>
 
     <header class="quiz-page__entete">
         <h1 class="quiz-page__titre"><?= esc($quizTitre) ?></h1>
@@ -38,15 +38,15 @@ $urlErreurs = $urlErreurs ?? site_url('quiz/erreurs/jouer/' . $themeId);
             </div>
 
             <?php if ($nbErreursTheme > 0): ?>
-                <a href="<?= $urlErreurs ?>" class="quiz-bouton quiz-resultat__action">
+                <a href="<?= site_url('quiz-tracabilite/erreurs/jouer/' . $themeId) ?>" class="quiz-bouton quiz-resultat__action">
                     Retravailler mes erreurs (<?= $nbErreursTheme ?>) <span aria-hidden="true">→</span>
                 </a>
             <?php endif; ?>
         </div>
     <?php endif; ?>
 
-    <?= form_open($urlAction, ['class' => 'quiz-form quiz-joueur__corps', 'id' => 'quiz-form']) ?>
-        <?= form_hidden($champsCaches) ?>
+    <?= form_open(site_url('quiz-tracabilite/' . $themeId . '/' . $quizNum), ['class' => 'quiz-form quiz-joueur__corps', 'id' => 'quiz-form']) ?>
+        <?= form_hidden('id_quiz', '3') ?>
 
         <div class="quiz-joueur__questions">
             <?php
@@ -150,7 +150,7 @@ $urlErreurs = $urlErreurs ?? site_url('quiz/erreurs/jouer/' . $themeId);
             </ol>
 
             <?php if ($corrige): ?>
-                <?= anchor($urlRecommencer, $libelleRecommencer, ['class' => 'quiz-bouton quiz-nav__action']) ?>
+                <?= anchor(base_url('/quiz-tracabilite/' . $themeId . '/' . $quizNum), 'Recommencer le quiz', ['class' => 'quiz-bouton quiz-nav__action']) ?>
             <?php else: ?>
                 <p class="quiz-nav__progression"><span data-quiz-repondues>0</span> / <?= esc($nbQuestions) ?> répondues</p>
                 <div class="quiz-nav__barre" role="progressbar" aria-label="Questions répondues"
