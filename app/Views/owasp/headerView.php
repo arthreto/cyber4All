@@ -1,4 +1,3 @@
-<?= link_tag('css/owasp/stylePresentation.css') ?>
 <?php
 $nom = $Top->nom_top;
 $edition = $Top->edition_top;

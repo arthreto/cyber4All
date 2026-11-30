@@ -20,6 +20,7 @@ $lienTriQuestion = site_url('floribondant/owasp/quiz') . '?' . http_build_query(
             </div>
         </section>
         <?= anchor('floribondant/owasp/quiz/ajouter', 'Ajouter une question', ['class' => 'glossary-form__trigger']) ?>
+        <?= anchor('floribondant/owasp/quiz/ajouter-reponse', 'Ajouter une réponse', ['class' => 'glossary-form__trigger']) ?>
     </div>
 
     <div id="admin__pannel-child-2" class="admin__pannel-child">

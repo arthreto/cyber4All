@@ -30,6 +30,33 @@
     width: 100%;
 }
 
+.quiz-admin-form {
+    width: min(90%, 700px);
+    margin: 2rem auto;
+}
+
+.quiz-admin-form__header {
+    padding: 1rem 1.5rem;
+    font-size: 1.5rem;
+}
+
+.quiz-admin-form__content {
+    padding: 1.5rem;
+}
+
+.quiz-admin-form__fields .glossary-form__input {
+    margin-bottom: 1rem;
+}
+
+.quiz-admin-form__fields .glossary-form__submit {
+    margin: 0 0 1rem;
+}
+
+.quiz-admin-form__error {
+    color: #dc2626;
+    margin-bottom: 1rem;
+}
+
 #admin__pannel-child-1{
     grid-area: header;
     display: grid;

@@ -54,8 +54,11 @@ $routes->group('floribondant', static function ($routes) {
         $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
         $routes->match(['GET','POST'], 'quiz', 'admin\owasp\AdminQuizOwaspController::index');
         $routes->match(['GET','POST'], 'quiz/ajouter', 'admin\owasp\AdminQuizOwaspController::ajouter');
+        $routes->match(['GET','POST'], 'quiz/ajouter-reponse', 'admin\owasp\AdminQuizOwaspController::ajouterReponse');
         $routes->get('quiz/question/(:num)', 'admin\owasp\AdminQuizOwaspController::question/$1');
         $routes->get('quiz/reponse/(:num)', 'admin\owasp\AdminQuizOwaspController::reponse/$1');
+        $routes->post('quiz/question/(:num)/supprimer', 'admin\owasp\AdminQuizOwaspController::supprimerQuestion/$1');
+        $routes->post('quiz/reponse/(:num)/supprimer', 'admin\owasp\AdminQuizOwaspController::supprimerReponse/$1');
     });
     $routes->match(['GET','POST'], 'owasp', 'admin\owasp\AdminOwaspController::index');
     $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');

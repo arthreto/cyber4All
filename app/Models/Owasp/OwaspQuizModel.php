@@ -39,7 +39,29 @@ class OwaspQuizModel extends Model
         return $this->db->table('proposition')->where('id_prop', $id)->get()->getRowArray();
     }
 
-    public function ajouterQuestion(string $libelle, int $menaceId, int $propositionId): bool
+    public function supprimerElementQuiz(int $id, bool $question): bool
+    {
+        $colonne = $question ? 'question_id' : 'proposition_id';
+        $table = $question ? 'question' : 'proposition';
+        $cle = $question ? 'id_ques' : 'id_prop';
+
+        $this->db->transBegin();
+        try {
+            $liensSupprimes = $this->db->table('bonne_reponse')->where($colonne, $id)->delete();
+            $elementSupprime = $liensSupprimes && $this->db->table($table)->where($cle, $id)->delete();
+            if (! $elementSupprime || $this->db->affectedRows() !== 1 || ! $this->db->transStatus()) {
+                $this->db->transRollback();
+                return false;
+            }
+            return $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            log_message('error', 'Suppression du quiz impossible : {message}', ['message' => $e->getMessage()]);
+            return false;
+        }
+    }
+
+    public function ajouterQuestion(string $libelle, int $menaceId, ?int $propositionId): bool
     {
         $this->db->transStart();
         $id = $this->insert(['libelle_ques' => $libelle, 'menace_id' => $menaceId]);
@@ -47,7 +69,9 @@ class OwaspQuizModel extends Model
             $this->db->transRollback();
             return false;
         }
-        $this->db->table('bonne_reponse')->insert(['question_id' => $id, 'proposition_id' => $propositionId]);
+        if ($propositionId !== null) {
+            $this->db->table('bonne_reponse')->insert(['question_id' => $id, 'proposition_id' => $propositionId]);
+        }
         $this->db->transComplete();
 
         return $this->db->transStatus();

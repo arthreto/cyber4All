@@ -84,6 +84,30 @@ class AdminQuizOwaspController extends BaseController
         ]) . view('footer');
     }
 
+    public function supprimerQuestion(int $id)
+    {
+        if ($this->owaspQuiz_model->find($id) === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (! $this->owaspQuiz_model->supprimerElementQuiz($id, true)) {
+            return redirect()->to(site_url('floribondant/owasp/quiz/question/' . $id))->with('erreur', 'La question n’a pas pu être supprimée.');
+        }
+        return redirect()->to(site_url('floribondant/owasp/quiz'));
+    }
+
+    public function supprimerReponse(int $id)
+    {
+        if ($this->owaspQuiz_model->proposition($id) === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if (! $this->owaspQuiz_model->supprimerElementQuiz($id, false)) {
+            return redirect()->to(site_url('floribondant/owasp/quiz/reponse/' . $id))->with('erreur', 'La réponse n’a pas pu être supprimée.');
+        }
+        return redirect()->to(site_url('floribondant/owasp/quiz'));
+    }
+
     public function ajouter()
     {
         $erreurs = [];
@@ -94,14 +118,14 @@ class AdminQuizOwaspController extends BaseController
             if (! $this->validateData(['libelle_ques' => $libelle, 'menace_id' => $menaceId, 'proposition_id' => $propositionId], [
                 'libelle_ques' => 'required|max_length[50]',
                 'menace_id' => 'required|is_natural_no_zero',
-                'proposition_id' => 'required|is_natural_no_zero',
+                'proposition_id' => 'permit_empty|is_natural_no_zero',
             ])) {
                 $erreurs = $this->validator->getErrors();
             } elseif ($this->owaspMenace_model->find((int) $menaceId) === null) {
                 $erreurs[] = 'La menace sélectionnée est introuvable.';
-            } elseif ($this->owaspQuiz_model->proposition((int) $propositionId) === null) {
+            } elseif ($propositionId !== null && $propositionId !== '' && $this->owaspQuiz_model->proposition((int) $propositionId) === null) {
                 $erreurs[] = 'La réponse sélectionnée est introuvable.';
-            } elseif (! $this->owaspQuiz_model->ajouterQuestion($libelle, (int) $menaceId, (int) $propositionId)) {
+            } elseif (! $this->owaspQuiz_model->ajouterQuestion($libelle, (int) $menaceId, $propositionId === null || $propositionId === '' ? null : (int) $propositionId)) {
                 $erreurs[] = 'La question n’a pas pu être enregistrée.';
             } else {
                 return redirect()->to(site_url('floribondant/owasp/quiz'));
@@ -113,5 +137,22 @@ class AdminQuizOwaspController extends BaseController
             'propositions' => $this->owaspQuiz_model->propositions(),
             'erreurs' => $erreurs,
         ]) . view('footer');
+    }
+
+    public function ajouterReponse()
+    {
+        $erreurs = [];
+        if ($this->request->is('post')) {
+            $libelle = trim((string) $this->request->getPost('libelle_prop'));
+            if (! $this->validateData(['libelle_prop' => $libelle], ['libelle_prop' => 'required|max_length[250]'])) {
+                $erreurs = $this->validator->getErrors();
+            } elseif ($this->owaspProposition_model->insert(['libelle_prop' => $libelle]) === false) {
+                $erreurs[] = 'La réponse n’a pas pu être enregistrée.';
+            } else {
+                return redirect()->to(site_url('floribondant/owasp/quiz'));
+            }
+        }
+
+        return view('header') . view('admin/owasp/ajoutReponse', ['erreurs' => $erreurs]) . view('footer');
     }
 }
