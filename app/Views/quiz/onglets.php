@@ -1,6 +1,6 @@
 <?php
 /**
-i * Barre des onglets de l'espace quiz : un onglet par thème + « Aléatoire » + « Mes erreurs ».
+ * Barre des onglets de l'espace quiz : un onglet par thème + « Aléatoire » + « Mes erreurs ».
  *
  * Variables :
  * - $themeList   : thèmes (objets avec id et nom)
@@ -19,7 +19,7 @@ $aleatoireActif = $ongletActif === 'aleatoire';
            <?= $estActif ? 'aria-current="page"' : '' ?>><?= esc($theme->nom) ?></a>
     <?php endforeach; ?>
 
-    <a href="<?= site_url('quiz/aleatoire') ?>"
+    <a href="<?= site_url('quiz-tracabilite/aleatoire') ?>"
        class="quiz-onglets__lien quiz-onglets__lien--aleatoire<?= $aleatoireActif ? ' quiz-onglets__lien--actif' : '' ?>"
        <?= $aleatoireActif ? 'aria-current="page"' : '' ?>>Aléatoire</a>
 

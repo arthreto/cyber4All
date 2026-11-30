@@ -29,6 +29,9 @@ $routes->get('quiz-tracabilite/erreurs', 'QuizController::erreurs');
 $routes->get('quiz-tracabilite/erreurs/jouer', 'QuizController::rejouerErreurs');
 $routes->get('quiz-tracabilite/erreurs/jouer/(:num)', 'QuizController::rejouerErreurs/$1');
 $routes->post('quiz-tracabilite/erreurs/repondre', 'QuizController::repondreErreur');
+// Quiz aléatoire : choix du thème et du nombre de questions, puis partie et correction
+$routes->get('quiz-tracabilite/aleatoire', 'QuizController::aleatoire');
+$routes->match(['GET', 'POST'], 'quiz-tracabilite/aleatoire/jouer', 'QuizController::jouerAleatoire');
 $routes->get('quiz-tracabilite/(:num)', 'QuizController::index/$1');
 $routes->match(['GET', 'POST'], 'quiz-tracabilite/(:num)/(:num)', 'QuizController::jouerQuiz/$1/$2');
 

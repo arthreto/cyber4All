@@ -20,7 +20,7 @@ $nbTotal = array_sum($nbParTheme);
     <nav class="quiz-ariane" aria-label="Fil d'Ariane">
         <ol class="quiz-ariane__liste">
             <li class="quiz-ariane__item">Comprendre les accès</li>
-            <li class="quiz-ariane__item"><a href="<?= site_url('quiz') ?>" class="quiz-ariane__lien">Quiz Vrai / Faux</a></li>
+            <li class="quiz-ariane__item"><a href="<?= site_url('quiz-tracabilite') ?>" class="quiz-ariane__lien">Quiz Vrai / Faux</a></li>
             <li class="quiz-ariane__item" aria-current="page">Aléatoire</li>
         </ol>
     </nav>
@@ -49,7 +49,7 @@ $nbTotal = array_sum($nbParTheme);
             </div>
         <?php else: ?>
             <!-- GET : l'adresse du quiz garde les choix (bouton « Nouveau tirage ») -->
-            <form action="<?= site_url('quiz/aleatoire/jouer') ?>" method="get" class="quiz-aleatoire">
+            <form action="<?= site_url('quiz-tracabilite/aleatoire/jouer') ?>" method="get" class="quiz-aleatoire">
 
                 <fieldset class="quiz-aleatoire__groupe">
                     <legend class="quiz-aleatoire__legende">Thème</legend>

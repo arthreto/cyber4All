@@ -125,12 +125,11 @@ $nbQuestions = count($questions);
         </div>
 
         <div class="quiz-bilan__actions">
-            <a href="<?= site_url('quiz/erreurs') ?>" class="quiz-bouton quiz-bouton--secondaire">Retour à mes erreurs</a>
+            <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-bouton--secondaire">Retour à mes erreurs</a>
             <!-- Recharge la révision : seules les erreurs restantes sont reproposées -->
-            <a href="<?= site_url('quiz/erreurs/jouer' . ($idTheme !== null ? '/' . (int) $idTheme : '')) ?>"
+            <a href="<?= site_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . (int) $idTheme : '')) ?>"
                class="quiz-bouton" data-bilan-rejouer hidden>Retravailler les erreurs restantes <span aria-hidden="true">→</span></a>
         </div>
-        <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-resultat__action">Retour à mes erreurs <span aria-hidden="true">→</span></a>
     </section>
 </div>
 <script src="<?= base_url('/js/quiz-revision.js') . '?v=' . filemtime(FCPATH . 'js/quiz-revision.js') ?>" defer></script>

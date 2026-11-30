@@ -220,7 +220,7 @@ class QuizController extends BaseController
             }
 
             if ($idTheme === null) {
-                return redirect()->to(base_url('quiz/aleatoire'));
+                return redirect()->to(base_url('quiz-tracabilite/aleatoire'));
             }
         }
 
@@ -246,12 +246,12 @@ class QuizController extends BaseController
                 'details' => 'Ce thème ne contient pas encore de question. Choisissez-en un autre.',
             ]);
 
-            return redirect()->to(base_url('quiz/aleatoire'));
+            return redirect()->to(base_url('quiz-tracabilite/aleatoire'));
         }
 
         $parametres = ['theme' => $choixTheme, 'nb' => (string) $nb];
         // Nouveau tirage avec les mêmes choix
-        $urlNouveauTirage = site_url('quiz/aleatoire/jouer') . '?' . http_build_query($parametres);
+        $urlNouveauTirage = site_url('quiz-tracabilite/aleatoire/jouer') . '?' . http_build_query($parametres);
 
         $data = [
             'themeList'        => $themeList,
@@ -260,15 +260,15 @@ class QuizController extends BaseController
             'questionQuizList' => $questions,
             'nbQuestions'      => count($questions),
             // Adaptations de la vue quiz/quiz.php
-            'urlAction'        => site_url('quiz/aleatoire/jouer'),
+            'urlAction'        => site_url('quiz-tracabilite/aleatoire/jouer'),
             'champsCaches'     => $parametres,
             'envoyerOrdre'     => true,
             'afficherTheme'    => $idTheme === null,
-            'urlRetour'        => base_url('quiz/aleatoire'),
+            'urlRetour'        => base_url('quiz-tracabilite/aleatoire'),
             'libelleRetour'    => '← Retour au quiz aléatoire',
             'urlRecommencer'   => $urlNouveauTirage,
             'libelleRecommencer' => 'Nouveau tirage',
-            'urlErreurs'       => base_url('quiz/erreurs/jouer' . ($idTheme !== null ? '/' . $idTheme : '')),
+            'urlErreurs'       => base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . $idTheme : '')),
         ];
 
         if ($estPost) {
