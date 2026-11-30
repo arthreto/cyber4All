@@ -437,8 +437,12 @@ class QuizController extends BaseController
     /**
      * Corrige les réponses envoyées pour une liste de questions.
      *
+     * Chaque réponse est lue par l'identifiant de sa question (reponses[idQuestion]) : une question
+     * retirée entre l'affichage et l'envoi (supprimée, identifiant falsifié) ne décale pas les autres.
+     * La correction reste rangée par position, pour l'affichage.
+     *
      * @param array $questions Questions affichées
-     * @param array $reponses  Réponses envoyées
+     * @param array $reponses  Réponses envoyées, par identifiant de question
      * @return array Correction
      */
     private function corriger(array $questions, array $reponses): array
@@ -452,7 +456,14 @@ class QuizController extends BaseController
         $num = 1;
 
         foreach ($questions as $question) {
-            $reponseUtilisateur = $reponses[$num] ?? null;
+            $idQuestion = (int) $question['id_question'];
+            $reponseUtilisateur = $reponses[$idQuestion] ?? null;
+
+            // Valeur falsifiée (tableau…) : comptée comme sans réponse
+            if (! is_scalar($reponseUtilisateur)) {
+                $reponseUtilisateur = null;
+            }
+
             $estJuste = $reponseUtilisateur !== null && (string) $reponseUtilisateur === (string) $question['bonne_reponse'];
 
             $correction['reponsesUtilisateur'][$num] = $reponseUtilisateur;
@@ -462,9 +473,7 @@ class QuizController extends BaseController
                 $correction['bonneReponseResultat']++;
             }
 
-            if (isset($question['id_question'])) {
-                $correction['resultats'][(int) $question['id_question']] = $estJuste;
-            }
+            $correction['resultats'][$idQuestion] = $estJuste;
 
             $num++;
         }

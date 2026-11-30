@@ -32,12 +32,10 @@ class ThemeModel extends Model
      */
     public function getAllThemes(): array
     {
-        log_message('error','contact');
         try {
-            log_message('error',count($this->findAll()));
             return $this->orderBy('nom', 'DESC')->findAll();
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getAllCategories : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur getAllThemes : {exception}", ['exception' => $e]);
             return [];
         }
     }

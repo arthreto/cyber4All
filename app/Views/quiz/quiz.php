@@ -96,7 +96,7 @@ $urlErreurs = $urlErreurs ?? site_url('quiz-tracabilite/erreurs/jouer/' . $theme
                         }
                     ?>
                         <label for="q<?= $num ?>-<?= $valeur ?>" class="quiz-choix<?= $etat ?>">
-                            <input type="radio" id="q<?= $num ?>-<?= $valeur ?>" name="reponses[<?= $num ?>]" value="<?= $valeur ?>"
+                            <input type="radio" id="q<?= $num ?>-<?= $valeur ?>" name="reponses[<?= (int) $question['id_question'] ?>]" value="<?= $valeur ?>"
                                 <?= $coche ? 'checked' : '' ?> <?= $corrige ? 'disabled' : 'required' ?>>
                             <?= $texte ?>
                         </label>

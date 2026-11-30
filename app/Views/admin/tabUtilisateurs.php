@@ -68,22 +68,27 @@ function getSortLink(string $col, string $ordreActuel): string
                             <?php if (empty($actionAdmin)): ?>
                                 <td class="mots-table__cell">
                                     <?php
+                                    // Pas de suppression d'un compte administrateur (refusée aussi côté serveur)
+                                    if ($utilisateur->role !== 'admin'):
+                                    // Confirmation du navigateur ; le pseudo est lu dans data-pseudo (pas dans le code JavaScript)
                                     $attributs = [
                                             'method' => 'POST',
                                             'class' => 'mots-table__delete-form',
-                                            'onsubmit' => 'return confirmDelete(event, "' . esc($utilisateur->pseudo, 'js') . '")'
+                                            'data-pseudo' => $utilisateur->pseudo,
+                                            'onsubmit' => "return confirm('Supprimer l\\'utilisateur « ' + this.dataset.pseudo + ' » ? Cette action est irréversible.')"
                                     ];
-                                    echo form_open(base_url('floribondant/utilisateurs/suppUtilisateur'), $attributs);
-                                    echo form_hidden('idMotCle', (string)$utilisateur->id);
+                                    echo form_open(base_url('floribondant/utilisateurs/supprimer'), $attributs);
+                                    echo form_hidden('id_utilisateur', (string)$utilisateur->id);
 
                                     $buttonAttributes = [
                                             'name' => 'supprimer',
                                             'class' => 'mots-table__delete-btn',
-                                            'title' => 'Supprimer le mot'
+                                            'title' => 'Supprimer l\'utilisateur',
+                                            'aria-label' => 'Supprimer l\'utilisateur ' . $utilisateur->pseudo
                                     ];
-                                    echo form_hidden('idMotCle', (string)$utilisateur->id);
                                     echo form_submit($buttonAttributes, '🗑️');
                                     echo form_close();
+                                    endif;
                                     ?>
                                 </td>
                             <?php endif; ?>
@@ -100,76 +105,6 @@ function getSortLink(string $col, string $ordreActuel): string
                 <?= $pager->links() ?>
             </div>
         <?php endif; ?>
-
-            <!-- Modal de confirmation -->
-            <div class="delete-modal" id="deleteModal">
-                <div class="delete-modal__content">
-                    <div class="delete-modal__icon">⚠️</div>
-                    <h2 class="delete-modal__title">Confirmer la suppression</h2>
-                    <p class="delete-modal__message">
-                        Êtes-vous sûr de vouloir supprimer l'utilisateur <span class="delete-modal__word"
-                                                                        id="wordToDelete"></span> ?
-                        <br><br>
-                        Cette action est irréversible.
-                    </p>
-                    <div class="delete-modal__actions">
-                        <button type="button" class="delete-modal__btn delete-modal__btn--cancel"
-                                onclick="cancelDelete()">
-                            Annuler
-                        </button>
-                        <button type="button" class="delete-modal__btn delete-modal__btn--confirm"
-                                onclick="proceedDelete()">
-                            Supprimer
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <script>
-                let formToSubmit = null;
-
-                function confirmDelete(event, motName) {
-                    event.preventDefault();
-
-                    // Stocker le formulaire à soumettre
-                    formToSubmit = event.target;
-
-                    // Afficher le nom du mot dans le modal
-                    document.getElementById('wordToDelete').textContent = motName;
-
-                    // Afficher le modal
-                    document.getElementById('deleteModal').classList.add('delete-modal--active');
-
-                    return false;
-                }
-
-                function cancelDelete() {
-                    // Fermer le modal
-                    document.getElementById('deleteModal').classList.remove('delete-modal--active');
-                    formToSubmit = null;
-                }
-
-                function proceedDelete() {
-                    // Soumettre le formulaire
-                    if (formToSubmit) {
-                        formToSubmit.submit();
-                    }
-                }
-
-                // Fermer le modal en cliquant en dehors
-                document.getElementById('deleteModal').addEventListener('click', function (event) {
-                    if (event.target === this) {
-                        cancelDelete();
-                    }
-                });
-
-                // Fermer le modal avec la touche Échap
-                document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape') {
-                        cancelDelete();
-                    }
-                });
-            </script>
         <?php endif; ?>
     </div>
 </div>
