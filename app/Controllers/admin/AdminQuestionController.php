@@ -501,7 +501,6 @@ class AdminQuestionController extends AdminController
                     $errors = array_merge($errors, $this->validator->getErrors());
                 }
 
-                // Énoncé unique
                 if (! isset($errors['libelle'])
                     && $this->nomDejaPris($this->question_model, 'libelle', (string) $formData['libelle'], empty($form->modifier) ? null : (int) $form->modifier)) {
                     $errors['libelle'] = 'Une question possède déjà le même énoncé.';
@@ -558,7 +557,6 @@ class AdminQuestionController extends AdminController
 
                 if (empty($errors)) {
                     $estModification = ! empty($form->modifier);
-
 
                     $db = \Config\Database::connect('tracabilite');
                     $db->transBegin();
