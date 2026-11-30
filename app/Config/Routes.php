@@ -22,16 +22,16 @@ $routes->group('glossaire', static function ($routes) {
 $routes->group('quiz', static function ($routes) {
     /*$routes->get('/', 'Controllers_groupe_C\QuizController::AfficherQuiz');
     /*$routes->post('start', 'Controllers_groupe_C\QuizController::Demarrer');*/
-   /* $routes->get('question', 'Controllers_groupe_C\questionController::AfficherQuestion');
-    /*$routes->post('answer', 'Controllers_groupe_C\questionController::Repondre');
-   /* $routes->get('result', 'Controllers_groupe_C\questionController::AfficherResultat');*/
+   /* $routes->get('question', 'Controllers_groupe_C\QuestionController::AfficherQuestion');
+    /*$routes->post('answer', 'Controllers_groupe_C\QuestionController::Repondre');
+   /* $routes->get('result', 'Controllers_groupe_C\QuestionController::AfficherResultat');*/
 
 
         $routes->get('/', 'Controllers_groupe_C\QuizController::AfficherQuiz');
         $routes->post('start', 'Controllers_groupe_C\QuizController::Demarrer');
-        $routes->get('question', 'Controllers_groupe_C\questionController::AfficherQuestion');
-        $routes->post('question', 'Controllers_groupe_C\questionController::Repondre');
-    $routes->get('correction', 'Controllers_groupe_C\questionController::AfficherCorrection');
+        $routes->get('question', 'Controllers_groupe_C\QuestionController::AfficherQuestion');
+        $routes->post('question', 'Controllers_groupe_C\QuestionController::Repondre');
+    $routes->get('correction', 'Controllers_groupe_C\QuestionController::AfficherCorrection');
 
 });
 
