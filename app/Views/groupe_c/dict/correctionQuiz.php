@@ -10,6 +10,7 @@ $concepts = [
 // Cases cochées qui sont aussi correctes
 $bonnesCochees = array_intersect($correction['coches'], $correction['bonnes']);
 
+// affichage apres avoir repondu varie en fonction des reponse
 if ($correction['juste']) {
     $statut = 'ok';
     $texte  = 'Bonne réponse ✅';
@@ -28,7 +29,17 @@ if ($correction['juste']) {
 <main>
     <div class="presentation">
         <div class="retour-question">
-            <?= anchor(base_url('quiz'), '← Quitter', ['class' => 'btn-retour-question']) ?>
+            <!-- bouton retour avec l image -->
+            <?php
+            $image = ['src' => '/images/quiz/dict_retour.png',
+                    'alt' => 'Bouton retour',
+                    'class' => 'btn-image_retour'];
+            ?>
+
+            <?= anchor(base_url() . 'quiz', img($image));
+            ?>
+
+
         </div>
     </div>
 
@@ -65,7 +76,7 @@ if ($correction['juste']) {
                 $etat    = '';
                 if ($coche && $bonne)  $etat = 'ok';      // cochée et correcte
                 elseif ($coche)        $etat = 'ko';      // cochée mais fausse
-                elseif ($bonne)        $etat = 'oubli';   // correcte mais oubliée
+                elseif ($bonne)        $etat = 'oubli';   // correcte mais oubliée, cote de la carte en tiret
                 ?>
                 <label class="carte-question carte-correction carte--<?= $cls ?> <?= $etat ?>">
                     <input type="checkbox" disabled <?= $coche ? 'checked' : '' ?>>
@@ -77,8 +88,12 @@ if ($correction['juste']) {
 
         <?php if (!empty($correction['explication'])): ?>
             <div class="explication">
-                <strong>Explication :</strong>
-                <p><?= esc($correction['explication']) ?></p>
+                <details>
+                    <summary>
+                        <strong>Explication :</strong>
+                    </summary>
+                    <p><?= esc($correction['explication']) ?></p>
+                </details>
             </div>
         <?php endif; ?>
 

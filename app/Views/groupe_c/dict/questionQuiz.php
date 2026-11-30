@@ -5,12 +5,13 @@
 <main>
     <div class="presentation presentation--retour">
         <div class="retour-question">
+            <!-- bouton retour avec l image -->
             <?php
             $image = ['src' => '/images/quiz/dict.png',
                     'alt' => 'Bouton retour',
                     'class' => 'btn-image_retour'];
             ?>
-            <!--    echo img($image);-->
+
             <?= anchor(base_url() . 'quiz', img($image));
             ?>
 
@@ -83,7 +84,7 @@
 
         <?= form_close() ?>
     </div>
-                                    <!-- script en java pour desactivez le bouton si il n y a pas au moin une case coche -->
+    <!-- script en java pour desactivez le bouton si il n y a pas au moin une case coche -->
     <script>
         const form   = document.getElementById('form-question');
         const bouton = document.getElementById('btn-valider');
