@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Models\Owasp;
+
+use CodeIgniter\Model;
+use CodeIgniter\Database\BaseBuilder;
+
+class OwaspQuizModel extends Model
+{
+    protected $DBGroup = 'owasp';
+    protected $table = 'question';
+    protected $primaryKey = 'id_ques';
+    protected $allowedFields = ['libelle_ques', 'menace_id'];
+
+    public function questionsAdmin(string $recherche, string $ordre, int $parPage = 8): array
+    {
+        $tris = [
+            'id_asc' => ['id_ques', 'ASC'],
+            'id_desc' => ['id_ques', 'DESC'],
+            'question_asc' => ['libelle_ques', 'ASC'],
+            'question_desc' => ['libelle_ques', 'DESC'],
+        ];
+        [$colonne, $direction] = $tris[$ordre] ?? $tris['id_asc'];
+
+        if ($recherche !== '') {
+            $this->like('libelle_ques', $recherche);
+        }
+
+        return $this->orderBy($colonne, $direction)->paginate($parPage);
+    }
+
+    public function propositions(): array
+    {
+        return $this->db->table('proposition')->orderBy('id_prop')->get()->getResultArray();
+    }
+
+    public function proposition(int $id): ?array
+    {
+        return $this->db->table('proposition')->where('id_prop', $id)->get()->getRowArray();
+    }
+
+    public function ajouterQuestion(string $libelle, int $menaceId, int $propositionId): bool
+    {
+        $this->db->transStart();
+        $id = $this->insert(['libelle_ques' => $libelle, 'menace_id' => $menaceId]);
+        if ($id === false) {
+            $this->db->transRollback();
+            return false;
+        }
+        $this->db->table('bonne_reponse')->insert(['question_id' => $id, 'proposition_id' => $propositionId]);
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
+
+    /** N questions au hasard, uniquement celles du top demandé (question -> menace -> tops). */
+    public function questionsAleatoires(string $idTop, int $nb): array
+    {
+        return $this->select('question.id_ques AS id_question, question.libelle_ques AS texte_question')
+            ->join('menace', 'menace.id_menace = question.menace_id')
+            ->where('menace.tops_id', $idTop)
+            ->orderBy('question.id_ques', 'RANDOM')
+            ->limit($nb)
+            ->findAll();
+    }
+
+    /** Bonnes réponses d'une question (choisies automatiquement via la table bonne_reponse). */
+    public function bonnesReponses(int $idQues): array
+    {
+        return $this->db->table('bonne_reponse')
+            ->select('proposition.id_prop, proposition.libelle_prop')
+            ->join('proposition', 'proposition.id_prop = bonne_reponse.proposition_id')
+            ->where('bonne_reponse.question_id', $idQues)
+            ->get()->getResultArray();
+    }
+
+    /** N mauvaises réponses au hasard : toute proposition qui n'est PAS une bonne réponse de cette question. */
+    public function mauvaisesReponses(int $idQues, int $nb): array
+    {
+        if ($nb <= 0) {
+            return [];
+        }
+
+        return $this->db->table('proposition')
+            ->select('id_prop, libelle_prop')
+            ->whereNotIn('id_prop', static function (BaseBuilder $b) use ($idQues) {
+                return $b->select('proposition_id')->from('bonne_reponse')->where('question_id', $idQues);
+            })
+            ->orderBy('id_prop', 'RANDOM')
+            ->limit($nb)
+            ->get()->getResultArray();
+    }
+
+    /** Ids des bonnes réponses (pour la correction côté serveur). */
+    public function idsBonnesReponses(int $idQues): array
+    {
+        return array_map('intval', array_column($this->bonnesReponses($idQues), 'id_prop'));
+    }
+}

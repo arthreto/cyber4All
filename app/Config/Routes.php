@@ -95,6 +95,32 @@ $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
     $routes->match(['GET', 'POST'], 'QuizzConcept', 'Controllers_groupe_C\Groupe_C_Admin::GroupeC_Admin'); //ROUTE POUR L'ADMIN DU QUIZZ CONCEPT
     $routes->post('groupe_c/admin/modifier', 'Controllers_groupe_C\Groupe_C_Admin::GroupeC_Modifier');
+    $routes->group('owasp', static function ($routes) {
+        $routes->match(['GET','POST'], '/', 'admin\owasp\AdminOwaspController::index');
+        $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');
+        $routes->get('contenu/(:segment)', 'admin\owasp\AdminContenuOwaspController::choixTop/$1');
+        $routes->get('contenu/(:segment)/modifier/(:num)', 'admin\owasp\AdminContenuOwaspController::modifElement/$1/$2');
+        $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
+        $routes->match(['GET','POST'], 'quiz', 'admin\owasp\AdminQuizOwaspController::index');
+        $routes->match(['GET','POST'], 'quiz/ajouter', 'admin\owasp\AdminQuizOwaspController::ajouter');
+        $routes->get('quiz/question/(:num)', 'admin\owasp\AdminQuizOwaspController::question/$1');
+        $routes->get('quiz/reponse/(:num)', 'admin\owasp\AdminQuizOwaspController::reponse/$1');
+    });
+    $routes->match(['GET','POST'], 'owasp', 'admin\owasp\AdminOwaspController::index');
+    $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');
+    $routes->get('contenu/(:segment)', 'admin\owasp\AdminContenuOwaspController::choixTop/$1');
+    $routes->get('contenu/(:segment)/modifier/(:num)', 'admin\owasp\AdminContenuOwaspController::modifElement/$1/$2');
+    $routes->post('contenu/(:segment)/modifier/(:num)', 'admin\owasp\AdminContenuOwaspController::enregistrerMenace/$1/$2');
+    $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/ajouter', 'admin\owasp\AdminContenuOwaspController::ajouterContreMesure/$1/$2');
+    $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)', 'admin\owasp\AdminContenuOwaspController::enregistrerContreMesure/$1/$2/$3');
+    $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)/supprimer', 'admin\owasp\AdminContenuOwaspController::supprimerContreMesure/$1/$2/$3');
+    $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
+});
+
+$routes->group('top10', static function ($routes) {
+    $routes->match(['GET', 'POST'], '(:segment)', 'Owasp\OwaspController::getMenaces/$1');
+    $routes->match(['GET', 'POST'], 'api/detail/(:segment)/(:num)', 'Owasp\OwaspController::getMenace/$1/$2');
+    $routes->match(['GET', 'POST'], 'quiz/(:segment)', 'Owasp\OwaspQuizController::getQuiz/$1');
 });
 
 

@@ -28,6 +28,7 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
     <?= link_tag(base_url('/css/sio/lecon.css') . '?v=' . filemtime(FCPATH . 'css/sio/lecon.css')) ?>
     <?= link_tag(base_url('/css/sio/adminSio.css') . '?v=' . filemtime(FCPATH . 'css/sio/adminSio.css')) ?>
     <?= link_tag(base_url('/css/sio/quiz.css') . '?v=' . filemtime(FCPATH . 'css/sio/quiz.css')) ?>
+    <?= link_tag(base_url('/css/admin/modifOwasp.css')) ?>
     <script src="<?= base_url('/js/script.js')?>" defer></script>
     <!-- Éditeur Markdown : la bibliothèque avant le script qui l'utilise (les scripts defer s'exécutent dans l'ordre) -->
     <script src="https://cdn.jsdelivr.net/npm/easymde@2/dist/easymde.min.js" defer></script>
@@ -119,6 +120,16 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                                     ]
                             ) ?>
                         </li>
+                        <li class="menu-nav__item">
+                            <?= anchor(
+                                    base_url('floribondant/owasp'),
+                                    'OWASP',
+                                    [
+                                            'title'=>"Se diriger vers l'espace d'administration",
+                                            'class'=>"menu-nav__lien"
+                                    ]
+                            ) ?>
+                        </li>
                     <?php else: ?>
 
                     <?php
@@ -180,6 +191,16 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                             </ul>
                         </details>
                     </li>
+                        <li class="menu-nav__item">
+                            <?= anchor(
+                                    base_url('glossaire/mot/21'),
+                                    'OWASP',
+                                    [
+                                            'title'=>"L'espace OWASP",
+                                            'class'=>"menu-nav__lien"
+                                    ]
+                            ) ?>
+                        </li>
                     <?php endif; ?>
                 </ul>
             </nav>
