@@ -252,36 +252,6 @@ class LeconModel extends Model
     }
 
     /**
-     * Efface DÉFINITIVEMENT une leçon de la base.
-     *
-     * N'est plus utilisée : le bouton « Supprimer » de l'administration désactive la leçon
-     * (updateLecon(['actif' => 0])) pour pouvoir la réactiver. Gardée pour un éventuel nettoyage.
-     *
-     * @param int $idLecon Identifiant de la leçon à supprimer.
-     *
-     * @return bool Vrai si la leçon a été supprimée, faux sinon.
-     *
-     * @since 1.0.0
-     * @author Raphael BIERLAIRE
-     */
-    public function supprimerLecon(int $idLecon): bool
-    {
-        try {
-            $this->delete($idLecon);
-
-            // delete() ne signale pas un id inexistant : affectedRows() dit si une ligne a vraiment disparu
-            return $this->db->affectedRows() > 0;
-        } catch (DatabaseException $e) {
-            log_message('error', 'Erreur supprimerLecon (leçon {id}) : {message}', [
-                'id'      => $idLecon,
-                'message' => $e->getMessage(),
-            ]);
-
-            return false;
-        }
-    }
-
-    /**
      * Identifiants des thèmes qui ont au moins une leçon active (menu « Comprendre les accès »).
      *
      * @return int[]

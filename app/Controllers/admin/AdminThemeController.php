@@ -6,7 +6,6 @@ use App\Controllers\BaseController;
 use App\Entities\QuestionForm;
 use App\Entities\Utilisateur;
 use App\Models\ExtraitModel;
-use App\Models\LeconModel;
 use App\Models\QuestionModel;
 use App\Models\QuizModel;
 use App\Models\QuizQuestionModel;
@@ -22,7 +21,6 @@ use CodeIgniter\Session\Session;
  * @since 1.0.0
  * @package Cyber4all
  * @author Arthur
- * @author Raphael Bierlaire (leçons)
  */
 class AdminThemeController extends AdminController
 {
@@ -33,7 +31,6 @@ class AdminThemeController extends AdminController
     protected ThemeModel $theme_model;
     protected QuizModel $quiz_model;
     protected QuestionModel $question_model;
-    protected LeconModel $lecon_model;
     protected QuizQuestionModel $quiz_question_model;
     protected ExtraitModel $extrait_model;
 
@@ -41,7 +38,6 @@ class AdminThemeController extends AdminController
     {
         $this->utilisateur_model = new UtilisateurModel();
         $this->session = session();
-        $this->lecon_model = new LeconModel();
         $this->theme_model = new ThemeModel();
         $this->quiz_model = new QuizModel();
         $this->question_model = new QuestionModel();
@@ -693,90 +689,6 @@ class AdminThemeController extends AdminController
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
             . view('admin/tracabilite/adminQuiz', $data)
-            . view('footer');
-    }
-
-    /**
-     * Liste des leçons : filtre par thème, tri et pagination.
-     *
-     * ATTENTION : ancienne version, plus appelée. Aucune route ne mène ici :
-     * floribondant/theme/lecons appelle AdminLeconController::index(), qui fait la même chose
-     * en plus complet (leçon nouvelle en premier, bouton « Réactiver »).
-     * C'est AdminLeconController qu'il faut modifier ; cette méthode peut être supprimée.
-     *
-     * @return string
-     * @author Raphael Bierlaire
-     */
-    public function leconsSection()
-    {
-        $base = 'floribondant/theme/lecons';
-
-
-        $colonnes = [
-            'titre' => ['entete' => 'Titre', 'phrase' => 'par titre', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'theme' => ['entete' => 'Thème', 'phrase' => 'par thème', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'auteur' => ['entete' => 'Auteur', 'phrase' => 'par auteur', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'date_ajout' => ['entete' => 'Ajoutée le', 'phrase' => 'par date d\'ajout', 'asc' => 'de la plus ancienne à la plus récente', 'desc' => 'de la plus récente à la plus ancienne'],
-            'date_modif' => ['entete' => 'Dernière modification', 'phrase' => 'par date de modification', 'asc' => 'de la plus ancienne à la plus récente', 'desc' => 'de la plus récente à la plus ancienne'],
-        ];
-
-        $themeSelect = (int)($this->request->getGet('id_theme') ?? -1);
-
-        $tri = $this->request->getGet('tri');
-        if (!in_array($tri, array_keys($colonnes), true)) {
-            $tri = null;
-        }
-
-        $ordre = 'asc';
-        if ($this->request->getGet('ordre') === 'desc') {
-            $ordre = 'desc';
-        }
-
-        $idTheme = null;
-        if ($themeSelect > 0) {
-            $idTheme = $themeSelect;
-        }
-        $lecons = $this->lecon_model->getAllLecons($idTheme, $tri, $ordre);
-
-        $parPage = 20;
-        $totalLecons = count($lecons);
-        $nbPages = max(1, (int)ceil($totalLecons / $parPage));
-
-        $page = (int)($this->request->getGet('page') ?? 1);
-        if ($page < 1) {
-            $page = 1;
-        }
-        if ($page > $nbPages) {
-            $page = $nbPages;
-        }
-
-        $parametresTri = [];
-        if ($tri !== null) {
-            $parametresTri = ['tri' => $tri, 'ordre' => $ordre];
-        }
-        $parametresTheme = [];
-        if ($themeSelect > 0) {
-            $parametresTheme = ['id_theme' => $themeSelect];
-        }
-
-        session()->remove('leconForm');
-
-        $data = [
-            'onglet'       => 'lecons',
-            'themeSelect'  => $themeSelect,
-            'leconList'    => array_slice($lecons, ($page - 1) * $parPage, $parPage),
-            'totalLecons'  => $totalLecons,
-            'filtreThemes' => parent::filtreThemes($base, $this->theme_model->getAllThemes(), $themeSelect, $parametresTri),
-            'colonnes'     => parent::colonnesTri($base, $colonnes, $tri, $ordre, $parametresTheme),
-            'messageTri'   => parent::messageTri('Leçons triées', $colonnes, $tri, $ordre),
-            'urlSansTri'   => parent::adresseListe($base, $parametresTheme),
-            'pages'        => $this->pagesListe($base, $nbPages, $page, $parametresTheme + $parametresTri),
-        ];
-
-        return view('header')
-            . view('notice')
-            . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/adminLecons', $data)
             . view('footer');
     }
 }

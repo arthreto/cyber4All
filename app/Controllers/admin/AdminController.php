@@ -75,13 +75,8 @@ abstract class AdminController extends BaseController
      *
      * Fonctionne avec des objets (leçons, quiz) comme avec des tableaux (questions, extraits).
      *
-     * ATTENTION : les comparaisons sont strictes (===) alors que la base renvoie des textes ("12", "1").
-     * - $actif === 1 n'est vrai que si 'actif' a été converti en entier, ce qui n'est le cas
-     *   d'aucune liste (Lecon::$casts ne contient pas 'actif') : les inactifs ne sont donc pas
-     *   rangés à la fin, la liste garde simplement l'ordre du tri.
-     * - $id === $idNouveau marche pour les leçons (id converti par $casts), pas pour les tableaux
-     *   (questions, extraits) : la ligne nouvelle n'y est pas remontée.
-     * Correction possible : (int) devant $id et $actif.
+     * (int) devant l'id et le statut : la base renvoie des textes ("12", "1"), et une comparaison
+     * stricte (===) entre "1" et 1 serait fausse.
      *
      * @param array $liste     Liste déjà triée (tableaux ou objets)
      * @param int   $idNouveau Id de l'élément ajouté ou modifié (0 si aucun)
@@ -98,11 +93,11 @@ abstract class AdminController extends BaseController
 
         foreach ($liste as $element) {
             if (is_array($element)) {
-                $id = $element['id'];
-                $actif = ($element['actif'] ?? 1);
+                $id = (int) $element['id'];
+                $actif = (int) ($element['actif'] ?? 1);
             } else {
-                $id = $element->id;
-                $actif = $element->actif ?? 1;
+                $id = (int) $element->id;
+                $actif = (int) ($element->actif ?? 1);
             }
 
             if ($idNouveau > 0 && $id === $idNouveau) {

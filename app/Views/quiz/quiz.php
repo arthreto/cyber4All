@@ -11,7 +11,7 @@ $nbErreursTheme = (int) ($nbErreursTheme ?? 0);
 
 // Adresses et options : par défaut celles d'un quiz à thème, remplacées par le quiz aléatoire
 $urlAction = $urlAction ?? site_url('quiz-tracabilite/' . $themeId . '/' . $quizNum);
-$champsCaches = $champsCaches ?? ['id_quiz' => '3'];
+$champsCaches = $champsCaches ?? []; // champs cachés en plus (quiz aléatoire : theme et nb)
 $envoyerOrdre = $envoyerOrdre ?? false;   // ids des questions renvoyés dans l'ordre affiché
 $afficherTheme = $afficherTheme ?? false; // thème de chaque question (questions de plusieurs thèmes)
 $urlRetour = $urlRetour ?? base_url('/quiz-tracabilite/' . $themeId);
