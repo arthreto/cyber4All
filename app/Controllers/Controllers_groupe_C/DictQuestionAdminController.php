@@ -101,7 +101,8 @@ class DictQuestionAdminController extends DictAdminBaseController
         if ($questionExistante !== null) {
             return redirect()
                 ->to(site_url('floribondant/Questions') . '?creer=1')
-                ->with('erreur', 'Cette question existe déjà.');
+                ->with('erreur', 'Cette question existe déjà.')
+                ->with('explication_saisie', $explication); // on garde uniquement le feedback
         }
 
         // insert() renvoie l'id de la nouvelle question
