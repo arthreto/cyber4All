@@ -1,5 +1,5 @@
 .env
 writable/logs/*
-writable/debugar/*
+writable/debugbar/*
 writable/session/*
 app/Config/Database.php
