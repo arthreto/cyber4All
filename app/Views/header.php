@@ -102,10 +102,20 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                         </li>
                         <li class="menu-nav__item">
                             <?= anchor(
-                                    base_url('floribondant/QuizzConcept'),
-                                    'Quiz Concept',
+                                    base_url('floribondant/DICT'),
+                                    'DICT',
                                     [
-                                            'title'=>"Se diriger vers l'espace d'administration",
+                                            'title'=>"Se diriger vers l'espace d'administration DICT",
+                                            'class'=>"menu-nav__lien"
+                                    ]
+                            ) ?>
+                        </li>
+                        <li class="menu-nav__item">
+                            <?= anchor(
+                                    base_url('floribondant/Questions'),
+                                    'Questions Quizz',
+                                    [
+                                            'title'=>"Se diriger vers l'espace d'administration Question Quizz",
                                             'class'=>"menu-nav__lien"
                                     ]
                             ) ?>
@@ -158,9 +168,9 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                     <li class="menu-nav__item">
                             <?= anchor(
                                     base_url('quiz'),
-                                    'Quiz',
+                                    'DICT',
                                     [
-                                            'title'=>"Tout le lexique de la cybersécurité",
+                                            'title'=>"Explication et quiz DICT",
                                             'class'=>"menu-nav__lien"
                                     ]
                             ) ?>

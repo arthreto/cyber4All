@@ -16,11 +16,24 @@ $routes->group('glossaire', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mot/(:num)', 'GlossaireController::afficherMot/$1');
     $routes->match(['GET', 'POST'], 'categorie/(:num)', 'GlossaireController::afficherCategorie/$1');
     $routes->match(['GET', 'POST'], 'categorie/(:num)', 'GlossaireController::afficherCategorie/$1');
+    $routes->get('concept/(:segment)', 'GlossaireController::afficherConcept/$1');
 });
 
 //Quiz
 $routes->group('quiz', static function ($routes) {
-    $routes->get('/', 'c_grp\QuizController::AfficherQuiz');
+    /*$routes->get('/', 'c_grp\QuizController::AfficherQuiz');
+    /*$routes->post('start', 'c_grp\QuizController::Demarrer');*/
+   /* $routes->get('question', 'c_grp\questionController::AfficherQuestion');
+    /*$routes->post('answer', 'c_grp\questionController::Repondre');
+   /* $routes->get('result', 'c_grp\questionController::AfficherResultat');*/
+
+
+        $routes->get('/', 'c_grp\QuizController::AfficherQuiz');
+        $routes->post('start', 'c_grp\QuizController::Demarrer');
+        $routes->get('question', 'c_grp\questionController::AfficherQuestion');
+        $routes->post('question', 'c_grp\questionController::Repondre');
+    $routes->get('correction', 'c_grp\questionController::AfficherCorrection');
+
 });
 
 // Gestion des leçons et thèmes
@@ -93,8 +106,17 @@ $routes->group('floribondant', static function ($routes) {
 
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
-    $routes->match(['GET', 'POST'], 'QuizzConcept', 'Controllers_groupe_C\Groupe_C_Admin::GroupeC_Admin'); //ROUTE POUR L'ADMIN DU QUIZZ CONCEPT
-    $routes->post('groupe_c/admin/modifier', 'Controllers_groupe_C\Groupe_C_Admin::GroupeC_Modifier');
+    //ROUTE POUR L'ADMIN DU DICT
+    $routes->match(['GET', 'POST'], 'DICT', 'Controllers_groupe_C\DictConceptAdminController::GroupeC_Admin');
+    $routes->post('groupe_c/admin/modifier', 'Controllers_groupe_C\DictConceptAdminController::GroupeC_Modifier');
+    $routes->post('groupe_c/admin/ajouter', 'Controllers_groupe_C\DictConceptAdminController::GroupeC_Ajouter');
+    $routes->post('groupe_c/admin/supprimer', 'Controllers_groupe_C\DictConceptAdminController::GroupeC_Supprimer');
+
+    // Page 2 : gestion des questions
+    $routes->match(['GET', 'POST'], 'Questions', 'Controllers_groupe_C\DictQuestionAdminController::GroupeC_Questions');
+    $routes->post('groupe_c/admin/questions/ajouter',   'Controllers_groupe_C\DictQuestionAdminController::GroupeC_AjouterQuestion');
+    $routes->post('groupe_c/admin/questions/modifier',  'Controllers_groupe_C\DictQuestionAdminController::GroupeC_ModifierQuestion');
+    $routes->post('groupe_c/admin/questions/supprimer', 'Controllers_groupe_C\DictQuestionAdminController::GroupeC_SupprimerQuestion');
     $routes->group('owasp', static function ($routes) {
         $routes->match(['GET','POST'], '/', 'admin\owasp\AdminOwaspController::index');
         $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');
