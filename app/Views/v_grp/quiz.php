@@ -129,18 +129,15 @@
 
     <div class="ligne-bouton">
         <?php if ($verrouille): ?>
-            <!-- Utilisateur non connecté : message + lien vers la page de connexion -->
             <div class="msg-connexion">
                 <span class="msg-connexion-icone">🔒</span>
                 <p>Connectez-vous pour faire le quiz →</p>
-                <!-- anchor() génère le lien <a href="...."> -->
                 <?= anchor('connexion', 'Connexion', [
                         'title' => "Se connecter ou s'inscrire",
                         'class' => 'btn-connex-quiz',
                 ]) ?>
             </div>
         <?php else: ?>
-            <!-- form_button() remplace le <button> écrit à la main : on garde la même balise <button> et la même classe CSS -->
             <?= form_button([
                     'type'    => 'submit',
                     'content' => 'Lancer le quiz →',
