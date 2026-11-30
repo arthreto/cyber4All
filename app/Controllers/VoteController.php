@@ -51,11 +51,11 @@ class VoteController extends BaseController
 
         //récupère l'id si suppréssion de vote demandé
         $suppVote = $this->request->getPost('suppVote');  // Le bouton
-        $id_suppVote = (int)$this->request->getPost('id_vote');  // L'ID du vote
+        $id_suppVote = get_int('id_vote');  // L'ID du vote
 
         //récupère si une demande de vote a été faite et l'id du mot
         $voter = $this->request->getPost('voter');
-        $id_mot_vote = (int)$this->request->getPost('id_mot_vote');
+        $id_mot_vote = get_int('id_mot_vote');
 
         // Traitement des actions du vote
         if ($this->utilisateur !== null) {

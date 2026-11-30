@@ -47,7 +47,7 @@ class AdminQuizController extends AdminController
             'actif'        => ['entete' => 'Actif'],
         ];
 
-        $themeSelect = (int) ($this->request->getGet('id_theme') ?? -1);
+        $themeSelect = get_int('id_theme', -1);
 
         $tri = $this->request->getGet('tri');
         if (! in_array($tri, ['titre', 'nb_questions'], true)) {
@@ -98,7 +98,7 @@ class AdminQuizController extends AdminController
         $totalQuiz = count($quizList);
         $nbPages = max(1, (int) ceil($totalQuiz / $parPage));
 
-        $page = (int) ($this->request->getGet('page') ?? 1);
+        $page = get_int('page', 1);
         if ($page < 1) {
             $page = 1;
         }

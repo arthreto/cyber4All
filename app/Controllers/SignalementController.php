@@ -150,7 +150,7 @@ class SignalementController extends BaseController
 
         //récupère les données
         $dataForm = [
-            'id_signalement' => (int)$this->request->getPost('idSignalement')
+            'id_signalement' => get_int('idSignalement')
         ];
 
         //contrôle de validation des règles sur les données

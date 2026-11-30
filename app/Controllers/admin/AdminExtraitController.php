@@ -102,7 +102,7 @@ class AdminExtraitController extends AdminController
         $totalExtraits = count($extraits);
         $nbPages = max(1, (int) ceil($totalExtraits / $parPage));
 
-        $page = (int) ($this->request->getGet('page') ?? 1);
+        $page = get_int('page', 1);
         if ($page < 1) {
             $page = 1;
         }

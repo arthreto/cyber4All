@@ -49,7 +49,7 @@ class AdminLeconController extends AdminController
         ];
 
         // -1 pour tous les thèmes
-        $themeSelect = (int) ($this->request->getGet('id_theme') ?? -1);
+        $themeSelect = get_int('id_theme', -1);
 
         // Seules les clés de $colonnes sont acceptées
         $tri = $this->request->getGet('tri');
@@ -79,7 +79,7 @@ class AdminLeconController extends AdminController
         $nbPages = max(1, (int) ceil($totalLecons / $parPage));
 
         // Page ramenée entre 1 et la dernière page
-        $page = (int) ($this->request->getGet('page') ?? 1);
+        $page = get_int('page', 1);
         if ($page < 1) {
             $page = 1;
         }
@@ -102,11 +102,11 @@ class AdminLeconController extends AdminController
 
         $leconList = array_slice($lecons, ($page - 1) * $parPage, $parPage);
 
-        // Leçons inactives de la page : raison qui empêche la réactivation (null = réactivable)
+        // Leçons inactives de la page, raison qui empêche la réactivation (null = réactivable)
         $raisonsReactivation = [];
         foreach ($leconList as $lecon) {
-            if ((int) ($lecon->actif ?? 1) !== 1) {
-                $raisonsReactivation[(int) $lecon->id] = $this->raisonNonReactivable((int) $lecon->id);
+            if ($lecon->actif != 1) {
+                $raisonsReactivation[$lecon->id] = $this->raisonNonReactivable($lecon->id);
             }
         }
 
@@ -132,7 +132,7 @@ class AdminLeconController extends AdminController
     }
 
     /**
-     * « Suppression » d'une leçon : elle passe inactive (actif = 0).
+     * « Suppression » d'une leçon (la desactive)
      *
      * @param int $idLecon Identifiant de la leçon à désactiver
      * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste des leçons
@@ -187,7 +187,7 @@ class AdminLeconController extends AdminController
     }
 
     /**
-     * Vérifie qu'une leçon inactive peut être réactivée (mêmes règles que le formulaire).
+     * Vérifie qu'une leçon inactive peut être réactivée
      *
      * @param int $idLecon Identifiant de la leçon
      * @return string|null Raison du refus, ou null si la leçon peut être réactivée.
@@ -201,18 +201,18 @@ class AdminLeconController extends AdminController
         if ($lecon === null) {
             return "cette leçon n'existe pas.";
         }
-        if ((int) ($lecon->actif ?? 1) === 1) {
+        if ($lecon->actif === 1) {
             return 'elle est déjà active.';
         }
-        if ($this->theme_model->find((int) $lecon->id_theme) === null) {
+        if ($this->theme_model->find($lecon->id_theme) === null) {
             return "son thème n'existe plus : modifiez-la pour en choisir un autre.";
         }
 
-        $longueurTitre = mb_strlen(trim((string) $lecon->titre));
+        $longueurTitre = mb_strlen(trim($lecon->titre));
         if ($longueurTitre < 3 || $longueurTitre > 150) {
             return 'son titre doit contenir entre 3 et 150 caractères : modifiez-la.';
         }
-        if (trim((string) $lecon->contenu) === '') {
+        if (trim($lecon->contenu) === '') {
             return 'son contenu est vide : modifiez-la.';
         }
 
@@ -232,11 +232,11 @@ class AdminLeconController extends AdminController
         $form = $this->session->get('leconForm');
 
         // Formulaire en session d'une autre leçon : ignoré
-        if ($form !== null && (int) ($form->modifier ?? 0) !== (int) ($idLeconModif ?? 0)) {
+        if ($form !== null && $form->modifier !== $idLeconModif) {
             $form = null;
         }
 
-        // Pas de saisie en cours : formulaire vide (ajout) ou pré-rempli avec la leçon (modification)
+        // Pas de saisie en cours (vide) ou pré-rempli avec la leçon (modification)
         if ($form === null) {
             $form = new LeconForm();
 
@@ -264,20 +264,17 @@ class AdminLeconController extends AdminController
 
             // Saisie gardée pour réafficher le formulaire en cas d'erreur
             $form->fill($this->request->getPost(['id_theme', 'titre', 'contenu', 'actif']));
-
-            // Valeur du bouton d'envoi
             $action = $this->request->getPost('action');
 
             if ($action === 'enregistrer') {
                 // Données à valider puis enregistrer
                 $formData = [
-                    'id_theme' => $this->request->getPost('id_theme') ?? '',
-                    'titre'    => trim($this->request->getPost('titre') ?? ''),
-                    'contenu'  => $this->request->getPost('contenu') ?? '',
+                    'id_theme' => $this->request->getPost('id_theme'),
+                    'titre'    => trim($form->titre),
+                    'contenu'  => $form->contenu,
                     'actif'    => $this->request->getPost('actif') ?? '0',
                 ];
 
-                // Mêmes limites que raisonNonReactivable()
                 $rules = [
                     'id_theme' => [
                         'label' => 'Thème',
@@ -315,18 +312,17 @@ class AdminLeconController extends AdminController
 
                 if (!$this->validateData($formData, $rules)) {
                     $errors = $this->validator->getErrors();
-                } elseif ($this->theme_model->find((int) $formData['id_theme']) === null) {
+                } elseif ($this->theme_model->find($form->id_theme) === null) {
                     // Aucun thème n'a cet id
                     $errors['id_theme'] = "Le thème choisi n'existe pas.";
                 }
 
                 // Deux leçons ne peuvent pas avoir le même titre (leçons supprimées comprises)
                 if (! isset($errors['titre'])
-                    && $this->nomDejaPris($this->lecon_model, 'titre', $formData['titre'], empty($form->modifier) ? null : (int) $form->modifier)) {
+                    && $this->nomDejaPris($this->lecon_model, 'titre', $formData['titre'], empty($form->modifier) ? null : $form->modifier)) {
                     $errors['titre'] = 'Une leçon possède déjà le même titre.';
                 }
 
-                // Aucune erreur : enregistrement, puis redirection vers la liste
                 if (empty($errors)) {
                     $estModification = !empty($form->modifier);
 
@@ -335,8 +331,8 @@ class AdminLeconController extends AdminController
 
                     if ($estModification) {
                         $formData['id_auteur_modif'] = $this->utilisateur->id;
-                        if ($this->lecon_model->updateLecon($formData, (int) $form->modifier)) {
-                            $idLecon = (int) $form->modifier;
+                        if ($this->lecon_model->updateLecon($formData, $form->modifier)) {
+                            $idLecon = $form->modifier;
                         }
                     } else {
                         $formData['id_auteur'] = $this->utilisateur->id;
@@ -376,17 +372,17 @@ class AdminLeconController extends AdminController
     /**
      * Formate une date de la base
      *
-     * @param mixed $date Date à formater
+     * @param Time|null $date Date à formater
      * @return string|null Date formatée, ou null si aucune date.
      *
      * @author Raphael BIERLAIRE
      */
-    private function formaterDate(mixed $date): ?string
+    private function formaterDate(?Time $date): ?string
     {
-        if ($date === null || $date === '') {
+        if ($date === null) {
             return null;
         }
 
-        return Time::parse((string) $date)->format('d/m/Y H:i');
+        return $date->format('d/m/Y H:i');
     }
 }

@@ -216,7 +216,7 @@ class QuizController extends BaseController
             }
         }
 
-        $nb = (int) $this->request->getVar('nb');
+        $nb = get_int('nb');
 
         if (! in_array($nb, self::CHOIX_NB_ALEATOIRE, true)) {
             $nb = self::NB_ALEATOIRE_DEFAUT;
@@ -371,9 +371,9 @@ class QuizController extends BaseController
                 : redirect()->to(base_url('connexion'));
         }
 
-        $idQuestion = (int) $this->request->getPost('id_question');
+        $idQuestion = get_int('id_question');
         $reponse = (string) $this->request->getPost('reponse');
-        $idTheme = (int) $this->request->getPost('id_theme');
+        $idTheme = get_int('id_theme');
         $urlRetour = base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme > 0 ? '/' . $idTheme : ''));
 
         // La question doit faire partie des erreurs de l'utilisateur

@@ -109,7 +109,7 @@ class AdminMotController extends BaseController
 
             //récupère les données
             $dataForm = [
-                'id' => (int)$this->request->getPost('idMotCle'),
+                'id' => get_int('idMotCle'),
                 'statut' => $this->request->getPost('statut'),
             ];
 
@@ -571,7 +571,7 @@ class AdminMotController extends BaseController
             ]);
         //récupère les données
         $dataForm = [
-            'id' => (int)$this->request->getPost('idMotCle')
+            'id' => get_int('idMotCle')
         ];
         // Validation des données
         if ($this->validation->run($dataForm)) {

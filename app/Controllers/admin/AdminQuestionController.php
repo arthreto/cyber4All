@@ -53,7 +53,7 @@ class AdminQuestionController extends AdminController
             'date_modif'    => ['entete' => 'Dernière modification', 'phrase' => 'par date de modification', 'asc' => 'de la plus ancienne à la plus récente', 'desc' => 'de la plus récente à la plus ancienne'],
         ];
 
-        $themeSelect = (int) ($this->request->getGet('id_theme') ?? -1);
+        $themeSelect = get_int('id_theme', -1);
 
         $tri = $this->request->getGet('tri');
         if (! in_array($tri, ['libelle', 'bonne_reponse', 'date_modif'], true)) {
@@ -103,7 +103,7 @@ class AdminQuestionController extends AdminController
         $totalQuestions = count($questions);
         $nbPages = max(1, (int) ceil($totalQuestions / $parPage));
 
-        $page = (int) ($this->request->getGet('page') ?? 1);
+        $page = get_int('page', 1);
         if ($page < 1) {
             $page = 1;
         }
@@ -329,7 +329,7 @@ class AdminQuestionController extends AdminController
 
             // Modal
             if ($modal && $idQuestionModif === null) {
-                $idThemeQuiz = (int) ($this->request->getGet('id_theme') ?? 0);
+                $idThemeQuiz = get_int('id_theme');
                 if ($idThemeQuiz > 0) {
                     $form->id_theme = $idThemeQuiz;
                 }
@@ -380,7 +380,7 @@ class AdminQuestionController extends AdminController
             $action = (string) $this->request->getPost('action');
 
             if ($action === 'enregistrer') {
-                $idTheme = (int) ($this->request->getPost('id_theme') ?? 0);
+                $idTheme = get_int('id_theme');
                 $typeTheme = '';
                 foreach ($themeList as $theme) {
                     if ((int) $theme->id === $idTheme) {
