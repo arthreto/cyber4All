@@ -28,18 +28,49 @@ class AdminContenuOwaspController extends BaseController
             view('footer');
     }
 
+    private function verifierAdmin(): void
+    {
+        $utilisateur = session()->get('utilisateur');
+        if (! $utilisateur || ($utilisateur->role ?? null) !== 'admin') {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+    }
+
+    public function ajouterTop()
+    {
+        $this->verifierAdmin();
+        $data = $this->request->getPost(['id_top', 'nom_top', 'edition_top', 'libelle_top']);
+        $this->top->ajouterTop($data);
+        return redirect()->back();
+    }
+
+    public function modifierTop(string $id)
+    {
+        $this->verifierAdmin();
+        if (! $this->validate([
+            'nom_top' => 'required|max_length[12]',
+            'edition_top' => 'required|max_length[12]',
+            'libelle_top' => 'required|max_length[255]',
+        ])) {
+            return redirect()->back()->with('erreur', 'Tous les champs du top doivent être remplis.');
+        }
+        $this->top->update($id, $this->request->getPost(['nom_top', 'edition_top', 'libelle_top']));
+        return redirect()->back()->with('succes', 'Le top a été modifié.');
+    }
+
+    public function supprimerTop(string $id)
+    {
+        $this->top->supprimerTopSansMenaces($id);
+        return redirect()->back();
+    }
+
     public function choixTop($id)
     {
         $top = $this->top->getTopById($id);
-        if ($top === null) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
-        }
-
         $data = [
             'top' => $top,
             'menaces' => $this->menace->getMenaces($id),
         ];
-
         return view('header') .
             view('admin/owasp/tabOwaspContenu', $data) .
             view('footer');
@@ -48,10 +79,6 @@ class AdminContenuOwaspController extends BaseController
     public function modifElement(string $top, int $id)
     {
         $menace = $this->menace->getMenace($top, $id);
-        if ($menace === null) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
-        }
-
         $data = [
             'menace' => $menace,
             'contreMesures' => $this->menace->getMenaceContreMesures($id),
@@ -65,60 +92,43 @@ class AdminContenuOwaspController extends BaseController
     }
     public function enregistrerMenace(string $top, int $id)
     {
-        $url = 'floribondant/contenu/' . $top . '/modifier/' . $id;
         $data = [
             'nom_menace' => $this->request->getPost('nom_menace'),
             'desc_menace' => $this->request->getPost('desc_menace'),
             'prog_menace' => $this->request->getPost('prog_menace'),
         ];
-        $enregistre = $this->menace->updateMenace($id, $data);
-        if (!$enregistre) {
-            return redirect()->to($url)->with('erreur', 'La menace n’a pas pu être enregistrée.')->withInput();
-        }
-        return redirect()->to($url)->with('succes', 'La menace a été enregistrée.');
+        $this->menace->updateMenace($id, $data);
+        return redirect()->back()->with('succes', 'La menace a été enregistrée.');
     }
     public function ajouterContreMesure(string $top, int $id)
     {
-        $url = 'floribondant/contenu/' . $top . '/modifier/' . $id;
         $data = [
             'desc_cm' => $this->request->getPost('nouvelle_desc_cm'),
             'prog_cm' => $this->request->getPost('nouveau_prog_cm'),
         ];
-        $enregistre = $this->contreMesure->ajouterContreMesure($id, $data);
-        if (! $enregistre) {
-            return redirect()->to($url)->with('erreur', 'La contre-mesure n’a pas pu être ajoutée.')->with('ajout_cm_ouvert', true)->withInput();
-        }
-        return redirect()->to($url)->with('succes', 'La contre-mesure a été ajoutée.');
+        $this->contreMesure->ajouterContreMesure($id, $data);
+        return redirect()->back()->with('succes', 'La contre-mesure a été ajoutée.');
     }
 
     public function enregistrerContreMesure(string $top, int $id, int $cmId)
     {
-        $url = 'floribondant/contenu/' . $top . '/modifier/' . $id;
         $data = [
             'desc_cm' => $this->request->getPost('desc_cm'),
             'prog_cm' => $this->request->getPost('prog_cm'),
         ];
-        $enregistre = $this->contreMesure->updateContreMesure($id, $cmId, $data);
-        if (!$enregistre) {
-            return redirect()->to($url)->with('erreur', 'La contre-mesure n’a pas pu être enregistrée.');
-        }
-        return redirect()->to($url)->with('succes', 'La contre-mesure a été enregistrée.');
+        $this->contreMesure->updateContreMesure($id, $cmId, $data);
+        return redirect()->back()->with('succes', 'La contre-mesure a été enregistrée.');
     }
 
     public function supprimerContreMesure(string $top, int $id, int $cmId)
     {
-        $url = 'floribondant/contenu/' . $top . '/modifier/' . $id;
-        if (! $this->contreMesure->supprimerContreMesure($id, $cmId)) {
-            return redirect()->to($url)->with('erreur', 'La contre-mesure n’a pas pu être supprimée.');
-        }
-
-        return redirect()->to($url)->with('succes', 'La contre-mesure a été supprimée.');
+        $this->contreMesure->supprimerContreMesure($id, $cmId);
+        return redirect()->back()->with('succes', 'La contre-mesure a été supprimée.');
     }
 
     public function ajouterMenace(string $idTop): string
     {
-        $top = $this->top->getTopById(strtoupper($idTop))
-            ?? throw PageNotFoundException::forPageNotFound();
+        $this->top->getTopById(strtoupper($idTop));
 
         return view('header')
             . view('admin/owasp/ajoutMenace', ['top' => $top]) .
@@ -127,9 +137,7 @@ class AdminContenuOwaspController extends BaseController
 
     public function enregistrerNouvelleMenace(string $idTop)
     {
-        $top = $this->top->getTopById(strtoupper($idTop))
-            ?? throw PageNotFoundException::forPageNotFound();
-
+        $this->top->getTopById(strtoupper($idTop));
         $regles = [
             'nom_menace' => [
                 'label' => 'Nom',
@@ -146,19 +154,20 @@ class AdminContenuOwaspController extends BaseController
         ];
 
         if (! $this->validate($regles)) {
-            return redirect()->back()->withInput();
+            return redirect()->back()->withInput()->with('erreur', 'Veuillez corriger les erreurs.');
         }
-
         $data = $this->request->getPost(['nom_menace', 'desc_menace', 'prog_menace']);
         $data['tops_id'] = $top->id_top;
 
-        if (! $this->menace->ajouterMenace($data)) {
-            return redirect()->back()->withInput()
-                ->with('erreur', "L'ajout a échoué, veuillez réessayer.");
-        }
+        $this->menace->ajouterMenace($data);
+        return redirect()->back();
+    }
 
-        return redirect()
-            ->to(site_url('floribondant/owasp/contenu/' . $top->id_top))
-            ->with('succes', 'Menace ajoutée.');
+    public function supprimerElement(int $id)
+    {
+            $this->contreMesure->supprimerContreMesure($id);
+            $this->menace->supprimerMenace($id);
+            return redirect()->back();
+
     }
 }

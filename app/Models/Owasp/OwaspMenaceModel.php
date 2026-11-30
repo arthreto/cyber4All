@@ -60,5 +60,14 @@ class OwaspMenaceModel extends Model
             'tops_id'     => $data['tops_id'],
         ]);
     }
+    public function supprimerMenace(int $id): bool
+    {
+        return $this->delete($id);
+    }
+
+    public function supprimerMenacesTop(string $topId): bool
+    {
+        return $this->where('tops_id', $topId)->delete();
+    }
 
 }
