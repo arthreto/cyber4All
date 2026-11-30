@@ -699,6 +699,11 @@ class AdminThemeController extends AdminController
     /**
      * Liste des leçons : filtre par thème, tri et pagination.
      *
+     * ATTENTION : ancienne version, plus appelée. Aucune route ne mène ici :
+     * floribondant/theme/lecons appelle AdminLeconController::index(), qui fait la même chose
+     * en plus complet (leçon nouvelle en premier, bouton « Réactiver »).
+     * C'est AdminLeconController qu'il faut modifier ; cette méthode peut être supprimée.
+     *
      * @return string
      * @author Raphael Bierlaire
      */

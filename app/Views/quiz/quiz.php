@@ -8,10 +8,21 @@ $reponsesUtilisateur = $reponsesUtilisateur ?? [];
 $quizTitre = (isset($quizData->titre) && $quizData->titre !== '') ? $quizData->titre : 'Quiz';
 // Erreurs restantes du thème après correction : bouton « Retravailler mes erreurs »
 $nbErreursTheme = (int) ($nbErreursTheme ?? 0);
+
+// Adresses et options : par défaut celles d'un quiz à thème, remplacées par le quiz aléatoire
+$urlAction = $urlAction ?? site_url('quiz/' . $themeId . '/' . $quizNum);
+$champsCaches = $champsCaches ?? ['id_quiz' => '3'];
+$envoyerOrdre = $envoyerOrdre ?? false;   // ids des questions renvoyés dans l'ordre affiché
+$afficherTheme = $afficherTheme ?? false; // thème de chaque question (questions de plusieurs thèmes)
+$urlRetour = $urlRetour ?? base_url('/quiz/' . $themeId);
+$libelleRetour = $libelleRetour ?? '← Retour aux quiz';
+$urlRecommencer = $urlRecommencer ?? base_url('/quiz/' . $themeId . '/' . $quizNum);
+$libelleRecommencer = $libelleRecommencer ?? 'Recommencer le quiz';
+$urlErreurs = $urlErreurs ?? site_url('quiz/erreurs/jouer/' . $themeId);
 ?>
 <div class="quiz-page quiz-joueur<?= $corrige ? ' quiz-joueur--corrige' : '' ?>">
 
-    <?= anchor(base_url('/quiz/' . $themeId), '← Retour aux quiz', ['class' => 'quiz-page__retour']) ?>
+    <?= anchor($urlRetour, $libelleRetour, ['class' => 'quiz-page__retour']) ?>
 
     <header class="quiz-page__entete">
         <h1 class="quiz-page__titre"><?= esc($quizTitre) ?></h1>
@@ -27,15 +38,15 @@ $nbErreursTheme = (int) ($nbErreursTheme ?? 0);
             </div>
 
             <?php if ($nbErreursTheme > 0): ?>
-                <a href="<?= site_url('quiz/erreurs/jouer/' . $themeId) ?>" class="quiz-bouton quiz-resultat__action">
+                <a href="<?= $urlErreurs ?>" class="quiz-bouton quiz-resultat__action">
                     Retravailler mes erreurs (<?= $nbErreursTheme ?>) <span aria-hidden="true">→</span>
                 </a>
             <?php endif; ?>
         </div>
     <?php endif; ?>
 
-    <?= form_open(site_url('quiz/' . $themeId . '/' . $quizNum), ['class' => 'quiz-form quiz-joueur__corps', 'id' => 'quiz-form']) ?>
-        <?= form_hidden('id_quiz', '3') ?>
+    <?= form_open($urlAction, ['class' => 'quiz-form quiz-joueur__corps', 'id' => 'quiz-form']) ?>
+        <?= form_hidden($champsCaches) ?>
 
         <div class="quiz-joueur__questions">
             <?php
@@ -47,7 +58,11 @@ $nbErreursTheme = (int) ($nbErreursTheme ?? 0);
             ?>
 
             <fieldset id="question-<?= $num ?>" class="quiz-question<?= $corrige ? ($estBonne ? ' quiz-question--bonne' : ' quiz-question--mauvaise') : '' ?>" data-num="<?= $num ?>">
-                <legend class="quiz-question__numero">Question <?= $num ?> sur <?= esc($nbQuestions) ?></legend>
+                <legend class="quiz-question__numero">Question <?= $num ?> sur <?= esc($nbQuestions) ?><?= $afficherTheme && isset($question['theme_nom']) ? ' · ' . esc($question['theme_nom']) : '' ?></legend>
+
+                <?php if ($envoyerOrdre): ?>
+                    <?= form_hidden('questions[' . $num . ']', (string) $question['id_question']) ?>
+                <?php endif; ?>
 
                 <?php if (isset($question['titre'])): ?>
                     <figure class="quiz-question__exemple">
@@ -135,7 +150,7 @@ $nbErreursTheme = (int) ($nbErreursTheme ?? 0);
             </ol>
 
             <?php if ($corrige): ?>
-                <?= anchor(base_url('/quiz/' . $themeId . '/' . $quizNum), 'Recommencer le quiz', ['class' => 'quiz-bouton quiz-nav__action']) ?>
+                <?= anchor($urlRecommencer, $libelleRecommencer, ['class' => 'quiz-bouton quiz-nav__action']) ?>
             <?php else: ?>
                 <p class="quiz-nav__progression"><span data-quiz-repondues>0</span> / <?= esc($nbQuestions) ?> répondues</p>
                 <div class="quiz-nav__barre" role="progressbar" aria-label="Questions répondues"

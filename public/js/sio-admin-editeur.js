@@ -1,6 +1,12 @@
 /**
  * Éditeur Markdown du contenu d'une leçon (EasyMDE)
  *
+ * Principe : EasyMDE cache la zone de texte <textarea id="champ-contenu"> de formLecon.php
+ * et affiche à sa place un éditeur avec barre d'outils et aperçu.
+ * C'est toujours la zone de texte cachée qui est envoyée avec le formulaire :
+ * forceSync y recopie le texte de l'éditeur à chaque frappe.
+ * Sans JavaScript (ou si EasyMDE ne se charge pas), la zone de texte normale reste utilisable.
+ *
  * @author Raphael Bierlaire
  */
 

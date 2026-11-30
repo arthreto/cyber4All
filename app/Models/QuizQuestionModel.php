@@ -255,6 +255,10 @@ class QuizQuestionModel extends Model
         }
 
         try {
+            // Une ligne par quiz (groupBy) avec son nombre de questions actives :
+            // SUM(CASE WHEN … THEN 1 ELSE 0 END) compte 1 pour chaque question active, 0 sinon.
+            // LEFT JOIN : un quiz sans aucune question apparaît quand même (avec nb_actives à 0 ou NULL,
+            // et (int) NULL = 0). false dans select() : le calcul SQL n'est pas modifié par CodeIgniter.
             $lignes = $this->db->table('quiz')
                 ->select('quiz.id, quiz.titre, quiz.nb_questions')
                 ->select('SUM(CASE WHEN question.actif = 1 THEN 1 ELSE 0 END) AS nb_actives', false)

@@ -11,6 +11,10 @@
  * Élément invalide : bouton grisé, la raison s'affiche au survol (le span porte l'infobulle,
  * car un bouton désactivé ne réagit pas au survol dans tous les navigateurs).
  * Le contrôleur revérifie de toute façon la validité avant de réactiver.
+ *
+ * Vue « morceau » : elle est incluse dans les listes (leçons, quiz, questions, extraits) avec
+ *   view('admin/tracabilite/boutonReactiver', ['url' => …, 'raison' => …])
+ * Un seul fichier pour le même bouton partout : le modifier ici le modifie dans toutes les listes.
  * Styles : sio/adminSio.css (.sio-admin__btn-reactiver)
  *
  * @author Raphael Bierlaire

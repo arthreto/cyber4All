@@ -99,7 +99,8 @@ $actionFormulaire = $estModification
             <?php endif; ?>
         </div>
 
-        <!-- Contenu (Markdown) -->
+        <!-- Contenu (Markdown). La zone de texte est remplacée par l'éditeur EasyMDE
+             (public/js/sio-admin-editeur.js, qui la retrouve grâce à id="champ-contenu"). -->
         <div class="glossary-form__field<?= isset($errors['contenu']) ? ' sio-admin__champ--erreur' : '' ?>">
 
             <!-- Libellé à gauche, aide-mémoire repliable à droite (ouvert, il passe sur toute la largeur) -->
@@ -145,7 +146,9 @@ $actionFormulaire = $estModification
             ]) ?>
         </div>
 
-        <!-- Visibilité : le champ caché envoie 0 quand la case est décochée -->
+        <!-- Visibilité. Astuce : une case décochée n'est PAS envoyée par le navigateur.
+             Le champ caché actif=0 est placé AVANT la case : si elle est cochée, son actif=1
+             arrive après et remplace le 0 ; si elle est décochée, seul le 0 est envoyé. -->
         <div class="glossary-form__field">
             <?= form_label(
                 form_hidden('actif', '0')

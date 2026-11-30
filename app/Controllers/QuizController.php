@@ -23,6 +23,15 @@ class QuizController extends BaseController
     /** Nombre maximum de questions dans une révision des erreurs */
     private const MAX_QUESTIONS_REVISION = 20;
 
+    /** Nombres de questions proposés pour le quiz aléatoire */
+    private const CHOIX_NB_ALEATOIRE = [5, 10, 15, 20];
+
+    /** Nombre de questions du quiz aléatoire par défaut */
+    private const NB_ALEATOIRE_DEFAUT = 10;
+
+    /** Valeur du choix de thème « Aléatoire » (questions de tous les thèmes) */
+    private const THEME_ALEATOIRE = 'aleatoire';
+
     protected ThemeModel $theme_model;
     protected QuizModel $quiz_model;
     protected QuestionModel $question_model;
@@ -147,6 +156,136 @@ class QuizController extends BaseController
         return view('header', $data)
             . view('notice')
             . view('quiz/selectionQuiz', $data)
+            . view('footer');
+    }
+
+    /**
+     * Onglet « Aléatoire » : choix du thème (ou tous les thèmes) et du nombre de questions.
+     *
+     * @return string|RedirectResponse
+     */
+    public function aleatoire(): string|RedirectResponse
+    {
+        $idUtilisateur = $this->idUtilisateur();
+
+        if ($idUtilisateur === null) {
+            return redirect()->to(base_url('connexion'));
+        }
+
+        $data = [
+            'themeList'      => $this->theme_model->getAllThemes(),
+            'nbErreurs'      => array_sum($this->reponse_model->compterParTheme($idUtilisateur)),
+            'nbParTheme'     => $this->question_model->compterQuestionsJouablesParTheme(),
+            'choixNb'        => self::CHOIX_NB_ALEATOIRE,
+            'nbDefaut'       => self::NB_ALEATOIRE_DEFAUT,
+            'themeAleatoire' => self::THEME_ALEATOIRE,
+        ];
+
+        return view('header', $data)
+            . view('notice')
+            . view('quiz/aleatoire', $data)
+            . view('footer');
+    }
+
+    /**
+     * Quiz aléatoire : questions tirées au hasard (GET), puis correction globale (POST).
+     * Les mauvaises réponses sont enregistrées dans « Mes erreurs », comme pour un quiz à thème.
+     *
+     * Paramètres (GET ou POST) : theme (id du thème ou 'aleatoire'), nb (nombre de questions).
+     * Au POST, questions[position] donne les ids dans l'ordre affiché : les réponses
+     * sont repérées par position, la correction doit reprendre le même ordre.
+     *
+     * @return string|RedirectResponse
+     */
+    public function jouerAleatoire(): string|RedirectResponse
+    {
+        $idUtilisateur = $this->idUtilisateur();
+
+        if ($idUtilisateur === null) {
+            return redirect()->to(base_url('connexion'));
+        }
+
+        $themeList = $this->theme_model->getAllThemes();
+        $choixTheme = (string) ($this->request->getVar('theme') ?? self::THEME_ALEATOIRE);
+        $idTheme = null;
+        $themeNom = 'Aléatoire (tous les thèmes)';
+
+        if ($choixTheme !== self::THEME_ALEATOIRE) {
+            foreach ($themeList as $theme) {
+                if ((string) $theme->id === $choixTheme) {
+                    $idTheme = (int) $theme->id;
+                    $themeNom = $theme->nom;
+                    break;
+                }
+            }
+
+            if ($idTheme === null) {
+                return redirect()->to(base_url('quiz/aleatoire'));
+            }
+        }
+
+        $nb = (int) $this->request->getVar('nb');
+
+        if (! in_array($nb, self::CHOIX_NB_ALEATOIRE, true)) {
+            $nb = self::NB_ALEATOIRE_DEFAUT;
+        }
+
+        $estPost = $this->request->is('post');
+
+        if ($estPost) {
+            $ids = array_slice((array) ($this->request->getPost('questions') ?? []), 0, max(self::CHOIX_NB_ALEATOIRE));
+            $questions = $this->question_model->getQuestionsJouablesParIds($ids);
+        } else {
+            $questions = $this->question_model->getQuestionsAleatoires($idTheme, $nb);
+        }
+
+        if ($questions === []) {
+            session()->setFlashdata('notice', [
+                'type'    => 'warning',
+                'titre'   => 'Aucune question disponible',
+                'details' => 'Ce thème ne contient pas encore de question. Choisissez-en un autre.',
+            ]);
+
+            return redirect()->to(base_url('quiz/aleatoire'));
+        }
+
+        $parametres = ['theme' => $choixTheme, 'nb' => (string) $nb];
+        // Nouveau tirage avec les mêmes choix
+        $urlNouveauTirage = site_url('quiz/aleatoire/jouer') . '?' . http_build_query($parametres);
+
+        $data = [
+            'themeList'        => $themeList,
+            'themeNom'         => $themeNom,
+            'quizData'         => (object) ['titre' => 'Quiz aléatoire'],
+            'questionQuizList' => $questions,
+            'nbQuestions'      => count($questions),
+            // Adaptations de la vue quiz/quiz.php
+            'urlAction'        => site_url('quiz/aleatoire/jouer'),
+            'champsCaches'     => $parametres,
+            'envoyerOrdre'     => true,
+            'afficherTheme'    => $idTheme === null,
+            'urlRetour'        => base_url('quiz/aleatoire'),
+            'libelleRetour'    => '← Retour au quiz aléatoire',
+            'urlRecommencer'   => $urlNouveauTirage,
+            'libelleRecommencer' => 'Nouveau tirage',
+            'urlErreurs'       => base_url('quiz/erreurs/jouer' . ($idTheme !== null ? '/' . $idTheme : '')),
+        ];
+
+        if ($estPost) {
+            $correction = $this->corriger($questions, (array) ($this->request->getPost('reponses') ?? []));
+            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
+
+            $compteurs = $this->reponse_model->compterParTheme($idUtilisateur);
+
+            $data = array_merge($data, $correction, [
+                'corrige'        => 1,
+                'nbErreursTheme' => $idTheme !== null ? ($compteurs[$idTheme] ?? 0) : array_sum($compteurs),
+            ]);
+        }
+
+        return view('header', $data)
+            . view('notice')
+            . view('quiz/quiz', $data)
             . view('footer');
     }
 

@@ -18,7 +18,10 @@
  * @author Raphael Bierlaire
  */
 
-// ul() attend un tableau de textes : on y met un lien anchor() par thème et par page
+// Les liens sont préparés ici, avant le HTML, pour garder le HTML lisible.
+// ul() (helper html) fabrique une liste <ul><li>…</li></ul> à partir d'un tableau de textes :
+// chaque texte est ici un lien créé par anchor() (helper url).
+// esc() protège le nom du thème : anchor() n'échappe pas le texte du lien.
 $liensThemes = [];
 foreach ($filtreThemes as $lien) {
     $attributs = ['class' => 'sio-admin__theme-lien'];
@@ -112,10 +115,13 @@ foreach ($pages as $p) {
                     <tbody class="mots-table__body">
                     <?php foreach ($leconList as $lecon): ?>
                         <?php
+                        // strtotime() transforme la date en nombre de secondes (timestamp), ou false si vide.
+                        // date('d/m/Y', $timestamp) la réaffiche ensuite au format français.
                         $dateAjout = strtotime((string) $lecon->date_ajout);
                         $dateModif = strtotime((string) $lecon->date_modif);
 
-                        // À la création, la date de modification est identique à la date d'ajout
+                        // À la création, CodeIgniter remplit date_modif avec la même valeur que date_ajout :
+                        // deux dates identiques = leçon jamais modifiée.
                         $estModifiee = $dateModif !== false && $dateModif !== $dateAjout;
 
                         // Leçon supprimée (désactivée) : grisée, à la fin de la liste
@@ -163,7 +169,11 @@ foreach ($pages as $p) {
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor('floribondant/theme/lecons/modifier/' . $lecon->id, 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver la leçon -->
+                                    <!-- Supprimer = désactiver la leçon.
+                                         Un formulaire POST (et non un lien) : form_open() ajoute le jeton CSRF,
+                                         ce qui empêche un autre site de déclencher la suppression.
+                                         onsubmit + confirm() : fenêtre de confirmation ; « return false » (Annuler) bloque l'envoi.
+                                         esc(…, 'js') protège le titre placé dans le code JavaScript (apostrophes). -->
                                     <?php if ($estActive): ?>
                                     <?= form_open('floribondant/theme/lecons/supprimer/' . $lecon->id, [
                                         'class'    => 'mots-table__delete-form',

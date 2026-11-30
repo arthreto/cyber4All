@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Entities\MotCle;
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Model;
 use App\Entities\Categorie;
@@ -217,6 +218,117 @@ class QuestionModel extends Model
             log_message('error', "Erreur de récupération des questions du thème : {exception}", ['exception' => $e]);
             return [];
         }
+    }
+
+    /**
+     * Tire des questions au hasard pour le quiz aléatoire.
+     *
+     * @param int|null $idTheme Thème des questions, null pour tous les thèmes
+     * @param int      $nb      Nombre de questions voulues (moins si le thème n'en a pas assez)
+     * @return array Questions (même format que getQuestionFromQuiz(), avec theme_nom), vide en cas d'erreur
+     */
+    public function getQuestionsAleatoires(?int $idTheme, int $nb): array
+    {
+        try {
+            $builder = $this->builderQuestionsJouables();
+
+            if ($idTheme !== null) {
+                $builder->where('question.id_theme', $idTheme);
+            }
+
+            // 'RANDOM' : CodeIgniter génère ORDER BY RAND() (le nom de colonne, non vide, est ignoré)
+            return $builder->orderBy('question.id', 'RANDOM')
+                ->limit($nb)
+                ->get()
+                ->getResultArray();
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de tirage des questions aléatoires : {exception}", ['exception' => $e]);
+            return [];
+        }
+    }
+
+    /**
+     * Recharge des questions jouables dans l'ordre des identifiants donnés
+     * (correction du quiz aléatoire). Les ids inconnus ou inactifs sont ignorés.
+     *
+     * @param int[] $ids Identifiants des questions, dans l'ordre affiché
+     * @return array Questions dans l'ordre de $ids, vide en cas d'erreur
+     */
+    public function getQuestionsJouablesParIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        try {
+            $lignes = $this->builderQuestionsJouables()
+                ->whereIn('question.id', $ids)
+                ->get()
+                ->getResultArray();
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de récupération des questions aléatoires : {exception}", ['exception' => $e]);
+            return [];
+        }
+
+        $parId = array_column($lignes, null, 'id_question');
+        $questions = [];
+
+        foreach ($ids as $id) {
+            if (isset($parId[$id])) {
+                $questions[] = $parId[$id];
+            }
+        }
+
+        return $questions;
+    }
+
+    /**
+     * Nombre de questions jouables (actives, avec un thème) par thème.
+     *
+     * @return array<int, int> [id_theme => nombre de questions], vide en cas d'erreur
+     */
+    public function compterQuestionsJouablesParTheme(): array
+    {
+        try {
+            // Requête à part : select() s'ajouterait aux colonnes de builderQuestionsJouables()
+            $lignes = $this->db->table($this->table)
+                ->select('question.id_theme, COUNT(question.id) AS nb')
+                ->join('theme', 'theme.id = question.id_theme')
+                ->where('question.actif', 1)
+                ->groupBy('question.id_theme')
+                ->get()
+                ->getResultArray();
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de comptage des questions par thème : {exception}", ['exception' => $e]);
+            return [];
+        }
+
+        $compteurs = [];
+
+        foreach ($lignes as $ligne) {
+            $compteurs[(int) $ligne['id_theme']] = (int) $ligne['nb'];
+        }
+
+        return $compteurs;
+    }
+
+    /**
+     * Requête de base du quiz aléatoire : questions actives rattachées à un thème,
+     * avec leur extrait (actif) et le nom du thème.
+     * id_question est sélectionné en dernier : extrait.* écrase question.id.
+     *
+     * @return BaseBuilder
+     */
+    private function builderQuestionsJouables(): BaseBuilder
+    {
+        return $this->db->table($this->table)
+            ->select('question.*, extrait.*, theme.nom AS theme_nom, question.id AS id_question')
+            // false : condition écrite telle quelle (le "= 1" ne doit pas être protégé comme un nom de colonne)
+            ->join('extrait', 'extrait.id = question.id_extrait AND extrait.actif = 1', 'left', false)
+            ->join('theme', 'theme.id = question.id_theme')
+            ->where('question.actif', 1);
     }
 
     /**

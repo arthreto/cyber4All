@@ -29,6 +29,8 @@ $routes->get('quiz/erreurs', 'QuizController::erreurs');
 $routes->get('quiz/erreurs/jouer', 'QuizController::rejouerErreurs');
 $routes->get('quiz/erreurs/jouer/(:num)', 'QuizController::rejouerErreurs/$1');
 $routes->post('quiz/erreurs/repondre', 'QuizController::repondreErreur');
+$routes->get('quiz/aleatoire', 'QuizController::aleatoire');
+$routes->match(['GET', 'POST'], 'quiz/aleatoire/jouer', 'QuizController::jouerAleatoire');
 $routes->get('quiz/(:num)', 'QuizController::index/$1');
 $routes->match(['GET', 'POST'], 'quiz/(:num)/(:num)', 'QuizController::jouerQuiz/$1/$2');
 

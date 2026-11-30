@@ -59,7 +59,8 @@ abstract class AdminController extends BaseController
             return false; // champ vide : déjà signalé par la règle « required »
         }
 
-        // builder() neuf : n'emporte pas de condition laissée sur le modèle
+        // builder() neuf : n'emporte pas de condition laissée sur le modèle.
+        // En modification, on exclut l'élément lui-même ('id !=') : garder son propre titre est permis.
         $builder = $model->builder()->where($champ, $valeur);
         if ($idExclu !== null && $idExclu > 0) {
             $builder->where('id !=', $idExclu);
@@ -71,6 +72,16 @@ abstract class AdminController extends BaseController
     /**
      * Ordre d'une liste : l'élément ajouté ou modifié juste avant en premier,
      * puis les actifs, puis les inactifs. L'ordre du tri est conservé dans chaque groupe.
+     *
+     * Fonctionne avec des objets (leçons, quiz) comme avec des tableaux (questions, extraits).
+     *
+     * ATTENTION : les comparaisons sont strictes (===) alors que la base renvoie des textes ("12", "1").
+     * - $actif === 1 n'est vrai que si 'actif' a été converti en entier, ce qui n'est le cas
+     *   d'aucune liste (Lecon::$casts ne contient pas 'actif') : les inactifs ne sont donc pas
+     *   rangés à la fin, la liste garde simplement l'ordre du tri.
+     * - $id === $idNouveau marche pour les leçons (id converti par $casts), pas pour les tableaux
+     *   (questions, extraits) : la ligne nouvelle n'y est pas remontée.
+     * Correction possible : (int) devant $id et $actif.
      *
      * @param array $liste     Liste déjà triée (tableaux ou objets)
      * @param int   $idNouveau Id de l'élément ajouté ou modifié (0 si aucun)
@@ -121,6 +132,8 @@ abstract class AdminController extends BaseController
             return site_url($base);
         }
 
+        // http_build_query() transforme ['tri' => 'titre', 'ordre' => 'asc'] en "tri=titre&amp;ordre=asc".
+        // '&amp;' (et non '&') : l'adresse est écrite telle quelle dans le HTML, où & doit être échappé.
         return site_url($base) . '?' . http_build_query($parametres, '', '&amp;');
     }
 
@@ -193,8 +206,15 @@ abstract class AdminController extends BaseController
     }
 
     /**
-     * Header du tableau, gère les boutons
+     * En-têtes du tableau : chaque colonne triable devient un lien.
      *
+     * Un clic répété sur la même colonne fait tourner trois états :
+     *   pas triée  →  croissant (asc)  →  décroissant (desc)  →  ordre par défaut  →  …
+     * Le lien de chaque en-tête mène donc à l'état SUIVANT de cette colonne.
+     *
+     * aria-sort (none / ascending / descending) sert à la fois aux lecteurs d'écran
+     * et au CSS, qui affiche la flèche ↕ ▲ ▼ selon cette valeur.
+     * Une colonne sans 'phrase' (ex. Actions) n'est pas triable : texte simple, sans lien.
      *
      * @param string      $base            Adresse de la liste
      * @param array       $colonnes        Colonnes
@@ -232,7 +252,8 @@ abstract class AdminController extends BaseController
                 $ariaSort   = 'descending';
             }
 
-            // ajoute les paramètres du thème à ceux du tri
+            // ajoute les paramètres du thème à ceux du tri.
+            // « + » sur deux tableaux : réunit les clés (le thème filtré est gardé quand on trie)
             $entetes[] = [
                 'texte'     => $colonne['entete'],
                 'url'       => $this->adresseListe($base, $parametres + $parametresTheme),
@@ -245,7 +266,8 @@ abstract class AdminController extends BaseController
     }
 
     /**
-     * Phrase qui rappelle le tri en cours
+     * Phrase qui rappelle le tri en cours, assemblée à partir de $colonnes :
+     * 'Leçons triées' + ' par titre' + ', de A à Z' + '.'
      *
      * @param string      $debut    Début de la phrase
      * @param array       $colonnes Colonnes

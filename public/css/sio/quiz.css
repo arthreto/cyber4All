@@ -1018,3 +1018,211 @@
         width: 100%;
     }
 }
+
+/* ==========================================
+   Quiz aléatoire - Vues : quiz/onglets.php, quiz/aleatoire.php
+   ========================================== */
+
+.quiz-aleatoire {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.quiz-aleatoire__groupe {
+    min-width: 0;
+    margin: 0;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--bg-glass-strong);
+    border: 1px solid var(--border-divider-medium);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px var(--shadow-light);
+}
+
+.quiz-aleatoire__legende {
+    padding: 0 0.5rem;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+.quiz-aleatoire__choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Choix de thème : texte normal (les choix Vrai / Faux sont en capitales grasses) */
+.quiz-aleatoire__option {
+    min-width: 0;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.quiz-aleatoire__option--nombre {
+    min-width: 88px;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-aleatoire__detail {
+    margin-left: 0.25rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+/* Thème sans question : non sélectionnable */
+.quiz-aleatoire__option:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.quiz-aleatoire__option:has(input:disabled):hover {
+    border-color: var(--border-input);
+    background: var(--white);
+}
+
+.quiz-aleatoire__aide {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.quiz-aleatoire__pied {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+    .quiz-aleatoire__option {
+        flex: 1 1 100%;
+    }
+
+    .quiz-aleatoire__option--nombre {
+        flex: 1 1 calc(50% - 0.75rem);
+    }
+
+    .quiz-aleatoire__pied .quiz-bouton {
+        width: 100%;
+    }
+}
+
+/* ---------- Révision : compteur justes / fausses ---------- */
+.quiz-revision__compteur {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.quiz-revision__score {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.quiz-revision__pastille {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.quiz-revision__pastille--bonne {
+    background: color-mix(in srgb, var(--state-success) 14%, transparent);
+    color: var(--state-success);
+}
+
+.quiz-revision__pastille--mauvaise {
+    background: color-mix(in srgb, var(--state-error) 12%, transparent);
+    color: var(--state-error);
+}
+
+/* ---------- Révision : bilan de fin ---------- */
+.quiz-bilan {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.75rem;
+    background: var(--bg-glass-strong);
+    border: 1px solid var(--border-divider-medium);
+    border-top: 4px solid var(--color-primary-blue);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px var(--shadow-light);
+    animation: quiz-apparition 0.2s ease;
+}
+
+.quiz-bilan:focus {
+    outline: none;
+}
+
+.quiz-bilan--parfait {
+    border-top-color: var(--state-success);
+}
+
+.quiz-bilan__entete {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.quiz-bilan__surtitre {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+.quiz-bilan__score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    color: var(--text-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-bilan__score-texte {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.quiz-bilan__message {
+    max-width: 65ch;
+    color: var(--text-secondary);
+}
+
+.quiz-bilan__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+    .quiz-bilan {
+        padding: 1.25rem;
+    }
+
+    .quiz-bilan__score {
+        font-size: 2rem;
+    }
+
+    .quiz-bilan__actions .quiz-bouton {
+        width: 100%;
+    }
+}
