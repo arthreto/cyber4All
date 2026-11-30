@@ -241,16 +241,16 @@ class AdminQuestionController extends AdminController
         if ((int) ($question['actif'] ?? 1) === 1) {
             return 'elle est déjà active.';
         }
-        if ($this->theme_model->find((int) $question['id_theme']) === null) {
+        if ($this->theme_model->find($question['id_theme']) === null) {
             return "son thème n'existe plus : modifiez-la pour en choisir un autre.";
         }
 
-        $longueurLibelle = mb_strlen((string) $question['libelle']);
+        $longueurLibelle = mb_strlen($question['libelle']);
         if ($longueurLibelle < 3 || $longueurLibelle > 1000) {
             return 'son énoncé doit contenir entre 3 et 1000 caractères : modifiez-la.';
         }
 
-        $longueurExplication = mb_strlen((string) $question['explication']);
+        $longueurExplication = mb_strlen($question['explication']);
         if ($longueurExplication < 3 || $longueurExplication > 5000) {
             return 'son explication doit contenir entre 3 et 5000 caractères : modifiez-la.';
         }
@@ -287,7 +287,7 @@ class AdminQuestionController extends AdminController
             return '';
         }
 
-        $noms = implode(', ', array_map(fn (string $titre): string => '« ' . $titre . ' »', $titres));
+        $noms = '« ' . implode(' », « ', $titres) . ' »';
 
         return count($titres) > 1
             ? ' Ces quiz n\'ont plus assez de questions et sont désactivés : ' . $noms . '.'
@@ -384,7 +384,7 @@ class AdminQuestionController extends AdminController
                 $typeTheme = '';
                 foreach ($themeList as $theme) {
                     if ((int) $theme->id === $idTheme) {
-                        $typeTheme = $this->typeExtraitDuTheme($theme->nom);
+                        $typeTheme = $theme->nom;
                     }
                 }
                 $idsExtraitsTheme = [];
@@ -408,10 +408,12 @@ class AdminQuestionController extends AdminController
                     'actif'           => $this->request->getPost('actif') ?? '0',
                 ];
 
+                $idsThemes = array_column($themeList, 'id');
+
                 $rules = [
                     'id_theme' => [
                         'label' => 'Thème',
-                        'rules' => 'required|in_list[' . implode(',', array_map(fn ($theme) => (int) $theme->id, $themeList)) . ']',
+                        'rules' => 'required|in_list[' . implode(',', $idsThemes) . ']',
                         'errors' => [
                             'required' => 'Veuillez choisir un thème.',
                             'in_list' => "Le thème choisi n'existe pas.",
@@ -502,23 +504,23 @@ class AdminQuestionController extends AdminController
                 }
 
                 if (! isset($errors['libelle'])
-                    && $this->nomDejaPris($this->question_model, 'libelle', (string) $formData['libelle'], empty($form->modifier) ? null : (int) $form->modifier)) {
+                    && $this->nomDejaPris($this->question_model, 'libelle', $formData['libelle'], empty($form->modifier) ? null : (int) $form->modifier)) {
                     $errors['libelle'] = 'Une question possède déjà le même énoncé.';
                 }
 
                 // Titre du nouvel extrait unique
                 if ($formData['extrait_mode'] === 'nouveau'
                     && ! isset($errors['extrait_titre'])
-                    && $this->nomDejaPris($this->extrait_model, 'titre', (string) $formData['extrait_titre'])) {
+                    && $this->nomDejaPris($this->extrait_model, 'titre', $formData['extrait_titre'])) {
                     $errors['extrait_titre'] = 'Un extrait possède déjà le même titre.';
                 }
 
                 // Pas de question active avec un extrait supprimé
-                if ((string) $formData['actif'] === '1'
+                if ($formData['actif'] === '1'
                     && $formData['extrait_mode'] === 'existant'
                     && ! isset($errors['id_extrait'])) {
                     foreach ($extraitList as $extrait) {
-                        if ((int) $extrait['id'] === (int) $formData['id_extrait'] && (int) ($extrait['actif'] ?? 1) !== 1) {
+                        if ($extrait['id'] === $formData['id_extrait'] && $extrait['actif'] !== 1) {
                             $errors['id_extrait'] = 'L’extrait choisi est supprimé : choisissez-en un autre, réactivez-le, ou décochez « Question active ».';
                         }
                     }
@@ -528,11 +530,11 @@ class AdminQuestionController extends AdminController
                 if ($idTheme > 0) {
                     $idsQuizTheme = [];
                     foreach (array_column($this->quiz_model->getAllQuizCategoryById($idTheme), 'id') as $idQuiz) {
-                        $idsQuizTheme[] = (string) $idQuiz;
+                        $idsQuizTheme[] = $idQuiz;
                     }
 
                     foreach ($form->quiz as $idQuiz) {
-                        if (! in_array((string) $idQuiz, $idsQuizTheme, true)) {
+                        if (! in_array($idQuiz, $idsQuizTheme, true)) {
                             $errors['quiz'] = 'Un des quiz cochés n’appartient pas au thème de la question.';
                         }
                     }
@@ -541,15 +543,17 @@ class AdminQuestionController extends AdminController
                 // Refus des quiz déjà complets
                 if (! isset($errors['quiz'])) {
                     $quizComplets = $this->quiz_question_model->getQuizComplets(
-                        empty($form->modifier) ? null : (int) $form->modifier,
+                        empty($form->modifier) ? null : $form->modifier,
                         $form->quiz
                     );
 
                     if ($quizComplets === null) {
                         $errors['quiz'] = 'Impossible de vérifier le nombre de questions des quiz. Veuillez réessayer.';
                     } elseif ($quizComplets !== []) {
-                        $noms = array_map(fn (array $q): string
-                            => '« ' . $q['titre'] . ' » (' . $q['nb_actuel'] . ' / ' . $q['nb_questions'] . ')', $quizComplets);
+                        $noms = [];
+                        foreach ($quizComplets as $quiz) {
+                            $noms[] = '« ' . $quiz['titre'] . ' » (' . $quiz['nb_actuel'] . ' / ' . $quiz['nb_questions'] . ')';
+                        }
                         $errors['quiz'] = (count($noms) > 1 ? 'Ces quiz sont complets' : 'Ce quiz est complet')
                             . ' : ' . implode(', ', $noms) . '. Retirez d’abord une question depuis le formulaire du quiz.';
                     }
@@ -634,12 +638,12 @@ class AdminQuestionController extends AdminController
         }
 
 
-        $themeChoisi = (int) ($form->id_theme ?? 0);
-        $idExtraitChoisi = (string) ($form->id_extrait ?? '');
+        $themeChoisi = $form->id_theme ?? 0;
+        $idExtraitChoisi = $form->id_extrait ?? '';
 
         $quizCoches = [];
-        foreach ((array) ($form->quiz ?? []) as $idQuiz) {
-            $quizCoches[] = (string) $idQuiz;
+        foreach ($form->quiz ?? [] as $idQuiz) {
+            $quizCoches[] = $idQuiz;
         }
 
         // Extraits triés par titre
@@ -661,14 +665,14 @@ class AdminQuestionController extends AdminController
 
             foreach ($this->quiz_model->getAllQuizCategoryById((int) $theme->id) as $quiz) {
                 $bloc['quiz'][] = [
-                    'id'    => (int) $quiz->id,
+                    'id'    => $quiz->id,
                     'titre' => $quiz->titre,
-                    'coche' => in_array((string) $quiz->id, $quizCoches, true),
-                    'actif' => (int) ($quiz->actif ?? 1) === 1,
+                    'coche' => in_array($quiz->id, $quizCoches, true),
+                    'actif' => $quiz->actif === 1,
                 ];
             }
 
-            $typeTheme = $this->typeExtraitDuTheme($theme->nom);
+            $typeTheme = $theme->nom;
 
             foreach ($extraitList as $extrait) {
                 if ($extrait['type'] !== $typeTheme) {
@@ -679,12 +683,12 @@ class AdminQuestionController extends AdminController
                 $debut = mb_strimwidth(trim($debut), 0, 160, '…');
 
                 $bloc['extraits'][] = [
-                    'id'      => (int) $extrait['id'],
+                    'id'      => $extrait['id'],
                     'titre'   => $extrait['titre'],
                     'contenu' => $extrait['contenu'],
                     'debut'   => $debut,
-                    'choisi'  => (string) $extrait['id'] === $idExtraitChoisi,
-                    'actif'   => (int) ($extrait['actif'] ?? 1) === 1,
+                    'choisi'  => $extrait['id'] === $idExtraitChoisi,
+                    'actif'   => $extrait['actif'],
                 ];
             }
 
@@ -695,7 +699,7 @@ class AdminQuestionController extends AdminController
         $raisonActivation = null;
         if (! empty($form->modifier)) {
             $questionEnBase = $this->question_model->find((int) $form->modifier);
-            if ($questionEnBase !== null && (int) ($questionEnBase['actif'] ?? 1) !== 1) {
+            if ($questionEnBase !== null && $questionEnBase['actif'] !== 1) {
                 $raisonActivation = $this->raisonNonReactivable((int) $form->modifier, true);
             }
         }
@@ -734,7 +738,7 @@ class AdminQuestionController extends AdminController
 
         // Supprime l'image envoyée pendant la saisie
         $oublierImageEnvoyee = function () use ($form, $dossier): void {
-            $envoyee = (string) ($form->image_envoyee ?? '');
+            $envoyee = $form->image_envoyee ?? '';
             if ($envoyee !== '' && is_file($dossier . $envoyee)) {
                 unlink($dossier . $envoyee);
             }
@@ -789,24 +793,5 @@ class AdminQuestionController extends AdminController
         $form->image_envoyee = $nom;
 
         return null;
-    }
-
-    /**
-     * Type des extraits d'un thème.
-     *
-     * @param string $nomTheme Nom du thème
-     * @return string
-     *
-     * @author Arthur
-     */
-    private function typeExtraitDuTheme(string $nomTheme): string
-    {
-        $type = mb_strtolower(trim($nomTheme));
-
-        if (str_ends_with($type, 's')) {
-            $type = mb_substr($type, 0, -1);
-        }
-
-        return $type;
     }
 }
