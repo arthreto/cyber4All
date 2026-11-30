@@ -17,8 +17,7 @@ $erreurChamp = function (string $champ) use ($erreurs): string {
     return '<small class="champErreur">' . esc($erreurs[$champ]) . '</small>';
 };
 ?>
-<?php if (!isset($utilisateur)): ?>
-    <?php
+<?php
     $dataForm = [
             'method' => 'POST',
             'class' => 'form-connexion'
@@ -80,20 +79,7 @@ $erreurChamp = function (string $champ) use ($erreurs): string {
         <?= anchor(base_url('inscription'), "<span class='important'>S'inscrire</span>") ?>
     </p>
     <?= form_close(); ?>
-
-<?php else:
-    $dataForm = ["method" => "POST",
-            "class" => "form-connexion"];
-    echo form_open('deconnexion', $dataForm); ?>
-    <h1>Heureux de te voir : <?= esc($utilisateur->pseudo); ?></h1>
-    <?= form_button([
-            'type' => 'submit',
-            'class' => 'btn-submit-connexion',
-            'name' => 'deconnexion',
-            'value' => 'deconnexion'
-    ], "Se déconnecter <i class='fa-solid fa-right-to-bracket'></i>"); ?>
-    <?= form_close(); ?>
-<?php endif; ?>
+?>
 
 <script>
     // Fonction pour basculer l'affichage du mot de passe

@@ -108,6 +108,10 @@ class ConnexionController extends BaseController
      */
     public function connexion()
     {
+        if (session()->has('utilisateur')) {
+            return redirect()->to(base_url());
+        }
+
         // Premier affichage : formulaire vide, sans erreurs
         if (! $this->request->is('post')) {
             return $this->afficherFormulaire('connexion/connexion');
