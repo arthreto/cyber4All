@@ -1,10 +1,8 @@
 <?php
 
-namespace App\Controllers\c_grp;
+namespace App\Controllers\Controllers_groupe_C;
 
 use App\Controllers\BaseController;
-use App\Models\Model_groupe_C\ModelQuiz;
-use App\Models\Model_groupe_C\ConceptCyberModel;
 
 class QuizController extends BaseController
 {
@@ -39,6 +37,8 @@ class QuizController extends BaseController
         if ($total === 0) {
             return redirect()->to(base_url('quiz'));
         }
+
+
 
         $duree = $this->request->getPost('duree');
         $nb    = (int) $duree;

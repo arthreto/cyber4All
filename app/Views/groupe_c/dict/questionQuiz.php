@@ -1,4 +1,4 @@
-<?= link_tag(base_url('/css/css_grp/grp.css')) ?>
+<?= link_tag(base_url('/css/groupe_c_css/quiz.css')) ?>
 
 <body>
 

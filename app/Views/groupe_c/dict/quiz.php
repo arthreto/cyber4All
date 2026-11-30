@@ -1,4 +1,4 @@
-<?= link_tag(base_url('/css/css_grp/grp.css')) ?>
+<?= link_tag(base_url('/css/groupe_c_css/quiz.css')) ?>
 
 <body>
 <main>
@@ -98,6 +98,9 @@
  Ajoute automatiquement le jeton CSRF si le filtre est activé. -->
     <?= form_open('quiz/start', ['class' => 'quiz-form']) ?>
 
+
+
+
     <div class="quiz-form-corps">
         <div class="intro-quiz">
             <p class="sous_titre">Teste ta compréhension des piliers de la sécurité.</p>
@@ -107,7 +110,7 @@
 
         <div class="ligne-duree">
             <div class="texte-duree">
-                <h2>Durée du quiz</h2>
+                <h2>Nombre de questions</h2>
                 <p>Combien de questions voulez-vous ?</p>
             </div>
 

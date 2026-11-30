@@ -5,7 +5,7 @@ namespace App\Models\Model_groupe_C;
 use CodeIgniter\Model;
 
 /**
- * MODÈLE : table question_quiz (les questions du quiz Concept).
+ * MODÈLE : table dict_quiz (les questions du quiz Concept).
  * Fichier : app/Models/Model_groupe_C/QuestionQuizModel.php
  *
  * Les 2 méthodes modifierQuestion() et supprimerQuestion() gèrent leur propre transaction
@@ -13,7 +13,7 @@ use CodeIgniter\Model;
  */
 class QuestionQuizModel extends Model
 {
-    protected $table = 'question_quiz';
+    protected $table = 'dict_quiz';
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
     protected $allowedFields = ['id_mot_cle', 'question', 'explication'];
@@ -21,9 +21,9 @@ class QuestionQuizModel extends Model
     /** Toutes les questions + le mot associé (colonne "mot"), les plus récentes en premier. */
     public function getAvecMot(): array
     {
-        return $this->select('question_quiz.*, mot_cle.mot')
-            ->join('mot_cle', 'mot_cle.id = question_quiz.id_mot_cle', 'left') // left = garde aussi les questions SANS terme
-            ->orderBy('question_quiz.id', 'DESC')                              // les plus récentes en premier
+        return $this->select('dict_quiz.*, mot_cle.mot')
+            ->join('mot_cle', 'mot_cle.id = dict_quiz.id_mot_cle', 'left') // left = garde aussi les questions SANS terme
+            ->orderBy('dict_quiz.id', 'DESC')                              // les plus récentes en premier
             ->findAll();
     }
 
@@ -50,7 +50,7 @@ class QuestionQuizModel extends Model
             'id_mot_cle'  => $idMot, // le terme associé choisi dans la liste
         ]);
 
-        // On recalcule question_reponse d'après les cases D/I/C/T (conceptcyber) du terme choisi
+        // On recalcule groupe_c_css d'après les cases D/I/C/T (conceptcyber) du terme choisi
         (new QuestionReponseModel())->synchroniser($idQuestion, $idMot);
 
         $this->db->transComplete();
@@ -65,7 +65,7 @@ class QuestionQuizModel extends Model
     {
         $this->db->transStart();
 
-        // 1. D'abord ses lignes dans question_reponse (sinon la clé étrangère peut bloquer)
+        // 1. D'abord ses lignes dans dict_reponse (sinon la clé étrangère peut bloquer)
         (new QuestionReponseModel())->supprimerParQuestion($idQuestion);
         // 2. Puis la question elle-même
         $this->delete($idQuestion);

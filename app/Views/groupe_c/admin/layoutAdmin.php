@@ -2,7 +2,7 @@
 
 /**
  * LAYOUT : cadre commun des pages d'administration du quiz Concept (groupe C).
- * Fichier : app/Views/groupe_c/admin/layout_admin.php
+ * Fichier : app/Views/groupe_c/admin/layoutAdmin.php
  *
  * QUI FAIT QUOI
  * -------------

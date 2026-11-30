@@ -22,7 +22,7 @@
  *
  * LAYOUT ET MESSAGE DE SUCCÈS
  * --------------------------
- * La vue étend layout_admin_groupeC : l'en-tête, la notice, le CSS, le <body>, le pied de page
+ * La vue étend layoutAdmin_groupeC : l'en-tête, la notice, le CSS, le <body>, le pied de page
  * et le pop-up de succès (message flash 'succes') y sont déjà. Ici, il ne reste que le contenu de la page.
  *
  * FORMULAIRES : HELPER "form" DE CODEIGNITER 4
@@ -39,7 +39,7 @@
  *
  * VARIABLES ENVOYÉES PAR LE CONTRÔLEUR
  * ------------------------------------
- * @var array<int, array<string, mixed>> $questions  toutes les questions (question_quiz + colonne "mot" de mot_cle)
+ * @var array<int, array<string, mixed>> $questions  toutes les questions (dict_quiz + colonne "mot" de mot_cle)
  * @var array<string, mixed>|null        $edition    question en cours de modification (mode 1)
  * @var bool                             $creation   true si on est en mode création (mode 2)
  * @var array<int, array<string, mixed>> $mots       termes classés proposés dans la liste "Terme associé" (mode 1)
@@ -48,7 +48,7 @@
 helper('form'); // charge les fonctions form_open(), form_textarea(), etc. (sans effet si déjà chargé)
 
 // Cette vue s'insère dans le layout (en-tête, notice, CSS, <body>, pied de page, pop-up de succès)
-$this->extend('groupe_c/admin/layout_admin');
+$this->extend('groupe_c/admin/layoutAdmin');
 
 // Tout ce qui suit jusqu'à endSection() est injecté à l'endroit de renderSection('contenu') du layout
 $this->section('contenu');
@@ -82,7 +82,7 @@ $this->section('contenu');
                         </tr>
                         </thead>
                         <tbody>
-                        <!-- $questions vient du contrôleur (question_quiz + mot_cle) : une ligne par question -->
+                        <!-- $questions vient du contrôleur (dict_quiz + mot_cle) : une ligne par question -->
                         <?php foreach ($questions as $q): ?>
                             <tr>
                                 <!-- Colonne 1 : la question et son explication -->

@@ -11,7 +11,7 @@
  *
  * LAYOUT
  * ------
- * La vue étend groupe_c/admin/layout_admin.
+ * La vue étend groupe_c/admin/layoutAdmin.
  *
  * LES 3 AFFICHAGES POSSIBLES
  * --------------------------
@@ -22,7 +22,7 @@
 
 helper('form');
 
-$this->extend('groupe_c/admin/layout_admin');
+$this->extend('groupe_c/admin/layoutAdmin');
 $this->section('contenu');
 
 $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories);

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Controllers\c_grp;
+namespace App\Controllers\Controllers_groupe_C;
 
 use App\Controllers\BaseController;
 use App\Models\Model_groupe_C\ModelQuiz;
 
 
-class questionController extends BaseController
+class QuestionController extends BaseController
 {
     private const CONCEPTS = [1, 2, 3, 4];
 
