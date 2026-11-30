@@ -14,9 +14,6 @@
 @import 'form/monCompte.css';
 @import 'form/formConnexion.css';
 
-@import 'admin/tableMots.css';
-@import 'admin/modifOwasp.css';
-
 @import 'quiz/finishQuiz.css';
 @import 'quiz/quiz.css';
 @import 'quiz/questionsQuiz.css';
@@ -25,6 +22,10 @@
 @import 'lienUtile.css';
 @import 'communautaire.css';
 @import 'signalement.css';
+
+@import 'owasp/stylePresentation.css';
+@import 'admin/modifOwasp.css';
+@import 'admin/tableMots.css';
 
 /* ========== VARIABLES CSS GLOBALES - cyber4all ========== */
 
