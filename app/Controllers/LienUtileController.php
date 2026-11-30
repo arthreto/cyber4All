@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\LienUtileModel;
-use CodeIgniter\Config\Services;
 use App\Entities\LienUtile;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -25,21 +24,20 @@ class LienUtileController extends BaseController
      */
     public function insert()
     {
-        // Vérification de la session et du role de l'utilisateur
-        if (!$this->session->has('utilisateur')
-            && !in_array($this->session->get('utilisateur')->role,
-                ['admin'], true)) {
-            throw new PageNotFoundException('Accès refusé');
+        // Réservé aux administrateurs connectés
+        $utilisateur = session()->get('utilisateur');
+        if ($utilisateur === null || $utilisateur->role !== 'admin') {
+            throw PageNotFoundException::forPageNotFound();
         }
 
-        $session = Services::session();
         // Récupérer l'id du mot si passé en url
         $validation = service('validation');
         //Règles de validation des données
         $validation->setRules([
             'titre' => 'required|min_length[3]|max_length[100]',
             'description' => 'required|min_length[3]|max_length[100]',
-            'lien' => 'required'
+            // Uniquement des adresses http(s) : bloque les liens javascript:, data:, etc.
+            'lien' => 'required|max_length[2048]|valid_url_strict[https,http]'
         ],
             //gestion des messages d'erreurs
             [
@@ -49,7 +47,9 @@ class LienUtileController extends BaseController
                 'description' => ['required' => 'La description est obligatoire',
                     'min_length' => '3 car minimum',
                     'max_length' => '100 car maximum'],
-                'lien' => ['required' => 'Le lien est obligatoire']
+                'lien' => ['required' => 'Le lien est obligatoire',
+                    'max_length' => 'Lien trop long',
+                    'valid_url_strict' => 'Le lien doit commencer par https:// ou http://']
             ]);
         //récupère les données
         $dataForm = [
@@ -76,7 +76,7 @@ class LienUtileController extends BaseController
                 //notice ajout de lien échoué
                 $data['noticeType'] = "ERREUR";
                 $data['noticeTitre'] = "Ajout de lien utile";
-                $data['noticeDetails'] = 'Le lien utile a bien été ajouté';
+                $data['noticeDetails'] = 'Le lien utile n\'a pas pu être ajouté';
                 session()->setFlashdata('infoLienUtile', $data);
                 return redirect()->to(base_url());
             }

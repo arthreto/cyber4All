@@ -21,6 +21,10 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
 
 <?= link_tag(base_url('/css/lecon/lecon.css') . '?v=' . filemtime(FCPATH . 'css/lecon/lecon.css')) ?>
 
+<?= script_tag('https://cdn.jsdelivr.net/npm/marked@18/lib/marked.umd.js') ?>
+<?= script_tag('https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js') ?>
+<?= script_tag('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js') ?>
+
 <div class="lecon-page lecon-theme-<?= $couleurTheme ?>">
 
     <!-- Fil d'Ariane -->
@@ -55,11 +59,6 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
             <!-- Markdown de la leçon, échappé par esc(). Aucun espace autour du PHP : 4 espaces en début de ligne = bloc de code en Markdown -->
             <div class="lecon__contenu"><?= esc($lecon->contenu) ?></div>
 
-            <!-- Bibliothèques : marked (Markdown -> HTML), DOMPurify (sécurité XSS)
-                 et highlight.js (coloration des blocs de code, couleurs définies dans lecon.css). -->
-            <?= script_tag('https://cdn.jsdelivr.net/npm/marked@18/lib/marked.umd.js') ?>
-            <?= script_tag('https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js') ?>
-            <?= script_tag('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js') ?>
 
             <!-- Doit rester après les scripts ci-dessus -->
             <script>

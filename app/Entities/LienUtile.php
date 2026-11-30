@@ -42,13 +42,21 @@ class LienUtile extends Entity
      * @since 1.0.0
      */
     public function afficherLienUtile(LienUtile $lienUtile):string{
+        // Les liens déjà en base ne sont affichés que s'ils sont en http(s)
+        $lien = (string) $this->lien;
+        $schema = strtolower((string) parse_url($lien, PHP_URL_SCHEME));
+        $href = in_array($schema, ['http', 'https'], true) ? esc($lien, 'attr') : '#';
+        $titre = esc((string) $this->titre);
+        $titreAttr = esc((string) $this->titre, 'attr');
+        $description = esc((string) $this->description);
+
         $tuiles=("
         <div class='tuiles-wrapper'>
-            <a href ='{$this->lien}' class='tuile-container'
-            target='_blank' title='{$this->titre} - nouvelle fenêtre'>
+            <a href='{$href}' class='tuile-container'
+            target='_blank' rel='noopener noreferrer' title='{$titreAttr} - nouvelle fenêtre'>
                 <div class='tuile-title'>
-                    <h2>{$this->titre}</h2>
-                    <p>{$this->description}</p>
+                    <h2>{$titre}</h2>
+                    <p>{$description}</p>
                 </div>
                 <i class='fa-solid fa-up-right-from-square'></i>
             </a>
