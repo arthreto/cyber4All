@@ -52,14 +52,14 @@ function getSortLink(string $col, string $ordreActuel): string
                             <td class="mots-table__cell mots-table__cell--id"><?= $utilisateur->id ?></td>
                             <td class="mots-table__cell"><?= $utilisateur->role ?></td>
                             <td class="mots-table__cell">
-                                <!--    Permettra d'afficher le mot en détail
-                                        <a href="floribondant/mot/-->
-                                <?php //= $utilisateur->id ?><!--" class="mots-table__link">-->
-                                <a href="<?= base_url(empty($actionAdmin) ?
-                                        'floribondant/utilisateurs/update/' . $utilisateur->id
-                                        : $actionAdmin . $utilisateur->id) ?>" class="mots-table__link">
+                                <?php if (empty($actionAdmin)): ?>
+                                    <?php // Pas encore de page de modification d'un utilisateur : pseudo sans lien ?>
                                     <?= esc($utilisateur->pseudo) ?>
-                                </a>
+                                <?php else: ?>
+                                    <a href="<?= base_url($actionAdmin . $utilisateur->id) ?>" class="mots-table__link">
+                                        <?= esc($utilisateur->pseudo) ?>
+                                    </a>
+                                <?php endif; ?>
                             </td>
                             <td class="mots-table__cell"><?= esc($utilisateur->email ?? '--') ?></td>
 

@@ -20,6 +20,18 @@ use Config\App;
  */
 class ConnexionController extends BaseController
 {
+    /** Échecs de connexion autorisés pour un identifiant avant blocage */
+    private const MAX_ECHECS_IDENTIFIANT = 3;
+
+    /** Échecs de connexion autorisés pour une adresse IP avant blocage */
+    private const MAX_ECHECS_IP = 9;
+
+    /** Fichier de la clé secrète des compteurs (dans writable/, non versionné) */
+    private const FICHIER_CLE_COMPTEURS = WRITEPATH . 'connexion.key';
+
+    /** Durée du blocage, en secondes, comptée depuis le dernier échec */
+    private const DUREE_BLOCAGE = 900;
+
     protected Session $session;
     protected ThemeModel $theme_model;
     protected UtilisateurModel $utilisateurModel;
@@ -131,12 +143,40 @@ class ConnexionController extends BaseController
         $identifiant = $this->request->getPost('identifiant');
         $mdp = $this->request->getPost('mdp') ?? '';
 
-        $utilisateur = $this->utilisateurModel->verifierUtilisateur($identifiant, $mdp);
-        if(!isset($utilisateur)) {
-            return $this->errorOnPage('connexion/connexion', 'Identifiant ou mot de passe incorrect', [
+        // Limite de tentatives : compteurs d'échecs par identifiant et par adresse IP (cache)
+        $cleIdentifiant = 'connexion_echecs_id_' . $this->empreinteCompteur(mb_strtolower(trim((string) $identifiant)));
+        $cleIp = 'connexion_echecs_ip_' . $this->empreinteCompteur((string) $this->request->getIPAddress());
+        $cache = cache();
+
+        if ((int) $cache->get($cleIdentifiant) >= self::MAX_ECHECS_IDENTIFIANT
+            || (int) $cache->get($cleIp) >= self::MAX_ECHECS_IP) {
+            log_message('warning', 'Connexion bloquée (trop de tentatives) depuis ' . $this->request->getIPAddress());
+
+            return $this->errorOnPage('connexion/connexion', 'Trop de tentatives de connexion. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minutes.', [
                 'identifiant' => (string) $identifiant,
             ]);
         }
+
+        $utilisateur = $this->utilisateurModel->verifierUtilisateur($identifiant, $mdp);
+        if(!isset($utilisateur)) {
+            $echecsIdentifiant = (int) $cache->get($cleIdentifiant) + 1;
+            $echecsIp = (int) $cache->get($cleIp) + 1;
+            $cache->save($cleIdentifiant, $echecsIdentifiant, self::DUREE_BLOCAGE);
+            $cache->save($cleIp, $echecsIp, self::DUREE_BLOCAGE);
+
+            // Essais restants : le premier des deux compteurs à atteindre sa limite
+            $restants = min(self::MAX_ECHECS_IDENTIFIANT - $echecsIdentifiant, self::MAX_ECHECS_IP - $echecsIp);
+            $message = $restants > 0
+                ? 'Identifiant ou mot de passe incorrect. Il vous reste ' . $restants . ' essai' . ($restants > 1 ? 's' : '') . ' avant un blocage de ' . (self::DUREE_BLOCAGE / 60) . ' minutes.'
+                : 'Identifiant ou mot de passe incorrect. Trop de tentatives : réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minutes.';
+
+            return $this->errorOnPage('connexion/connexion', $message, [
+                'identifiant' => (string) $identifiant,
+            ]);
+        }
+
+        // Connexion réussie : remise à zéro des échecs de l'identifiant
+        $cache->delete($cleIdentifiant);
 
         // Nouvel identifiant de session à la connexion : l'ancien cookie ne vaut plus rien (protection contre la fixation de session)
         session()->regenerate(true);
@@ -147,14 +187,8 @@ class ConnexionController extends BaseController
             return redirect()->to(base_url('floribondant/theme'));
         }
 
-        $data = [
-            'themeList' => $this->theme_model->getAllThemes(),
-        ];
-
-        return view('header', $data)
-            . view('notice')
-            . view('compte/compte')
-            . view('footer');
+        // Contributeur : page du compte (Post/Redirect/Get, rafraîchir ne renvoie pas le formulaire)
+        return redirect()->to(base_url('compte'));
     }
 
     /**
@@ -232,9 +266,6 @@ class ConnexionController extends BaseController
             ] + $valeurs);
         }
 
-        $data = [
-            'themeList' => $this->theme_model->getAllThemes(),
-        ];
         $utilisateur = Utilisateur::creer($identifiant, $mdp, 'contributeur', $email);
 
         if ($utilisateur === null) {
@@ -253,10 +284,8 @@ class ConnexionController extends BaseController
         session()->regenerate(true);
         session()->set('utilisateur', $dataUtilisateur);
 
-        return view('header', $data ?? [])
-            . view('notice')
-            . view('compte/compte')
-            . view('footer');
+        // Post/Redirect/Get : rafraîchir ne renvoie pas le formulaire
+        return redirect()->to(base_url('compte'));
     }
 
     /**
@@ -276,6 +305,36 @@ class ConnexionController extends BaseController
             . view('notice')
             . view($page, $donnees)
             . view('footer');
+    }
+
+    /**
+     * Empreinte HMAC-SHA256 d'une valeur (identifiant ou IP) pour nommer un compteur d'échecs.
+     * Sans la clé secrète, on ne peut pas retrouver l'identifiant ou l'IP à partir du nom du fichier de cache.
+     *
+     * @param string $valeur Identifiant ou adresse IP
+     * @return string Empreinte hexadécimale (64 caractères)
+     */
+    private function empreinteCompteur(string $valeur): string
+    {
+        return hash_hmac('sha256', $valeur, $this->cleCompteurs());
+    }
+
+    /**
+     * Clé secrète des compteurs, créée au premier usage (32 octets aléatoires).
+     * Si le fichier est supprimé, une nouvelle clé est créée et les compteurs repartent de zéro.
+     *
+     * @return string Clé secrète
+     */
+    private function cleCompteurs(): string
+    {
+        $cle = is_file(self::FICHIER_CLE_COMPTEURS) ? trim((string) file_get_contents(self::FICHIER_CLE_COMPTEURS)) : '';
+
+        if (strlen($cle) < 64) {
+            $cle = bin2hex(random_bytes(32));
+            file_put_contents(self::FICHIER_CLE_COMPTEURS, $cle, LOCK_EX);
+        }
+
+        return $cle;
     }
 
     /**

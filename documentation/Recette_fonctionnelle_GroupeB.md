@@ -20,29 +20,32 @@ Ce document complète la recette fonctionnelle (tests 1 à 193). Il couvre ce qu
 
 **Exécution du 30/11/2026.** Tests faits avec le compte administrateur `testons2` et un compte contributeur créé pour l'occasion (`qatest03b`), par requêtes HTTP (curl) et rendu des pages dans Chrome sans interface. Les éléments créés pour les tests (préfixe « QA ») ont été supprimés ensuite, et les erreurs d'origine du compte `testons2` remises (voir la dernière section).
 
+**Contre-recette du 30/11/2026 (après corrections).** Les 7 tests non conformes ont été rejoués après les corrections, avec le compte administrateur `testons2` et un compte contributeur créé pour l'occasion (`qatest04c`), par requêtes HTTP (curl). Trois tests ont été ajoutés (430 à 432). Le blocage de connexion a été testé avec des identifiants inexistants, pour ne bloquer aucun vrai compte.
+
 ## Bilan
 
 | | Nombre |
 |---|---|
-| Tests exécutés | 194 |
-| Conformes | 187 |
-| Non conformes | 7 |
+| Tests exécutés | 197 |
+| Conformes | 196 |
+| Non conformes | 1 |
 | Non exécutés | 2 (385 : pas de données adaptées ; 405 : affichage JavaScript à vérifier à la main) |
 
 ### Non-conformités à corriger (par priorité)
 
 | Priorité | Tests | Problème | Correction proposée |
 |---|---|---|---|
-| Moyenne | 343 | Aucune limite de tentatives de connexion : 12 mauvais mots de passe de suite, puis le bon, et la connexion réussit. | Compter les échecs par identifiant et par adresse IP et bloquer quelques minutes après 5 échecs. Non retenu pour l'instant : demande une modification de la base ou du système. |
-| Moyenne | 388 | Quiz aléatoire et quiz à thème : les réponses sont lues par position. Si une question du formulaire n'est plus valide à l'envoi (supprimée par l'admin pendant la partie, ou identifiant falsifié), elle est retirée de la liste et toutes les questions suivantes sont corrigées avec la réponse d'une autre question : score faux et mauvaises erreurs enregistrées. | Lier chaque réponse à l'identifiant de sa question (`reponses[idQuestion]`), ou garder la position d'origine de chaque question dans `corriger()`. |
-| Moyenne | 228, 345, 392 | Rafraîchir la page après l'envoi d'un quiz (à thème ou aléatoire) ou après la connexion (contributeur) renvoie le formulaire, ce qui provoque l'erreur CSRF 403. Toujours présent au 30/11 : la correction du quiz et la connexion d'un contributeur affichent la page directement en réponse au POST. | Appliquer le modèle Post/Redirect/Get : enregistrer le résultat en session (flashdata), rediriger, puis afficher en GET (comme le font déjà « Mon compte » et la connexion d'un admin). |
-| Basse | 374 | Page admin « Utilisateurs » : cliquer sur un pseudo mène à `/floribondant/utilisateurs/update/1`, qui n'existe pas (404). | Créer la page de modification d'un utilisateur, ou afficher le pseudo sans lien. |
-| Basse | 375 | Page admin « Utilisateurs » : le champ de recherche est celui du glossaire (`/glossaire/recherche`) ; il ne cherche pas dans les utilisateurs. Les boutons « Ajouter un mot » et « Demandes de validations » de la page Mots y sont aussi repris. | Un formulaire de recherche propre à la page, envoyé à `/floribondant/utilisateurs` (le contrôleur lit déjà `recherche`). |
+| Moyenne | 388 | Quiz aléatoire et quiz à thème : les réponses sont lues par position. Si une question du formulaire n'est plus valide à l'envoi (supprimée par l'admin pendant la partie, ou identifiant falsifié), elle est retirée de la liste et toutes les questions suivantes sont corrigées avec la réponse d'une autre question : score faux et mauvaises erreurs enregistrées. Toujours présent après la contre-recette du 30/11. | Lier chaque réponse à l'identifiant de sa question (`reponses[idQuestion]`), ou garder la position d'origine de chaque question dans `corriger()`. |
 
 ### Corrigé depuis le 23/11/2026
 
 | Test / remarque | Correction |
 |---|---|
+| 228, 392 – Rafraîchir le résultat d'un quiz | Post/Redirect/Get : le résultat est gardé en session, puis redirection (303) vers l'adresse du quiz avec `?resultat=1`. Rafraîchir réaffiche le résultat ; « Recommencer » et « Nouveau tirage » (adresse sans `?resultat=1`) lancent une nouvelle partie. |
+| 345 – Rafraîchir après la connexion d'un contributeur | Redirection (303) vers `/compte` après la connexion. Même correction pour l'inscription (test 432). |
+| 343 – Limite de tentatives de connexion | Blocage de 15 minutes après 3 échecs pour un même identifiant ou 9 échecs depuis une même adresse IP, sans modification de la base : les compteurs sont dans le cache de CodeIgniter (`writable/cache/`). Le message d'erreur indique le nombre d'essais restants. Les noms des compteurs sont des empreintes HMAC-SHA256 avec une clé secrète (`writable/connexion.key`, créée automatiquement, non versionnée) : on ne peut pas retrouver l'identifiant ou l'IP à partir du cache. |
+| 374 – Pseudo dans la liste des utilisateurs | Le pseudo est affiché sans lien, tant que la page de modification d'un utilisateur n'existe pas. |
+| 375 – Recherche dans les utilisateurs | Formulaire de recherche propre à la page, envoyé à `/floribondant/utilisateurs`, puis redirection vers `?recherche=…` (rafraîchir ne renvoie pas le formulaire). Les boutons « Ajouter un mot » et « Demandes de validations » ont été retirés de la page. |
 | 331 – Cohérence des quiz | Les deux quiz signalés ont été corrigés : tous les quiz actifs ont exactement leur nombre de questions, toutes actives. Le seul quiz incomplet (« Le JWT : sa structure », 11 / 12) est bien désactivé. |
 | Valeur codée en dur `id_quiz = 3` | Champ retiré de `app/Views/quiz/quiz.php`. |
 | Fichiers `writable/debugbar/*.json` versionnés | Plus aucun fichier versionné (`writable/*` est dans le `.gitignore`). |
@@ -60,6 +63,9 @@ Ce document complète la recette fonctionnelle (tests 1 à 193). Il couvre ce qu
 - **Extraits** : la colonne « Questions » de la liste compte toujours aussi les questions supprimées (désactivées) : la jointure de `ExtraitModel::getExtraitsAdmin()` ne filtre pas sur `question.actif`. Revérifié le 30/11 : un extrait dont la seule question est désactivée affiche « 1 question ».
 - **Images remplacées** : quand on remplace l'image d'une question, l'ancien fichier reste dans `public/images/questions/` (test 427). Les fichiers inutilisés s'accumulent.
 - **Formulaire inaccessible** : `app/Views/admin/formLienUtile.php` (ajout d'un lien utile) n'est inclus par aucune page ; seule la route `ajoutLien` existe (test 417).
+- **Suppression d'un utilisateur** : le bouton 🗑️ de la page admin « Utilisateurs » envoie vers `floribondant/utilisateurs/suppUtilisateur`, une route qui n'existe pas.
+- **Blocage de connexion** : quelqu'un qui connaît un pseudo peut bloquer ce compte 15 minutes avec 3 mauvais mots de passe ; derrière une même adresse IP publique (réseau d'un lycée), 9 échecs au total bloquent tout le monde. Les compteurs sont stockés en fichiers : avec plusieurs serveurs, il faudrait un cache partagé (Redis) ou une table. Pour débloquer à la main : `php spark cache:clear`.
+- **Secrets versionnés** : `.env` et `app/Config/Database.php` sont suivis par git ; `Database.php` contient le mot de passe de la base en clair.
 
 ## Tableau de recette
 
@@ -102,7 +108,7 @@ Ce document complète la recette fonctionnelle (tests 1 à 193). Il couvre ce qu
 | 223 | Question supprimée par l'admin | Retirée du quiz public | Conforme | |
 | 224 | Titre de quiz contenant `<script>` | Affiché en texte, rien n'est exécuté | Conforme | |
 | 225 | Énoncé (`<img onerror>`) et explication (`<script>`) d'une question | Affichés en texte dans la question et dans la correction | Conforme | |
-| 228 | Rafraîchir la page de résultat | Le résultat reste affiché | **Non conforme** | Le formulaire est renvoyé : CSRF 403 (rejoué le 30/11). Post/Redirect/Get à appliquer |
+| 228 | Rafraîchir la page de résultat | Le résultat reste affiché | Conforme | Contre-recette du 30/11 : 303 vers `/quiz-tracabilite/3/1?resultat=1` ; deux rafraîchissements réaffichent « Résultat : 3 / 6 » (200). « Recommencer » ouvre une nouvelle partie. Avant correction : CSRF 403 |
 | 230 | Adresse d'un quiz après la suppression d'un autre quiz | Chaque quiz garde son adresse ; l'adresse d'un quiz supprimé renvoie une 404 | Conforme | Les quiz désactivés renvoient une 404, les autres ne bougent pas |
 | 231 | Réactivation d'un quiz supprimé | Il revient à la même adresse | Conforme | |
 | 233 | Quiz dont une question est supprimée | Quiz signalé incomplet côté admin | Conforme | « 4 / 5 questions – Incomplet » dans la liste ; le message de suppression cite le quiz concerné |
@@ -122,10 +128,10 @@ Ce document complète la recette fonctionnelle (tests 1 à 193). Il couvre ce qu
 | 385 | Plus de questions demandées que le thème n'en contient | Toutes les questions du thème posées, sans erreur | Non exécuté | Aucun thème n'a moins de 20 questions actives (29 au minimum) |
 | 386 | Deux tirages de suite avec les mêmes choix (« Nouveau tirage ») | Questions différentes ou dans un autre ordre | Conforme | Deux tirages différents ; lien « Nouveau tirage » sur le résultat |
 | 387 | Correction | Même affichage que les quiz à thème ; score juste | Conforme | 5 réponses fausses : « 0 / 5 », boutons « Nouveau tirage » et « Retravailler mes erreurs (5) » |
-| 388 | Identifiants de questions falsifiés à l'envoi (`questions[1]` inexistante, désactivée, `abc`) | Questions invalides ignorées, chaque réponse corrigée avec sa propre question | **Non conforme** | Les questions invalides sont bien ignorées et rien n'est enregistré pour elles, mais les réponses restent lues par position : la question restante (n° 4) est corrigée avec la réponse n° 1. Même décalage si une question est supprimée pendant qu'un utilisateur joue (quiz aléatoire et quiz à thème) |
+| 388 | Identifiants de questions falsifiés à l'envoi (`questions[1]` inexistante, désactivée, `abc`) | Questions invalides ignorées, chaque réponse corrigée avec sa propre question | **Non conforme** | Les questions invalides sont bien ignorées et rien n'est enregistré pour elles, mais les réponses restent lues par position : la question restante (n° 4) est corrigée avec la réponse n° 1. Même décalage si une question est supprimée pendant qu'un utilisateur joue (quiz aléatoire et quiz à thème). Rejoué le 30/11 après corrections : `questions[1]` inexistante (réponse Faux) et `questions[2]=39` (bonne réponse Vrai, réponse Vrai) donnent « 0 / 1 » au lieu de « 1 / 1 » |
 | 389 | Erreur en mode « tous les thèmes » | Rangée dans « Mes erreurs » sous le vrai thème de la question | Conforme | 5 erreurs rangées sous Tokens, Sessions et Logs |
 | 391 | Envoi sans jeton CSRF | Refusé | Conforme | 403 |
-| 392 | Rafraîchir la page de résultat | Le résultat reste affiché | **Non conforme** | CSRF 403, même défaut que le test 228 |
+| 392 | Rafraîchir la page de résultat | Le résultat reste affiché | Conforme | Contre-recette du 30/11 : 303 vers `…/aleatoire/jouer?theme=aleatoire&nb=5&resultat=1` ; deux rafraîchissements réaffichent les mêmes 5 questions et « 0 / 5 » (les 5 avaient « Vrai » pour bonne réponse, réponses « Faux »). « Nouveau tirage » lance une nouvelle partie. Avant correction : CSRF 403 |
 
 ### Mes erreurs (utilisateur connecté)
 
@@ -162,8 +168,11 @@ Ce document complète la recette fonctionnelle (tests 1 à 193). Il couvre ce qu
 | 340 | Identifiant de session à la connexion | Un nouvel identifiant est attribué (protection contre la fixation de session) | Conforme | Nouveau cookie `ci_session` à la connexion ; l'ancien ne donne plus accès au compte (404) |
 | 341 | Attributs du cookie de session | `HttpOnly`, `SameSite` | Conforme | `HttpOnly; SameSite=Lax` (pas de `Secure` en HTTP local) |
 | 342 | Réutiliser l'ancien cookie après la déconnexion | Plus d'accès au compte | Conforme | `/compte` en 404 |
-| 343 | 12 mauvais mots de passe de suite, puis le bon | Blocage temporaire après plusieurs échecs | **Non conforme** | Aucune limite : la 13ᵉ tentative connecte l'utilisateur |
-| 345 | Rafraîchir après la connexion (contributeur) | Pas d'erreur | **Non conforme** | CSRF 403 (même défaut que le test 39) |
+| 343 | 12 mauvais mots de passe de suite, puis le bon | Blocage temporaire après plusieurs échecs | Conforme | Contre-recette du 30/11 : blocage dès le 4ᵉ essai (« Trop de tentatives de connexion. Réessayez dans 15 minutes. ») ; la 13ᵉ tentative, avec le bon mot de passe, est refusée. Avant correction : aucune limite |
+| 345 | Rafraîchir après la connexion (contributeur) | Pas d'erreur | Conforme | Contre-recette du 30/11 : 303 vers `/compte` ; deux rafraîchissements en 200. Avant correction : CSRF 403 |
+| 430 | Mauvais mot de passe, essais restants | Le message indique le nombre d'essais avant blocage | Conforme | « … Il vous reste 2 essais avant un blocage de 15 minutes. », puis « 1 essai », puis « Trop de tentatives : réessayez dans 15 minutes. » au 3ᵉ échec |
+| 431 | Échecs sur plusieurs identifiants depuis la même adresse IP | Blocage après 9 échecs au total ; un compte valide reste utilisable avant | Conforme | 3 + 3 + 2 échecs sur trois identifiants, puis un 4ᵉ identifiant bloqué dès son 1ᵉʳ essai (9ᵉ échec). Avec moins d'échecs, `testons2` se connecte normalement depuis la même IP |
+| 432 | Rafraîchir après l'inscription | Pas de renvoi du formulaire | Conforme | 303 vers `/compte` après l'inscription |
 | 344 | Connexion d'un administrateur | Redirection vers `floribondant/theme` ; rafraîchir ne renvoie pas le formulaire | Conforme | 303 vers `floribondant/theme` (Post/Redirect/Get) |
 
 ### Inscription (validation côté serveur, JavaScript désactivé)
@@ -235,8 +244,8 @@ Ce document complète la recette fonctionnelle (tests 1 à 193). Il couvre ce qu
 | ID | Fonctionnalité / Cas de test | Résultat attendu | Résultat obtenu | Observations |
 |---|---|---|---|---|
 | 373 | Liste des utilisateurs (`/floribondant/utilisateurs`) | Tableau des utilisateurs, paginé et triable | Conforme | 10 utilisateurs par page, 2 pages ; tri par pseudo (`?ordre=psd`) correct |
-| 374 | Clic sur le pseudo d'un utilisateur | Page de l'utilisateur | **Non conforme** | `/floribondant/utilisateurs/update/1` : 404 |
-| 375 | Recherche dans les utilisateurs | Liste filtrée | **Non conforme** | Le formulaire envoie au glossaire (`/glossaire/recherche`) |
+| 374 | Clic sur le pseudo d'un utilisateur | Pas de lien vers une page inexistante | Conforme | Contre-recette du 30/11 : pseudo affiché sans lien, aucun lien vers `utilisateurs/update`. Avant correction : lien vers `/floribondant/utilisateurs/update/1` (404) |
+| 375 | Recherche dans les utilisateurs | Liste filtrée | Conforme | Contre-recette du 30/11 : formulaire envoyé à `/floribondant/utilisateurs`, 303 vers `?recherche=qatest04` ; seul `qatest04c` affiché, champ pré-rempli, rafraîchissement en 200. Boutons de la page Mots retirés. Avant correction : envoi au glossaire |
 
 ### Admin – Fonctionnement commun des listes et formulaires
 
@@ -350,3 +359,5 @@ Vérifié le 30/11/2026 : les éléments « QA » (quiz, questions, leçons) et 
 `public/images/questions/1795425396_2542284cc919bac43844.png`.
 
 Tests du 30/11/2026 : les éléments créés (quiz, questions, leçon et extraits « QA », compte `qatest03b`, deux images) ont été supprimés de la base et du disque. Les erreurs du compte `testons2` ont été remises à leur état d'avant les tests (questions 1, 4 et 6). Les compteurs d'identifiants (AUTO_INCREMENT) n'ont pas pu être remis à zéro, faute de droits : les prochains éléments créés auront des identifiants plus grands, sans conséquence.
+
+Contre-recette du 30/11/2026 : les comptes `qatest04c` et `qatest04a` (ce dernier, admin temporaire, n'a pas servi) ont été supprimés, ainsi que les 8 erreurs de quiz enregistrées pour `qatest04c`. Les compteurs de blocage créés pendant les tests ont été effacés de `writable/cache/`.

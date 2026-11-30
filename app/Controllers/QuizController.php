@@ -74,7 +74,24 @@ class QuizController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $questionQuizList = $this->question_model->getQuestionFromQuiz($quizInfo->id);
+        $cleResultat = 'quiz/' . $themeId . '/' . $quizNum;
+        $urlQuiz = site_url('quiz-tracabilite/' . $themeId . '/' . $quizNum);
+
+        if ($this->request->is('post')) {
+            $questionQuizList = $this->question_model->getQuestionFromQuiz($quizInfo->id);
+            $correction = $this->corriger($questionQuizList, (array) ($this->request->getPost('reponses') ?? []));
+            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
+
+            // Bouton « Retravailler mes erreurs » du résultat
+            $nbErreursTheme = $this->reponse_model->compterParTheme($idUtilisateur)[$themeId] ?? 0;
+            $this->memoriserResultat($cleResultat, $questionQuizList, $correction, $nbErreursTheme);
+
+            // Post/Redirect/Get : rafraîchir la page de résultat ne renvoie pas le formulaire
+            return redirect()->to($urlQuiz . '?resultat=1');
+        }
+
+        $resultat = $this->resultatMemorise($cleResultat);
+        $questionQuizList = $resultat['questions'] ?? $this->question_model->getQuestionFromQuiz($quizInfo->id);
 
         $data = [
             'themeList'  => $themeList,
@@ -86,14 +103,10 @@ class QuizController extends BaseController
             'nbQuestions' => count($questionQuizList),
         ];
 
-        if ($this->request->is('post')) {
-            $correction = $this->corriger($questionQuizList, (array) ($this->request->getPost('reponses') ?? []));
-            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
-
-            $data = array_merge($data, $correction, [
+        if ($resultat !== null) {
+            $data = array_merge($data, $resultat['correction'], [
                 'corrige'        => 1,
-                // Bouton « Retravailler mes erreurs » du résultat
-                'nbErreursTheme' => $this->reponse_model->compterParTheme($idUtilisateur)[$themeId] ?? 0,
+                'nbErreursTheme' => $resultat['nbErreursTheme'],
             ]);
         }
 
@@ -223,10 +236,14 @@ class QuizController extends BaseController
         }
 
         $estPost = $this->request->is('post');
+        $parametres = ['theme' => $choixTheme, 'nb' => (string) $nb];
+        $resultat = $estPost ? null : $this->resultatMemorise('aleatoire');
 
         if ($estPost) {
             $ids = array_slice((array) ($this->request->getPost('questions') ?? []), 0, max(self::CHOIX_NB_ALEATOIRE));
             $questions = $this->question_model->getQuestionsJouablesParIds($ids);
+        } elseif ($resultat !== null) {
+            $questions = $resultat['questions'];
         } else {
             $questions = $this->question_model->getQuestionsAleatoires($idTheme, $nb);
         }
@@ -241,7 +258,18 @@ class QuizController extends BaseController
             return redirect()->to(base_url('quiz-tracabilite/aleatoire'));
         }
 
-        $parametres = ['theme' => $choixTheme, 'nb' => (string) $nb];
+        if ($estPost) {
+            $correction = $this->corriger($questions, (array) ($this->request->getPost('reponses') ?? []));
+            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
+
+            $compteurs = $this->reponse_model->compterParTheme($idUtilisateur);
+            $nbErreursTheme = $idTheme !== null ? ($compteurs[$idTheme] ?? 0) : array_sum($compteurs);
+            $this->memoriserResultat('aleatoire', $questions, $correction, $nbErreursTheme);
+
+            // Post/Redirect/Get : rafraîchir la page de résultat ne renvoie pas le formulaire
+            return redirect()->to(site_url('quiz-tracabilite/aleatoire/jouer') . '?' . http_build_query($parametres + ['resultat' => 1]));
+        }
+
         // Nouveau tirage avec les mêmes choix
         $urlNouveauTirage = site_url('quiz-tracabilite/aleatoire/jouer') . '?' . http_build_query($parametres);
 
@@ -263,15 +291,10 @@ class QuizController extends BaseController
             'urlErreurs'       => base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . $idTheme : '')),
         ];
 
-        if ($estPost) {
-            $correction = $this->corriger($questions, (array) ($this->request->getPost('reponses') ?? []));
-            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
-
-            $compteurs = $this->reponse_model->compterParTheme($idUtilisateur);
-
-            $data = array_merge($data, $correction, [
+        if ($resultat !== null) {
+            $data = array_merge($data, $resultat['correction'], [
                 'corrige'        => 1,
-                'nbErreursTheme' => $idTheme !== null ? ($compteurs[$idTheme] ?? 0) : array_sum($compteurs),
+                'nbErreursTheme' => $resultat['nbErreursTheme'],
             ]);
         }
 
@@ -447,6 +470,44 @@ class QuizController extends BaseController
         }
 
         return $correction;
+    }
+
+    /**
+     * Garde en session le résultat d'un quiz, affiché après la redirection (Post/Redirect/Get).
+     *
+     * @param string $cle            Quiz concerné
+     * @param array  $questions      Questions corrigées
+     * @param array  $correction     Correction
+     * @param int    $nbErreursTheme Nombre d'erreurs à retravailler
+     * @return void
+     */
+    private function memoriserResultat(string $cle, array $questions, array $correction, int $nbErreursTheme): void
+    {
+        unset($correction['resultats']);
+
+        session()->set('resultatQuiz', [
+            'cle'            => $cle,
+            'questions'      => $questions,
+            'correction'     => $correction,
+            'nbErreursTheme' => $nbErreursTheme,
+        ]);
+    }
+
+    /**
+     * Résultat gardé en session, si l'URL le demande (?resultat=1) et qu'il concerne ce quiz.
+     *
+     * @param string $cle Quiz concerné
+     * @return array|null Résultat, null pour une nouvelle partie
+     */
+    private function resultatMemorise(string $cle): ?array
+    {
+        if ($this->request->getGet('resultat') === null) {
+            return null;
+        }
+
+        $resultat = session()->get('resultatQuiz');
+
+        return is_array($resultat) && ($resultat['cle'] ?? null) === $cle ? $resultat : null;
     }
 
     /**

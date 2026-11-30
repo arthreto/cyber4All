@@ -43,13 +43,21 @@ class AdminUtilisateurController extends BaseController
      */
     public function index()
     {
-        $ordre = (string) ($this->request->getVar('ordre') ?? '');
-        $recherche = trim((string) ($this->request->getPost('recherche') ?? ''));
+        // Recherche envoyée : redirection en GET (Post/Redirect/Get, rafraîchir ne renvoie pas le formulaire)
+        if ($this->request->is('post')) {
+            $recherche = trim((string) ($this->request->getPost('recherche') ?? ''));
+
+            return redirect()->to(base_url('floribondant/utilisateurs') . ($recherche !== '' ? '?' . http_build_query(['recherche' => $recherche]) : ''));
+        }
+
+        $ordre = (string) ($this->request->getGet('ordre') ?? '');
+        $recherche = trim((string) ($this->request->getGet('recherche') ?? ''));
 
         // Utilisateurs paginés
         $data = [
             'utilisateurs' => $this->utilisateur_model->getUtilisateursPaginatedOrderBy($ordre, $recherche),
             'pager'        => $this->utilisateur_model->pager,
+            'recherche'    => $recherche,
         ];
 
         return view('header')
