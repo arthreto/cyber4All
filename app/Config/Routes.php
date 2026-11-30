@@ -46,6 +46,18 @@ $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::decisionMotCle/$1');
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
+    $routes->get('flashcard', 'admin\AdminFlashcardController::index');
+    $routes->get('flashcard/(:num)', 'admin\AdminFlashcardController::index/$1');
+
+// Thèmes
+    $routes->post('flashcard/creer', 'admin\AdminFlashcardController::creer');
+    $routes->post('flashcard/supprimer/(:num)', 'admin\AdminFlashcardController::supprimer/$1');
+
+// Cartes (questions)
+    $routes->post('flashcard/carte/enregistrer', 'admin\AdminFlashcardController::enregistrerCarte');
+    $routes->post('flashcard/carte/supprimer/(:num)', 'admin\AdminFlashcardController::supprimerCarte/$1');
+
+
 });
 //Gestion de l'espace des Flashcard
 $routes->get('/selectionMode', 'FlashCard\FlashcardController::selection');

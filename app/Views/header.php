@@ -79,6 +79,16 @@ endif;
                                     ]
                             ) ?>
                         </li>
+                        <li class="menu-nav__item">
+                            <?= anchor(
+                                    base_url('floribondant/flashcard'),
+                                    'Flashcard',
+                                    [
+                                            'title'=>"Se diriger vers l'espace Flashcard",
+                                            'class'=>"menu-nav__lien"
+                                    ]
+                            ) ?>
+                        </li>
                     <?php else: ?>
 
                     <?php

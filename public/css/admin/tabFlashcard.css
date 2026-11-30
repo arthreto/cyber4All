@@ -1,0 +1,1223 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   PAGE ADMINISTRATION
+========================================================= */
+
+.adm {
+    --bleu: #4facfe;
+    --violet: #6c63ff;
+    --rose: #c471ed;
+    --texte: #1e293b;
+    --secondaire: #64748b;
+    --bordure: #e2e8f0;
+    --fond: #f8fafc;
+
+    width: 100%;
+    max-width: 1475px;
+    margin: 0 auto;
+    padding: 28px 30px 50px;
+
+    font-family: 'Inter', sans-serif;
+    color: var(--texte);
+
+    box-sizing: border-box;
+}
+
+.adm *,
+.adm *::before,
+.adm *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   EN-TÊTE
+========================================================= */
+
+.adm__entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+
+    margin-bottom: 28px;
+}
+
+.adm__titre {
+    margin: 0;
+
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.8px;
+
+    background: linear-gradient(
+            135deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.adm__consigne {
+    max-width: 330px;
+    margin: 0;
+
+    color: var(--secondaire);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   MESSAGES
+========================================================= */
+
+.adm__flash {
+    margin: 0 0 18px;
+    padding: 14px 18px;
+
+    color: #1f7a45;
+    background: #e8f7ef;
+
+    border: 1px solid #b7ebca;
+    border-radius: 13px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.adm__flash--erreur {
+    color: #b42318;
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
+
+/* =========================================================
+   ÉTIQUETTES
+========================================================= */
+
+.adm__etiquette {
+    display: block;
+    margin: 0 0 9px;
+
+    color: var(--secondaire);
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.adm__etiquette small {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* =========================================================
+   LISTE DÉROULANTE - CYBER4ALL
+========================================================= */
+
+/* Champ fermé */
+
+.adm select,
+.adm__select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    display: block;
+    width: 100%;
+    min-height: 48px;
+
+    padding: 0 45px 0 16px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #1e293b;
+    background-color: #ffffff;
+
+    border: 1px solid #dce3ef;
+    border-radius: 13px;
+
+    outline: none;
+    cursor: pointer;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236c63ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 18px;
+
+    box-shadow: 0 3px 10px rgba(79, 172, 254, .06);
+
+    transition: all .2s ease;
+}
+
+/* Survol */
+
+.adm select:hover,
+.adm__select:hover {
+    border-color: #8b83ff;
+    box-shadow: 0 4px 14px rgba(108, 99, 255, .10);
+}
+
+/* Focus */
+
+.adm select:focus,
+.adm__select:focus {
+    border-color: #6c63ff;
+
+    box-shadow:
+            0 0 0 3px rgba(108, 99, 255, .12),
+            0 5px 15px rgba(108, 99, 255, .08);
+}
+
+/* Options du menu ouvert */
+
+.adm select option,
+.adm__select option {
+    padding: 12px 15px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+
+    color: #1e293b;
+    background-color: #ffffff;
+}
+
+/* Option sélectionnée */
+
+.adm select option:checked,
+.adm__select option:checked {
+    color: #ffffff;
+    background-color: #6c63ff;
+}
+
+/* Première option / placeholder */
+
+.adm select option:first-child,
+.adm__select option:first-child {
+    color: #94a3b8;
+}
+
+/* Options désactivées */
+
+.adm select option:disabled,
+.adm__select option:disabled {
+    color: #94a3b8;
+    background-color: #f8fafc;
+}
+
+/* =========================================================
+   BARRE DES THÈMES
+========================================================= */
+
+
+.adm-barre {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 20px 22px;
+
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 20px;
+
+    box-shadow: 0 6px 20px rgba(79, 172, 254, .07);
+}
+
+/* Formulaire de recherche des thèmes */
+
+.adm-barre__form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    flex: 1 1 600px;
+    min-width: 0;
+    margin: 0;
+}
+
+.adm-barre__champ {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 150px;
+}
+
+.adm-barre__champ:first-child {
+    flex: 1 1 210px;
+}
+
+.adm-barre__champ:nth-of-type(2) {
+    flex: 1 1 190px;
+}
+
+/* =========================================================
+   CHAMPS DE SAISIE ET LISTES DÉROULANTES
+========================================================= */
+
+.adm__recherche,
+.adm__select {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+
+    padding: 0 14px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    color: var(--texte);
+    background-color: var(--fond);
+
+    border: 1px solid var(--bordure);
+    border-radius: 11px;
+
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.adm__recherche::placeholder {
+    color: #94a3b8;
+}
+
+.adm__recherche:focus,
+.adm__select:focus {
+    background-color: #fff;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, .10);
+}
+
+.adm__select {
+    cursor: pointer;
+}
+
+/* =========================================================
+   BOUTONS
+========================================================= */
+
+.adm__bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 0 19px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    color: var(--violet);
+    background: #f0efff;
+
+    border: 1px solid #dedbff;
+    border-radius: 12px;
+
+    text-decoration: none !important;
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.adm__bouton:hover {
+    color: #fff;
+    background: var(--violet);
+    border-color: var(--violet);
+
+    transform: translateY(-1px);
+}
+
+.adm__bouton--plein {
+    color: #fff;
+
+    background: linear-gradient(
+            135deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+
+    border: 1px solid transparent;
+}
+
+.adm__bouton--plein:hover {
+    color: #fff;
+    border-color: transparent;
+
+    box-shadow: 0 6px 16px rgba(108, 99, 255, .22);
+    filter: brightness(1.04);
+}
+
+.adm__bouton--danger {
+    color: #b42318;
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
+
+.adm__bouton--danger:hover {
+    color: #fff;
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.adm__bouton--petit {
+    min-height: 35px;
+    padding: 0 12px;
+    font-size: 11px;
+}
+
+/* =========================================================
+   ACTIONS DE LA BARRE
+========================================================= */
+
+.adm-barre__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* =========================================================
+   SUPPRESSION
+========================================================= */
+
+.adm-suppr {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.adm-suppr summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 12px;
+
+    color: #94a3b8;
+    background: #f8fafc;
+
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    list-style: none;
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.adm-suppr summary::-webkit-details-marker {
+    display: none;
+}
+
+.adm-suppr summary:hover,
+.adm-suppr[open] summary {
+    color: #dc2626;
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
+
+.adm-suppr__boite {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 0;
+    z-index: 20;
+
+    width: 230px;
+    padding: 16px;
+
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 15px;
+
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+}
+
+.adm-suppr__boite p {
+    margin: 0 0 13px;
+
+    color: var(--texte);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.adm-suppr__boite form {
+    margin: 0;
+}
+
+/* Suppression dans la barre */
+
+.adm-suppr--barre summary {
+    min-height: 44px;
+    padding: 0 16px;
+
+    color: #b42318;
+    background: #fff1f2;
+    border-color: #fecdd3;
+
+    font-size: 12px;
+}
+
+.adm-suppr--barre summary:hover {
+    color: #fff;
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+/* =========================================================
+   PANNEAU DES QUESTIONS
+========================================================= */
+
+.adm-panneau {
+    position: relative;
+    overflow: visible;
+
+    width: 100%;
+    padding: 28px;
+
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 24px;
+
+    box-shadow: 0 8px 24px rgba(79, 172, 254, .08);
+}
+
+/* Bande supérieure */
+
+.adm-panneau::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 4px;
+
+    border-radius: 24px 24px 0 0;
+
+    background: linear-gradient(
+            135deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+}
+
+/* Couleurs selon le thème */
+
+.adm-panneau.adm-theme--violet::before {
+    background: linear-gradient(135deg, #8b5cf6, #c084fc);
+}
+
+.adm-panneau.adm-theme--coral::before {
+    background: linear-gradient(135deg, #fb7185, #f97316);
+}
+
+.adm-panneau.adm-theme--green::before {
+    background: linear-gradient(135deg, #34d399, #059669);
+}
+
+.adm-panneau.adm-theme--blue::before {
+    background: linear-gradient(135deg, #38bdf8, #4f46e5);
+}
+
+/* =========================================================
+   EN-TÊTE DU PANNEAU
+========================================================= */
+
+.adm-panneau__entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-bottom: 23px;
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid var(--bordure);
+}
+
+.adm-panneau__titre {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.adm__soustitre {
+    margin: 0;
+
+    color: var(--texte);
+
+    font-size: clamp(23px, 2.5vw, 30px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.8px;
+}
+
+.adm__texte-theme {
+    margin: 8px 0 0;
+
+    color: var(--secondaire);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   OUTILS ET RECHERCHE DES QUESTIONS
+========================================================= */
+
+.adm-outils {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    min-width: 0;
+    margin: 0;
+}
+
+.adm-panneau__entete > .adm-outils {
+    justify-content: flex-end;
+}
+
+.adm-outils .adm__recherche {
+    width: 190px;
+}
+
+/* =========================================================
+   LISTE DES QUESTIONS
+========================================================= */
+
+.adm-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+    counter-reset: none;
+}
+
+.adm-liste__item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    min-width: 0;
+    padding: 13px 15px;
+
+    background: #fafbff;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+
+    transition: .2s;
+}
+
+.adm-liste__item:hover {
+    background: #f5f4ff;
+    border-color: #d7d3ff;
+    transform: translateX(2px);
+}
+
+/* Numéro */
+
+.adm-liste__num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    color: var(--violet);
+    background: #eeedff;
+
+    border-radius: 12px;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+/* Question */
+
+.adm-liste__texte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+
+    color: var(--texte);
+    text-decoration: none !important;
+
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.adm-liste__texte:hover {
+    color: var(--violet);
+}
+
+.adm-liste__texte small {
+    color: var(--secondaire);
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   AUCUNE QUESTION / AUCUN THÈME
+========================================================= */
+
+.adm__vide {
+    margin: 0;
+    padding: 28px 20px;
+
+    color: var(--secondaire);
+    background: var(--fond);
+
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* =========================================================
+   MODALES
+========================================================= */
+
+.adm-modale {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity .25s, visibility .25s;
+}
+
+/* Ouverture avec les liens #modale-theme et #modale-carte */
+
+.adm-modale:target {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Fond */
+
+.adm-modale__fond {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(15, 23, 42, .58);
+    backdrop-filter: blur(5px);
+}
+
+/* Boîte */
+
+.adm-modale__boite {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 30px;
+
+    background: #fff;
+
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 24px;
+
+    box-shadow: 0 25px 70px rgba(15, 23, 42, .25);
+
+    animation: adm-ouverture .25s ease;
+}
+
+@keyframes adm-ouverture {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================================
+   FORMULAIRES DES MODALES
+========================================================= */
+
+.adm-modale__form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+
+    width: 100%;
+    margin: 0;
+}
+
+.adm-modale__form > .adm__soustitre {
+    margin-bottom: 5px;
+}
+
+/* Champs */
+
+.adm-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+
+    color: var(--texte);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.adm-champ small {
+    display: inline;
+
+    color: var(--secondaire);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Inputs et zones de texte */
+
+.adm-champ input,
+.adm-champ textarea {
+    display: block;
+
+    width: 100%;
+    min-height: 45px;
+
+    padding: 12px 14px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+
+    color: var(--texte);
+    background: var(--fond);
+
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+
+    outline: none;
+    transition: .2s;
+}
+
+.adm-champ textarea {
+    min-height: 85px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.adm-champ input:focus,
+.adm-champ textarea:focus {
+    background: #fff;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, .10);
+}
+
+.adm-champ input::placeholder,
+.adm-champ textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* =========================================================
+   CHAMPS CÔTE À CÔTE
+========================================================= */
+
+.adm-deux {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+
+    width: 100%;
+}
+
+/* =========================================================
+   BONS MOTS-CLÉS
+========================================================= */
+
+.adm-mot {
+    width: 100%;
+}
+
+.adm-mot input {
+    display: block;
+
+    width: 100%;
+    min-height: 43px;
+
+    padding: 10px 14px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    color: var(--texte);
+    background: var(--fond);
+
+    border: 1px solid var(--bordure);
+    border-radius: 11px;
+
+    outline: none;
+    transition: .2s;
+}
+
+.adm-mot input:focus {
+    background: #fff;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, .10);
+}
+
+.adm-mot input::placeholder {
+    color: #94a3b8;
+}
+
+/* =========================================================
+   PIED DES MODALES
+========================================================= */
+
+.adm-modale__pied {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 5px;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--bordure);
+}
+
+/* =========================================================
+   TABLETTES
+========================================================= */
+
+@media (min-width: 701px) and (max-width: 1050px) {
+
+    .adm {
+        padding: 22px 22px 40px;
+    }
+
+    .adm__entete {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .adm-barre {
+        align-items: stretch;
+    }
+
+    .adm-barre__form {
+        flex-basis: 100%;
+    }
+
+    .adm-barre__actions {
+        justify-content: flex-end;
+    }
+
+    .adm-panneau {
+        padding: 23px;
+    }
+
+    .adm-panneau__entete {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .adm-panneau__entete > .adm-outils {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .adm-outils .adm__recherche {
+        flex: 1;
+        width: auto;
+    }
+}
+
+/* =========================================================
+   MOBILES
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .adm {
+        padding: 18px 16px 35px;
+    }
+
+    /* EN-TÊTE */
+
+    .adm__entete {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+
+        margin-bottom: 23px;
+    }
+
+    .adm__titre {
+        font-size: clamp(27px, 7vw, 38px);
+        letter-spacing: -1px;
+    }
+
+    .adm__consigne {
+        font-size: 13px;
+    }
+
+    /* BARRE DES THÈMES */
+
+    .adm-barre {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+
+        padding: 17px;
+        margin-bottom: 18px;
+
+        border-radius: 17px;
+    }
+
+    .adm-barre__form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 13px;
+
+        width: 100%;
+    }
+
+    .adm-barre__champ {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .adm-barre__form > .adm__bouton {
+        width: 100%;
+    }
+
+    .adm-barre__actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+
+    .adm-barre__actions > * {
+        min-width: 0;
+    }
+
+    .adm-barre__actions > .adm__bouton {
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .adm-suppr--barre summary {
+        width: 100%;
+    }
+
+    /* PANNEAU */
+
+    .adm-panneau {
+        padding: 22px 15px;
+        border-radius: 19px;
+    }
+
+    .adm-panneau__entete {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+
+        margin-bottom: 18px;
+        padding-bottom: 17px;
+    }
+
+    .adm__soustitre {
+        font-size: 23px;
+    }
+
+    .adm__texte-theme {
+        font-size: 12px;
+    }
+
+    /* RECHERCHE DES QUESTIONS */
+
+    .adm-panneau__entete > .adm-outils {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+
+        width: 100%;
+    }
+
+    .adm-outils form.adm-outils {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .adm-outils .adm__recherche {
+        width: 100%;
+    }
+
+    .adm-outils .adm__bouton {
+        width: 100%;
+    }
+
+    /* LISTE */
+
+    .adm-liste {
+        gap: 9px;
+    }
+
+    .adm-liste__item {
+        gap: 10px;
+        padding: 11px 9px;
+
+        border-radius: 12px;
+    }
+
+    .adm-liste__num {
+        width: 35px;
+        height: 35px;
+
+        border-radius: 10px;
+        font-size: 11px;
+    }
+
+    .adm-liste__texte {
+        font-size: 12px;
+    }
+
+    .adm-liste__texte small {
+        font-size: 10px;
+    }
+
+    /* SUPPRESSION */
+
+    .adm-suppr__boite {
+        width: 205px;
+    }
+
+    /* MODALES */
+
+    .adm-modale {
+        padding: 12px;
+    }
+
+    .adm-modale__boite {
+        max-height: 92vh;
+        padding: 22px 17px;
+
+        border-radius: 19px;
+    }
+
+    .adm-modale__form {
+        gap: 14px;
+    }
+
+    .adm-deux {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .adm-modale__pied {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .adm-modale__pied .adm__bouton {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITÉ
+========================================================= */
+
+.adm a:focus-visible,
+.adm button:focus-visible,
+.adm input:focus-visible,
+.adm textarea:focus-visible,
+.adm select:focus-visible,
+.adm summary:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   RÉDUCTION DES ANIMATIONS
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .adm *,
+    .adm *::before,
+    .adm *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
