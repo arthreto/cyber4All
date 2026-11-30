@@ -13,12 +13,12 @@ $erreursActif = $ongletActif === 'erreurs';
 <nav class="quiz-onglets" aria-label="Thèmes des quiz">
     <?php foreach ($themeList as $theme): ?>
         <?php $estActif = ! $erreursActif && (int) $theme->id === (int) $ongletActif; ?>
-        <a href="<?= site_url('quiz/' . $theme->id) ?>"
+        <a href="<?= site_url('quiz-tracabilite/' . $theme->id) ?>"
            class="quiz-onglets__lien<?= $estActif ? ' quiz-onglets__lien--actif' : '' ?>"
            <?= $estActif ? 'aria-current="page"' : '' ?>><?= esc($theme->nom) ?></a>
     <?php endforeach; ?>
 
-    <a href="<?= site_url('quiz/erreurs') ?>"
+    <a href="<?= site_url('quiz-tracabilite/erreurs') ?>"
        class="quiz-onglets__lien quiz-onglets__lien--erreurs<?= $erreursActif ? ' quiz-onglets__lien--actif' : '' ?>"
        <?= $erreursActif ? 'aria-current="page"' : '' ?>
        aria-label="Mes erreurs, <?= $nbErreurs ?> question<?= $nbErreurs > 1 ? 's' : '' ?> à revoir">

@@ -13,7 +13,7 @@ $nbQuestions = count($questions);
 ?>
 <div class="quiz-page quiz-revision" data-quiz-revision data-csrf-nom="<?= esc(csrf_token(), 'attr') ?>">
 
-    <?= anchor(base_url('quiz/erreurs'), '← Retour à mes erreurs', ['class' => 'quiz-page__retour']) ?>
+    <?= anchor(base_url('quiz-tracabilite/erreurs'), '← Retour à mes erreurs', ['class' => 'quiz-page__retour']) ?>
 
     <header class="quiz-page__entete">
         <h1 class="quiz-page__titre">Retravailler mes erreurs</h1>
@@ -36,7 +36,7 @@ $nbQuestions = count($questions);
             $num = $index + 1;
             $idQuestion = (int) $question['id_question'];
         ?>
-            <?= form_open(site_url('quiz/erreurs/repondre'), [
+            <?= form_open(site_url('quiz-tracabilite/erreurs/repondre'), [
                 'class'       => 'quiz-question quiz-revision__question',
                 'id'          => 'question-' . $num,
                 'data-num'    => $num,
@@ -111,7 +111,7 @@ $nbQuestions = count($questions);
             <p class="quiz-resultat__score">Révision terminée</p>
             <p data-revision-bilan-texte></p>
         </div>
-        <a href="<?= site_url('quiz/erreurs') ?>" class="quiz-bouton quiz-resultat__action">Retour à mes erreurs <span aria-hidden="true">→</span></a>
+        <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-resultat__action">Retour à mes erreurs <span aria-hidden="true">→</span></a>
     </section>
 </div>
 <script src="<?= base_url('/js/quiz-revision.js') . '?v=' . filemtime(FCPATH . 'js/quiz-revision.js') ?>" defer></script>
