@@ -692,29 +692,6 @@ class AdminMotController extends BaseController
         }
     }
 
-    /**
-     * Génère un nom de fichier unique
-     * @param string $basename
-     * @param string $extension
-     * @return string
-     *
-     * @since 1.0.0
-     * @author Benjamin Lorieul
-     */
-    private function generateUniqueFilename(string $basename, string $extension): string
-    {
-        $uploadPath = FCPATH . IMAGES_PATH;
-        $filename = $basename . '.' . $extension;
-        $counter = 1;
-
-        while (file_exists($uploadPath . $filename)) {
-            $filename = $basename . '_' . $counter . '.' . $extension;
-            $counter++;
-        }
-
-        return $filename;
-    }
-
     private function getCategoriesOptions()
     {
         $categories = $this->categorie_model->getAllCategories();
@@ -723,17 +700,5 @@ class AdminMotController extends BaseController
             $categoriesOptions[$category->id] = $category->nom;
         }
         return $categoriesOptions;
-    }
-
-    private function setRenderView(string $view, array $data)
-    {
-        $data['mots'] = $this->motCle_model->getMotClePaginated();
-        $data['pager'] = $this->motCle_model->pager;
-        $data['categoriesOptions'] = $this->getCategoriesOptions();
-        return view('header', $data)
-            . view($view)
-            . view('admin/formMotCle')
-            . view('admin/tabMots')
-            . view('footer');
     }
 }

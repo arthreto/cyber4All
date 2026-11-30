@@ -438,7 +438,7 @@ class AdminQuizController extends AdminController
                 $db->transBegin();
 
                 if ($estModification) {
-                    $idQuiz = $this->quiz_model->updateQuiz($formData, (int) $form->modifier)
+                    $idQuiz = $this->quiz_model->updateQuiz($formData, $form->modifier)
                         ? (int) $form->modifier
                         : false;
                 } else {
@@ -471,7 +471,7 @@ class AdminQuizController extends AdminController
 
         $idsQuiz = [];
         foreach ($form->questions ?? [] as $idQuestion) {
-            $idsQuiz[] = (string) $idQuestion;
+            $idsQuiz[] = $idQuestion;
         }
 
 
@@ -487,7 +487,7 @@ class AdminQuizController extends AdminController
 
         $themeQuiz = (int) ($form->id_theme ?? 0);
         foreach ($questionsQuiz as $numero => $question) {
-            $questionsQuiz[$numero]['autre_theme'] = $themeQuiz > 0 && (int) $question['id_theme'] !== $themeQuiz;
+            $questionsQuiz[$numero]['autre_theme'] = $themeQuiz > 0 && $question['id_theme'] !== $themeQuiz;
         }
 
 
@@ -495,7 +495,7 @@ class AdminQuizController extends AdminController
         foreach ($themeList as $theme) {
             $questionsAjout = [];
             foreach ($this->question_model->getQuestionsAdminParTheme((int) $theme->id) as $question) {
-                if (! in_array((string) $question['id'], $idsQuiz, true)) {
+                if (! in_array($question['id'], $idsQuiz, true)) {
                     $questionsAjout[] = $question;
                 }
             }
@@ -510,7 +510,7 @@ class AdminQuizController extends AdminController
 
         // Raison qui empêche d'activer le quiz
         $raisonActivation = null;
-        if ($idQuizModif !== null && (int) ($quiz->actif ?? 1) !== 1) {
+        if ($idQuizModif !== null && $quiz->actif !== 1) {
             $raisonActivation = $this->raisonNonReactivable($idQuizModif, true);
         }
 
