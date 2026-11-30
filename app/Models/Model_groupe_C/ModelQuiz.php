@@ -6,14 +6,14 @@ use CodeIgniter\Model;
 
 class ModelQuiz extends Model
 {
-    protected $table      = 'question_quiz';
+    protected $table      = 'dict_quiz';
     protected $primaryKey = 'id';
     protected $returnType = 'array';
 
     // Nombre de questions utilisables (mot publié uniquement)
     public function compterQuestions(): int
     {
-        return $this->join('mot_cle', 'mot_cle.id = question_quiz.id_mot_cle')
+        return $this->join('mot_cle', 'mot_cle.id = dict_quiz.id_mot_cle')
             ->where('mot_cle.statut', 1)
             ->countAllResults();
     }
@@ -21,8 +21,8 @@ class ModelQuiz extends Model
     // Tire $nb id de questions au hasard
     public function tirerIds(int $nb): array
     {
-        $lignes = $this->select('question_quiz.id')
-            ->join('mot_cle', 'mot_cle.id = question_quiz.id_mot_cle')
+        $lignes = $this->select('dict_quiz.id')
+            ->join('mot_cle', 'mot_cle.id = dict_quiz.id_mot_cle')
             ->where('mot_cle.statut', 1)
             ->orderBy('RAND()')
             ->findAll($nb);
@@ -33,9 +33,9 @@ class ModelQuiz extends Model
     // Une question avec son mot
     public function questionAvecMot(int $id): ?array
     {
-        return $this->select('question_quiz.id, question_quiz.question, question_quiz.explication, mot_cle.mot')
-            ->join('mot_cle', 'mot_cle.id = question_quiz.id_mot_cle')
-            ->where('question_quiz.id', $id)
+        return $this->select('dict_quiz.id, dict_quiz.question, dict_quiz.explication, mot_cle.mot')
+            ->join('mot_cle', 'mot_cle.id = dict_quiz.id_mot_cle')
+            ->where('dict_quiz.id', $id)
             ->first();
     }
 
@@ -43,13 +43,13 @@ class ModelQuiz extends Model
     // Les concepts corrects d'une question, lus dans conceptcyber
     public function bonnesReponses(int $idQuestion): array
     {
-        $ligne = $this->db->table('question_quiz')
+        $ligne = $this->db->table('dict_quiz')
             ->select('conceptcyber.disponibilite AS dispo,
                   conceptcyber.integrite AS inte,
                   conceptcyber.confidentialite AS conf,
                   conceptcyber.tracabilite AS traca')
-            ->join('conceptcyber', 'conceptcyber.id_mot_cle = question_quiz.id_mot_cle')
-            ->where('question_quiz.id', $idQuestion)
+            ->join('conceptcyber', 'conceptcyber.id_mot_cle = dict_quiz.id_mot_cle')
+            ->where('dict_quiz.id', $idQuestion)
             ->get()
             ->getRowArray();
 
@@ -67,10 +67,10 @@ class ModelQuiz extends Model
     }
     public function conceptPourQuestion(int $idQuestion): ?array
     {
-        return $this->db->table('question_quiz')
+        return $this->db->table('dict_quiz')
             ->select('conceptcyber.*')
-            ->join('conceptcyber', 'conceptcyber.id_mot_cle = question_quiz.id_mot_cle')
-            ->where('question_quiz.id', $idQuestion)
+            ->join('conceptcyber', 'conceptcyber.id_mot_cle = dict_quiz.id_mot_cle')
+            ->where('dict_quiz.id', $idQuestion)
             ->get()
             ->getRowArray();
     }

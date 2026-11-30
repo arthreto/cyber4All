@@ -92,7 +92,7 @@ endif;
                         <li class="menu-nav__item">
                             <?= anchor(
                                     base_url('floribondant/Questions'),
-                                    'Questions Quizz',
+                                    'DICT Quiz',
                                     [
                                             'title'=>"Se diriger vers l'espace d'administration Question Quizz",
                                             'class'=>"menu-nav__lien"

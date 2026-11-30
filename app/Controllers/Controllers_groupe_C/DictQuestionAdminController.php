@@ -16,7 +16,7 @@ use CodeIgniter\HTTP\RedirectResponse;
  *  - Cette classe                     : affiche la page des questions et traite ses 3 formulaires.
  *  - Vue affichée                     : groupe_c/admin/questions
  *                                       (qui étend le layout layoutAdmin_groupeC)
- *  - Modèles utilisés                 : QuestionQuizModel (question_quiz) et MotCleModel (liste des termes classés).
+ *  - Modèles utilisés                 : QuestionQuizModel (dict_quiz) et MotCleModel (liste des termes classés).
  *  - Aucune requête SQL ici : tout passe par les modèles (les transactions sont dans QuestionQuizModel).
  *
  * LES 4 MÉTHODES
@@ -54,7 +54,7 @@ class DictQuestionAdminController extends DictAdminBaseController
      */
     public function GroupeC_Questions(): string
     {
-        $model = new QuestionQuizModel(); // table question_quiz
+        $model = new QuestionQuizModel(); // table dict_quiz
 
         // --- Colonne de gauche : la liste de toutes les questions + leur mot associé ---
         $data['questions'] = $model->getAvecMot();
@@ -77,7 +77,7 @@ class DictQuestionAdminController extends DictAdminBaseController
     }
 
     /**
-     * CRÉE une question dans question_quiz (route POST groupe_c/admin/questions/ajouter)
+     * CRÉE une question dans dict_quiz (route POST groupe_c/admin/questions/ajouter)
      * Appelée par le formulaire "Nouvelle question" de la vue.
      * Elle est créée sans terme, on l'associe ensuite.
      */
@@ -131,7 +131,7 @@ class DictQuestionAdminController extends DictAdminBaseController
         $explication = trim((string) $this->request->getPost('explication'));
 
         // modifierQuestion() fait tout en une transaction : enregistre la question et son terme,
-        // puis recalcule les bonnes réponses (question_reponse).
+        // puis recalcule les bonnes réponses (dict_reponse).
         (new QuestionQuizModel())->modifierQuestion(
             $idQuestion,
             trim((string) $this->request->getPost('question')),

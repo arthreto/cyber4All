@@ -5,7 +5,7 @@ namespace App\Models\Model_groupe_C;
 use CodeIgniter\Model;
 
 /**
- * MODÈLE : table question_reponse (les bonnes réponses D/I/C/T de chaque question).
+ * MODÈLE : table dict_reponse (les bonnes réponses D/I/C/T de chaque question).
  * Fichier : app/Models/Model_groupe_C/QuestionReponseModel.php
  *
  * Cette table n'a pas d'id propre : 1 ligne = 1 couple (question, concept).
@@ -16,7 +16,7 @@ use CodeIgniter\Model;
  */
 class QuestionReponseModel extends Model
 {
-    protected $table = 'question_reponse';
+    protected $table = 'dict_reponse';
     protected $primaryKey = 'id_question';
 
     protected $useAutoIncrement = false;
@@ -34,7 +34,7 @@ class QuestionReponseModel extends Model
     ];
 
     /**
-     * Met à jour les "bonnes réponses" d'une question (table question_reponse)
+     * Met à jour les "bonnes réponses" d'une question (table dict_reponse)
      * en fonction des cases D/I/C/T cochées sur le terme associé.
      *
      * Appelée par :

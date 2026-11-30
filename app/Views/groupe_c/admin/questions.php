@@ -39,7 +39,7 @@
  *
  * VARIABLES ENVOYÉES PAR LE CONTRÔLEUR
  * ------------------------------------
- * @var array<int, array<string, mixed>> $questions  toutes les questions (question_quiz + colonne "mot" de mot_cle)
+ * @var array<int, array<string, mixed>> $questions  toutes les questions (dict_quiz + colonne "mot" de mot_cle)
  * @var array<string, mixed>|null        $edition    question en cours de modification (mode 1)
  * @var bool                             $creation   true si on est en mode création (mode 2)
  * @var array<int, array<string, mixed>> $mots       termes classés proposés dans la liste "Terme associé" (mode 1)
@@ -82,7 +82,7 @@ $this->section('contenu');
                         </tr>
                         </thead>
                         <tbody>
-                        <!-- $questions vient du contrôleur (question_quiz + mot_cle) : une ligne par question -->
+                        <!-- $questions vient du contrôleur (dict_quiz + mot_cle) : une ligne par question -->
                         <?php foreach ($questions as $q): ?>
                             <tr>
                                 <!-- Colonne 1 : la question et son explication -->
