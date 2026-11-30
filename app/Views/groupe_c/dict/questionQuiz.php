@@ -7,7 +7,7 @@
         <div class="retour-question">
             <!-- bouton retour avec l image -->
             <?php
-            $image = ['src' => '/images/quiz/dict_retour.png',
+            $image = ['src' => '/images/quiz/dict.png',
                     'alt' => 'Bouton retour',
                     'class' => 'btn-image_retour'];
             ?>
