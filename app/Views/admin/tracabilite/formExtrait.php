@@ -59,6 +59,7 @@ $nbQuestions = count($questions);
             </div>
         <?php endif; ?>
 
+        <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
         <?= form_open($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
         <?= form_fieldset('<span class="glossary-form__label">Extrait</span>', ['class' => 'sio-admin__bloc-quiz']) ?>

@@ -30,6 +30,7 @@ if (isset($utilisateur) && $utilisateur->role === "admin"):?>
 
         </div>
 
+        <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
         <?php $attributs = [
                 'method' => 'POST',
                 'class' => 'glossary-form__form',

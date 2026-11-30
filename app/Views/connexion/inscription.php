@@ -32,6 +32,8 @@ if (!isset($utilisateur)):?>
         <h2><?= esc($erreur) ?></h2>
     <?php endif; ?>
 
+    <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
+
     <div class="input-wrapper">
         <?= form_label('Identifiant', 'identifiant', ['class' => 'form-label--required']); ?>
         <div class="input-container">

@@ -14,8 +14,6 @@ use App\Models\VoteModel;
 use App\Models\UtilisateurModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Session\Session;
-use \Collator;
-use App\Models\MotCle\MotCleVoteModel;
 
 /**
  * Ce controller permet la gestion de la page des leçons

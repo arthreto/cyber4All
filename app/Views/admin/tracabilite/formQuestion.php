@@ -88,6 +88,7 @@ $erreurChamp = fn (string $champ): string
             </div>
         <?php endif; ?>
 
+        <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
         <!-- form_open_multipart : enctype="multipart/form-data", nécessaire pour envoyer le fichier de l'image -->
         <?= form_open_multipart($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
