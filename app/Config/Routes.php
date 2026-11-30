@@ -53,6 +53,11 @@ $routes->match(['GET', 'POST'], '/vote', 'VoteController::index');
 $routes->match(['GET', 'POST'], '/signaler', 'SignalementController::ajouterSignalement');
 $routes->match(['GET', 'POST'], '/ajoutLien', 'LienUtileController::insert');
 
+// Faux espace administrateur (piège)
+$routes->match(['GET', 'POST'], 'admin', 'PiegeAdminController::index');
+$routes->get('admin/deconnexion', 'PiegeAdminController::deconnexion');
+$routes->match(['GET', 'POST'], 'admin/(:any)', 'PiegeAdminController::index');
+
 // Gestion de l'espace administrateur'
 $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mots', 'admin\AdminMotController::index');
