@@ -31,9 +31,8 @@ class ExtraitModel extends Model
 
     /**
      * Récupère les extraits actifs, triés par type puis par titre.
-     * Un extrait supprimé (désactivé) n'est plus proposé, sauf celui qu'une question utilise déjà.
      *
-     * @param int|null $idExtraitGarde Extrait à garder même s'il est inactif (extrait actuel de la question), null pour aucun.
+     * @param int|null $idExtraitGarde Extrait à garder même s'il est inactif, null pour aucun.
      * @return array Liste des extraits, vide si cela ne fonctionne pas
      */
     public function getAllExtraits(?int $idExtraitGarde = null): array
@@ -56,11 +55,10 @@ class ExtraitModel extends Model
     }
 
     /**
-     * Récupère les extraits pour la page d'administration, avec le nombre de questions
-     * qui les utilisent. Triés par type puis par titre.
+     * Récupère les extraits de l'administration, avec leur nombre de questions.
      *
      * @param string|null $type Filtre sur un type, null pour tous les extraits.
-     * @return array Liste des extraits, vide en cas d'erreur.
+     * @return array Liste des extraits.
      *
      * @author Arthur
      */
@@ -90,7 +88,7 @@ class ExtraitModel extends Model
      * Récupère les questions qui utilisent un extrait
      *
      * @param int $idExtrait Identifiant de l'extrait.
-     * @return array Liste des questions, vide en cas d'erreur.
+     * @return array Liste des questions.
      *
      * @author Arthur
      */
@@ -114,7 +112,7 @@ class ExtraitModel extends Model
      * Compte les questions qui utilisent un extrait, sauf éventuellement une question.
      *
      * @param int $idExtrait Identifiant de l'extrait.
-     * @param int $idQuestionExclue Question à ne pas compter (celle en cours de modification), 0 pour aucune.
+     * @param int $idQuestionExclue Question à ne pas compter, 0 pour aucune.
      * @return int Nombre de questions
      *
      * @author Arthur
@@ -174,10 +172,7 @@ class ExtraitModel extends Model
     }
 
     /**
-     * « Supprime » un extrait : il n'est pas effacé, il passe inactif (actif = 0),
-     * et les questions actives qui l'utilisent passent inactives elles aussi.
-     * Les questions gardent leur lien vers lui. L'extrait peut être réactivé,
-     * mais ses questions ne sont pas réactivées automatiquement.
+     * Désactive un extrait et les questions actives qui l'utilisent.
      *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return array|false Identifiants des questions désactivées, false en cas d'erreur.

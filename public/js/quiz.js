@@ -1,7 +1,5 @@
 /**
- * Page d'un quiz Vrai / Faux : une question à la fois.
- * Sans JavaScript, toutes les questions restent affichées l'une sous l'autre.
- * Vue : app/Views/quiz/quiz.php
+ * Page d'un quiz Vrai / Faux
  */
 document.addEventListener('DOMContentLoaded', () => {
     const page = document.querySelector('.quiz-joueur');
@@ -17,7 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (questions.length === 0) return;
 
     page.classList.add('quiz-joueur--js');
-    // La validation se fait ici : le navigateur ne peut pas signaler un champ masqué
     form.noValidate = true;
 
     let courante = 0;
@@ -88,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
         afficher(manquante);
     });
 
-    // Flèches gauche / droite pour changer de question (hors champs de saisie)
+    // Flèches gauche / droite pour changer de question
     document.addEventListener('keydown', (e) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.target.matches('input[type="radio"]')) return;

@@ -1,14 +1,6 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
- * Début d'une page affichée dans un modal (iframe), à la place de header.php :
- * mêmes feuilles de style, mais sans l'en-tête du site.
- *
- * Utilisé par AdminQuestionController::questionAjouter avec ?modal=1
- * (bouton « Créer une nouvelle question » du formulaire d'un quiz).
- *
- * Le jeton CSRF est régénéré à chaque envoi : data-csrf-* le transmet à la page du quiz
- * (js/sio-admin-modal-question.js), sinon son formulaire serait refusé à l'enregistrement.
+ * Début d'une page affichée dans un modal
  *
  * @author Arthur
  */

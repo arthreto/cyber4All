@@ -1,11 +1,6 @@
 <?php
 /**
- * Barre des onglets de l'espace quiz : un onglet par thème + « Aléatoire » + « Mes erreurs ».
- *
- * Variables :
- * - $themeList   : thèmes (objets avec id et nom)
- * - $ongletActif : id du thème affiché (int), 'aleatoire' ou 'erreurs'
- * - $nbErreurs   : nombre de questions ratées par l'utilisateur
+ * Barre des onglets de l'espace quiz
  */
 $nbErreurs = (int) ($nbErreurs ?? 0);
 $erreursActif = $ongletActif === 'erreurs';

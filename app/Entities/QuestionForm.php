@@ -5,7 +5,6 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- * Classe QuestionForm
  * Représente le formulaire de Question
  *
  * @author Arthur
@@ -15,9 +14,9 @@ use CodeIgniter\Entity\Entity;
 class QuestionForm extends Entity
 {
     protected $attributes = [
-        'modifier' => null,       // id de la question en modification, null en ajout
+        'modifier' => null,
         'id_theme' => null,
-        'quiz' => [],             // ids des quiz cochés
+        'quiz' => [],
         'libelle' => '',
         'image' => '',
         'image_envoyee' => null,

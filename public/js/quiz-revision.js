@@ -1,7 +1,5 @@
 /**
- * Révision des erreurs : une question à la fois, validée seule avec sa correction immédiate.
- * Sans JavaScript, chaque formulaire est envoyé normalement (QuizController::repondreErreur).
- * Vue : app/Views/quiz/revision.php
+ * Révision des erreurs, une question à la fois
  */
 document.addEventListener('DOMContentLoaded', () => {
     const page = document.querySelector('[data-quiz-revision]');
@@ -73,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bilan.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Jeton CSRF régénéré à chaque envoi : on met à jour tous les formulaires
+    // Met à jour le jeton CSRF de tous les formulaires
     function majCsrf(jeton) {
         if (!jeton || !csrfNom) return;
         page.querySelectorAll('input[name="' + csrfNom + '"]').forEach((input) => { input.value = jeton; });

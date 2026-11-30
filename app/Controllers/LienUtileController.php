@@ -36,7 +36,7 @@ class LienUtileController extends BaseController
         $validation->setRules([
             'titre' => 'required|min_length[3]|max_length[100]',
             'description' => 'required|min_length[3]|max_length[100]',
-            // Uniquement des adresses http(s) : bloque les liens javascript:, data:, etc.
+            // Uniquement des liens http(s)
             'lien' => 'required|max_length[2048]|valid_url_strict[https,http]'
         ],
             //gestion des messages d'erreurs

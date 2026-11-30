@@ -42,9 +42,9 @@ class AdminQuizController extends AdminController
 
         $colonnes = [
             'titre'        => ['entete' => 'Titre', 'phrase' => 'par titre', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'theme_nom'    => ['entete' => 'Thème'], // non triable : le filtre par thème est au-dessus du tableau
+            'theme_nom'    => ['entete' => 'Thème'],
             'nb_questions' => ['entete' => 'Questions', 'phrase' => 'par nombre de questions', 'asc' => 'du plus petit au plus grand', 'desc' => 'du plus grand au plus petit'],
-            'actif'        => ['entete' => 'Actif'], // non triable : les inactifs sont toujours à la fin
+            'actif'        => ['entete' => 'Actif'],
         ];
 
         $themeSelect = (int) ($this->request->getGet('id_theme') ?? -1);
@@ -59,11 +59,10 @@ class AdminQuizController extends AdminController
             $ordre = 'desc';
         }
 
-        // 2. Quiz du thème choisi, -1 pour tous les thèmes
+        // Quiz du thème choisi
         $quizList = $this->quiz_model->getQuizAdmin($themeSelect);
 
         if ($tri !== null) {
-            // Permet de trié l'alphabet et de comparé / trié des chaines
             $collator = new \Collator('fr_FR');
 
             usort($quizList, function ($a, $b) use ($tri, $ordre, $collator) {
@@ -92,7 +91,7 @@ class AdminQuizController extends AdminController
             });
         }
 
-        // Quiz qui vient d'être ajouté ou modifié, en premier ; les quiz inactifs à la fin
+        // Dernier quiz enregistré en premier, inactifs à la fin
         $idNouveau = (int) ($this->session->getFlashdata('id_nouveau') ?? 0);
         $quizList = $this->ordonnerListe($quizList, $idNouveau);
         $parPage = 20;
@@ -118,7 +117,7 @@ class AdminQuizController extends AdminController
 
         $quizPage = array_slice($quizList, ($page - 1) * $parPage, $parPage);
 
-        // Quiz inactifs de la page : raison qui empêche la réactivation (null = réactivable)
+        // Raisons de non-réactivation des quiz inactifs
         $raisonsReactivation = [];
         foreach ($quizPage as $quiz) {
             if ((int) ($quiz['actif'] ?? 1) !== 1) {
@@ -151,13 +150,13 @@ class AdminQuizController extends AdminController
      * Suppression d'un quiz.
 
      * @param int $idQuiz Identifiant du quiz à supprimer
-     * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz, avec un message
+     * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz
      *
      * @author Arthur
      */
     public function quizSupprimer(int $idQuiz)
     {
-        // Suppression uniquement par le formulaire (POST + jeton CSRF) : un simple lien ne doit rien supprimer
+        // Suppression uniquement en POST
         if (! $this->request->is('post')) {
             return redirect()->to(base_url('floribondant/theme/quiz'));
         }
@@ -169,7 +168,7 @@ class AdminQuizController extends AdminController
                 ->with('error', 'Ce quiz n\'existe pas.');
         }
 
-        // Les questions du quiz sont gardées : elles servent si le quiz est réactivé
+        // Désactivation, les questions du quiz sont gardées
         if (! $this->quiz_model->updateQuiz(['actif' => 0], $idQuiz)) {
             return redirect()->to(base_url('floribondant/theme/quiz'))
                 ->with('error', "Le quiz n'a pas pu être supprimé. Veuillez réessayer.");
@@ -180,10 +179,10 @@ class AdminQuizController extends AdminController
     }
 
     /**
-     * Réactivation d'un quiz supprimé (désactivé), seulement s'il est valide et complet.
+     * Réactivation d'un quiz supprimé, s'il est valide et complet.
      *
      * @param int $idQuiz Identifiant du quiz à réactiver
-     * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz, avec un message
+     * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz
      *
      * @author Raphael Bierlaire
      */
@@ -202,18 +201,16 @@ class AdminQuizController extends AdminController
         }
 
         return redirect()->to(base_url('floribondant/theme/quiz'))
-            ->with('id_nouveau', $idQuiz) // affiché en premier dans la liste
+            ->with('id_nouveau', $idQuiz)
             ->with('success', 'Quiz réactivé : il est de nouveau proposé sur la page des quiz.');
     }
 
     /**
-     * Vérifie qu'un quiz inactif peut être réactivé : mêmes règles que le formulaire,
-     * et exactement son nombre de questions prévu en questions actives, toutes de son thème.
+     * Vérifie qu'un quiz inactif peut être réactivé.
      *
      * @param int  $idQuiz            Identifiant du quiz
-     * @param bool $ignorerInactives  true : les questions inactives comptent comme les autres
-     *                                (formulaire du quiz, où elles sont déjà signalées par un badge « Inactive »)
-     * @return string|null Raison du refus, ou null si le quiz peut être réactivé.
+     * @param bool $ignorerInactives  Compter aussi les questions inactives
+     * @return string|null Raison du refus, ou null
      *
      * @author Raphael Bierlaire
      */
@@ -280,8 +277,9 @@ class AdminQuizController extends AdminController
     }
 
     /**
-     * Ajout ou modification d'un quiz, avec ses questions.
-     * @param int|null $idQuizModif Identifiant du quiz à modifier, null pour un ajout.
+     * Ajout ou modification d'un quiz.
+     *
+     * @param int|null $idQuizModif Quiz à modifier, null pour un ajout
      * @return mixed
      *
      * @author Arthur
@@ -314,7 +312,6 @@ class AdminQuizController extends AdminController
             foreach ((array) ($this->request->getPost('questions') ?? []) as $idQuestion) {
                 $idQuestion = (string) $idQuestion;
 
-                // ctype_digit() : uniquement des chiffres
                 if (ctype_digit($idQuestion) && ! in_array($idQuestion, $questionsCochees, true)) {
                     $questionsCochees[] = $idQuestion;
                 }
@@ -378,13 +375,13 @@ class AdminQuizController extends AdminController
                 $errors = $this->validator->getErrors();
             }
 
-            // Le thème doit exister (une valeur modifiée à la main est refusée)
+            // Le thème doit exister
             $idTheme = (int) $formData['id_theme'];
             if (! isset($errors['id_theme']) && $this->theme_model->find($idTheme) === null) {
                 $errors['id_theme'] = "Le thème choisi n'existe pas.";
             }
 
-            // Deux quiz ne peuvent pas avoir le même titre (quiz supprimés compris)
+            // Titre unique
             if (! isset($errors['titre'])
                 && $this->nomDejaPris($this->quiz_model, 'titre', $formData['titre'], empty($form->modifier) ? null : (int) $form->modifier)) {
                 $errors['titre'] = 'Un quiz possède déjà le même titre.';
@@ -400,15 +397,13 @@ class AdminQuizController extends AdminController
                     ->findAll();
             }
 
-            // Questions cochées introuvables (identifiant modifié à la main, question effacée) : refusées
+            // Questions cochées introuvables
             $nbIntrouvables = count($form->questions) - count($questionsCocheesInfos);
             if ($nbIntrouvables > 0) {
                 $errors['questions_introuvables'] = $nbIntrouvables . " question(s) cochée(s) n'existent pas : décochez-les.";
             }
 
-            // Nombre de questions prévu : jamais dépassé.
-            // En dessous (même 0 question), le quiz est enregistré mais forcé inactif.
-            // Seules les questions actives comptent pour qu'il soit complet : ce sont les seules jouées.
+            // Quiz incomplet forcé inactif
             $nbPrevu = (int) $formData['nb_questions'];
             $nbCochees = count($form->questions);
             $nbActives = count(array_filter($questionsCocheesInfos, fn (array $q): bool => (int) $q['actif'] === 1));
@@ -422,7 +417,7 @@ class AdminQuizController extends AdminController
                 }
             }
 
-            // Toutes les questions cochées doivent être du thème du quiz
+            // Questions cochées du thème du quiz
             if ($idTheme > 0) {
                 $nbAutreTheme = 0;
                 foreach ($questionsCocheesInfos as $question) {
@@ -439,8 +434,6 @@ class AdminQuizController extends AdminController
             if (empty($errors)) {
                 $estModification = ! empty($form->modifier);
 
-                // Quiz et liaisons enregistrés ensemble : en cas d'erreur, rien n'est gardé (pas de quiz à moitié créé)
-                // Groupe 'tracabilite' : celui des modèles (QuizModel, QuizQuestionModel), sinon la transaction ne les couvre pas
                 $db = \Config\Database::connect('tracabilite');
                 $db->transBegin();
 
@@ -465,7 +458,7 @@ class AdminQuizController extends AdminController
                     }
 
                     return redirect()->to(base_url('floribondant/theme/quiz'))
-                        ->with('id_nouveau', $idQuiz) // affiché en premier dans la liste
+                        ->with('id_nouveau', $idQuiz)
                         ->with('success', $message);
                 }
 
@@ -485,7 +478,7 @@ class AdminQuizController extends AdminController
         $questionsQuiz = [];
         if ($idsQuiz !== []) {
             $questionsQuiz = $this->question_model
-                ->select('id, libelle, bonne_reponse, id_theme, actif') // actif : badge « Inactive » dans le formulaire
+                ->select('id, libelle, bonne_reponse, id_theme, actif')
                 ->whereIn('id', $idsQuiz)
                 ->orderBy('libelle', 'ASC')
                 ->asArray()
@@ -515,8 +508,7 @@ class AdminQuizController extends AdminController
             ];
         }
 
-        // Quiz inactif en base : ce qui l'empêche d'être activé (hors questions inactives,
-        // signalées par un badge « Inactive » dans la liste de ses questions)
+        // Raison qui empêche d'activer le quiz
         $raisonActivation = null;
         if ($idQuizModif !== null && (int) ($quiz->actif ?? 1) !== 1) {
             $raisonActivation = $this->raisonNonReactivable($idQuizModif, true);

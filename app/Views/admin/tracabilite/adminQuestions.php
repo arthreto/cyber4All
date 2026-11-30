@@ -1,29 +1,15 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
- * Liste des questions (les onglets sont affichés par onglets.php, appelé dans le contrôleur)
- *
- * Données préparées par le contrôleur (AdminQuestionController::index) :
- * - $questionList   : questions de la page affichée (tableaux : id, libelle, image, bonne_reponse,
- *                     actif, date_ajout, date_modif, quiz)
- * - $totalQuestions : nombre total de questions
- * - $themeSelect    : thème affiché (-1 = tous les thèmes)
- * - $filtreThemes   : liens du filtre ['nom', 'url', 'actif']
- * - $colonnes       : en-têtes du tableau ['texte', 'url' (null si non triable), 'infobulle', 'aria_sort']
- * - $messageTri     : phrase qui rappelle le tri en cours, ou null
- * - $urlSansTri     : adresse pour revenir à l'ordre par défaut
- * - $pages          : numéros de page ['numero', 'url', 'actuelle']
- *
- * Styles : sio/adminSio.css (sections « Leçons » et « Questions »), tableMots.css, notifications.css
+ * Liste des questions
  *
  * @author Arthur
  */
-// ul() attend un tableau de textes : on y met un lien anchor() par thème et par page
+// Liens du filtre par thème et de la pagination
 $liensThemes = [];
 foreach ($filtreThemes as $lien) {
     $attributs = ['class' => 'sio-admin__theme-lien'];
     if ($lien['actif']) {
-        $attributs['aria-current'] = 'true'; // thème affiché, mis en évidence par le CSS
+        $attributs['aria-current'] = 'true';
     }
     $liensThemes[] = anchor($lien['url'], esc($lien['nom']), $attributs);
 }
@@ -31,7 +17,7 @@ foreach ($filtreThemes as $lien) {
 $liensPages = [];
 foreach ($pages as $p) {
     if ($p['actuelle']) {
-        $liensPages[] = '<span aria-current="page">' . $p['numero'] . '</span>'; // page affichée : pas de lien
+        $liensPages[] = '<span aria-current="page">' . $p['numero'] . '</span>';
     } else {
         $liensPages[] = anchor($p['url'], (string) $p['numero']);
     }
@@ -41,7 +27,7 @@ foreach ($pages as $p) {
 
 <div class="sio-admin__section">
 
-    <!-- Message affiché une seule fois après un ajout, une modification ou une suppression -->
+    <!-- Message de succès ou d'erreur -->
     <?php if (session()->getFlashdata('success')): ?>
         <div class="notification notification--success" role="status">
             <h3><?= esc(session()->getFlashdata('success')) ?></h3>
@@ -53,7 +39,7 @@ foreach ($pages as $p) {
         </div>
     <?php endif; ?>
 
-    <!-- Nombre de questions, filtre par thème et bouton d'ajout sur une seule ligne -->
+    <!-- Nombre de questions, filtre par thème et bouton d'ajout -->
     <div class="sio-admin__barre-liste">
         <h2 class="sio-admin__titre sio-admin__titre--section">
             <?php if ($totalQuestions === 0): ?>
@@ -95,13 +81,13 @@ foreach ($pages as $p) {
             </p>
         <?php endif; ?>
 
-        <!-- Tableau des questions (classes du tableau des mots) -->
+        <!-- Tableau des questions -->
         <div class="mots-table">
             <div class="mots-table__wrapper">
                 <table class="mots-table__table">
                     <thead class="mots-table__header">
                     <tr class="mots-table__header-row">
-                        <!-- En-têtes : un clic trie (croissant, décroissant, puis ordre par défaut) ; la colonne Quiz n'est pas triable -->
+                        <!-- En-têtes triables (sauf Quiz) -->
                         <?php foreach ($colonnes as $colonne): ?>
                             <?php if ($colonne['url'] === null): ?>
                                 <th scope="col" class="mots-table__header-cell"><?= $colonne['texte'] ?></th>
@@ -126,7 +112,7 @@ foreach ($pages as $p) {
                             $date = strtotime((string) $question['date_ajout']);
                         }
 
-                        // Début de l'énoncé (60 caractères), pour la confirmation de suppression
+                        // Début de l'énoncé pour la confirmation de suppression
                         $debutEnonce = mb_strimwidth((string) $question['libelle'], 0, 60, '…');
                         ?>
                         <?php
@@ -135,7 +121,7 @@ foreach ($pages as $p) {
                             $classesLigne .= ' sio-admin__ligne--inactive';
                         }
                         if ((int) $question['id'] === $idNouveau) {
-                            $classesLigne .= ' sio-admin__ligne--nouvelle'; // vient d'être ajoutée ou modifiée
+                            $classesLigne .= ' sio-admin__ligne--nouvelle';
                         }
                         ?>
                         <tr class="<?= $classesLigne ?>">
@@ -196,7 +182,7 @@ foreach ($pages as $p) {
                                         <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
                                         <?= form_close() ?>
                                     <?php else: ?>
-                                        <!-- Réactiver : bouton grisé (raison en infobulle) si la question n'est pas valide -->
+                                        <!-- Réactiver la question -->
                                         <?= view('admin/tracabilite/boutonReactiver', [
                                             'url'    => 'floribondant/theme/questions/reactiver/' . $question['id'],
                                             'raison' => $raisonsReactivation[(int) $question['id']] ?? null,
@@ -210,7 +196,7 @@ foreach ($pages as $p) {
                 </table>
             </div>
 
-            <!-- Pagination (style .pagination de tableMots.css), affichée s'il y a plusieurs pages -->
+            <!-- Pagination -->
             <?php if (count($liensPages) > 1): ?>
                 <nav class="pagination" aria-label="Pages de la liste des questions">
                     <?= ul($liensPages) ?>

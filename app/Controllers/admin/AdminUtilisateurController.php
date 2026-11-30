@@ -15,8 +15,7 @@ class AdminUtilisateurController extends BaseController
     protected Session $session;
 
     /**
-     * Constructeur personnalisé du controller,
-     * gère le droit d'accès et l'hydratation des variables locales
+     * Vérifie le droit d'accès et initialise les propriétés
      */
     public function __construct()
     {
@@ -30,14 +29,14 @@ class AdminUtilisateurController extends BaseController
             $this->utilisateur = $utilisateur;
 
         } else {
-            throw PageNotFoundException::forPageNotFound('Accès refusé');
+            throw PageNotFoundException::forPageNotFound();
         }
     }
 
 
     /**
      * Récupère tous les utilisateurs paginés et triés par l'ordre transmit.
-     * @return string Affichage principal de la page d'admin des utilisateurs
+     * @return string Page d'admin des utilisateurs
      *
      * @since 1.0.0
      *
@@ -47,7 +46,7 @@ class AdminUtilisateurController extends BaseController
         $ordre = (string) ($this->request->getVar('ordre') ?? '');
         $recherche = trim((string) ($this->request->getPost('recherche') ?? ''));
 
-        // Les utilisateurs vont à la vue de la page (tabUtilisateurs.php attend $utilisateurs et $pager)
+        // Utilisateurs paginés
         $data = [
             'utilisateurs' => $this->utilisateur_model->getUtilisateursPaginatedOrderBy($ordre, $recherche),
             'pager'        => $this->utilisateur_model->pager,

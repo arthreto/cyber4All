@@ -1,19 +1,18 @@
 <?php
 /**
- * PAGE D'UN QUIZ VRAI / FAUX - Espace compréhension SIO
- * Une question affichée à la fois, navigation par numéros à droite (public/js/quiz.js).
+ * Page d'un quiz Vrai / Faux
  */
 $corrige = $corrige ?? false;
 $reponsesUtilisateur = $reponsesUtilisateur ?? [];
 $quizTitre = (isset($quizData->titre) && $quizData->titre !== '') ? $quizData->titre : 'Quiz';
-// Erreurs restantes du thème après correction : bouton « Retravailler mes erreurs »
+// Erreurs restantes du thème après correction
 $nbErreursTheme = (int) ($nbErreursTheme ?? 0);
 
-// Adresses et options : par défaut celles d'un quiz à thème, remplacées par le quiz aléatoire
+// Adresses et options (quiz à thème par défaut)
 $urlAction = $urlAction ?? site_url('quiz-tracabilite/' . $themeId . '/' . $quizNum);
-$champsCaches = $champsCaches ?? []; // champs cachés en plus (quiz aléatoire : theme et nb)
-$envoyerOrdre = $envoyerOrdre ?? false;   // ids des questions renvoyés dans l'ordre affiché
-$afficherTheme = $afficherTheme ?? false; // thème de chaque question (questions de plusieurs thèmes)
+$champsCaches = $champsCaches ?? [];
+$envoyerOrdre = $envoyerOrdre ?? false;
+$afficherTheme = $afficherTheme ?? false;
 $urlRetour = $urlRetour ?? base_url('/quiz-tracabilite/' . $themeId);
 $libelleRetour = $libelleRetour ?? '← Retour aux quiz';
 $urlRecommencer = $urlRecommencer ?? base_url('/quiz-tracabilite/' . $themeId . '/' . $quizNum);

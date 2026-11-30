@@ -21,7 +21,6 @@ class AdminExtraitController extends AdminController
 
     public function __construct()
     {
-        // Constructeur du parent : session, ThemeModel et vérification de l'administrateur
         parent::__construct();
 
         $this->extrait_model = new ExtraitModel();
@@ -83,7 +82,6 @@ class AdminExtraitController extends AdminController
                     $resultat = strcmp($valeurA, $valeurB);
                 }
 
-                // Si le tri est décroissant
                 if ($ordre == 'desc') {
                     $resultat = -$resultat;
                 }
@@ -238,7 +236,7 @@ class AdminExtraitController extends AdminController
 
                 if ($idExtrait !== false) {
                     return redirect()->to(base_url('floribondant/theme/extrait'))
-                        ->with('id_nouveau', $idExtrait) // affiché en premier dans la liste
+                        ->with('id_nouveau', $idExtrait)
                         ->with('success', $estModification
                             ? 'Extrait modifié avec succès !'
                             : 'Extrait créé avec succès !');
@@ -267,13 +265,10 @@ class AdminExtraitController extends AdminController
     }
 
     /**
-     * « Suppression » d'un extrait : il passe inactif (actif = 0), il n'est pas effacé.
-     * Les questions actives qui l'utilisent passent inactives (elles gardent leur lien),
-     * et leurs quiz qui n'ont plus assez de questions actives aussi.
-     * Il se réactive avec le bouton « Réactiver » de la liste (extraitReactiver).
+     * « Suppression » d'un extrait : il passe inactif (actif = 0), avec ses questions actives.
      *
      * @param int $idExtrait Identifiant de l'extrait à supprimer
-     * @return RedirectResponse Retour à la liste des extraits, avec un message
+     * @return RedirectResponse Retour à la liste des extraits
      *
      * @author Arthur
      */
@@ -321,10 +316,9 @@ class AdminExtraitController extends AdminController
 
     /**
      * Réactivation d'un extrait supprimé (désactivé), seulement s'il est valide.
-     * Il est de nouveau affiché dans les questions qui l'utilisent.
      *
      * @param int $idExtrait Identifiant de l'extrait à réactiver
-     * @return RedirectResponse Retour à la liste des extraits, avec un message
+     * @return RedirectResponse Retour à la liste des extraits
      *
      * @author Raphael Bierlaire
      */
@@ -343,7 +337,7 @@ class AdminExtraitController extends AdminController
         }
 
         return redirect()->to(base_url('floribondant/theme/extrait'))
-            ->with('id_nouveau', $idExtrait) // affiché en premier dans la liste
+            ->with('id_nouveau', $idExtrait)
             ->with('success', 'Extrait réactivé. Ses questions désactivées ne sont pas réactivées automatiquement : réactivez-les depuis la liste des questions.');
     }
 

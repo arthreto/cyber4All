@@ -9,10 +9,6 @@ use CodeIgniter\Model;
 /**
  * Erreurs des utilisateurs aux quiz Vrai / Faux (table `reponse`).
  *
- * Une ligne = une question ratée par un utilisateur, une seule fois par couple
- * (id_utilisateur, id_question). La ligne est supprimée dès que l'utilisateur
- * répond juste à la question.
- *
  * @since 2.0.0
  * @package Cyber4all
  */
@@ -25,11 +21,9 @@ class ReponseModel extends Model
 
     /**
      * Met à jour les erreurs d'un utilisateur après la correction d'un quiz.
-     * Bonne réponse : l'erreur est retirée. Mauvaise réponse : l'erreur est
-     * ajoutée, ou sa date mise à jour si elle existe déjà (pas de doublon).
      *
      * @param int               $idUtilisateur Identifiant de l'utilisateur
-     * @param array<int, bool>  $resultats     [id_question => true si réponse juste]
+     * @param array<int, bool>  $resultats     Résultat de chaque question
      * @return bool True si l'enregistrement a réussi, false sinon
      */
     public function enregistrerResultats(int $idUtilisateur, array $resultats): bool
@@ -51,7 +45,7 @@ class ReponseModel extends Model
                     continue;
                 }
 
-                // Erreur déjà connue : on rafraîchit sa date au lieu d'insérer un doublon
+                // Erreur déjà connue : mise à jour de la date
                 $existe = $this->db->table($this->table)->where($conditions)->countAllResults() > 0;
 
                 if ($existe) {
@@ -71,14 +65,13 @@ class ReponseModel extends Model
     }
 
     /**
-     * Questions ratées (et toujours actives) d'un utilisateur, les plus récentes d'abord
-     * (ou dans un ordre aléatoire).
+     * Questions ratées (et toujours actives) d'un utilisateur, les plus récentes d'abord.
      *
      * @param int      $idUtilisateur Identifiant de l'utilisateur
      * @param int|null $idTheme       Filtre sur un thème, null pour tous
      * @param int      $limite        Nombre maximum de questions, 0 pour toutes
-     * @param bool     $aleatoire     True : ordre aléatoire (la limite tire alors des questions au hasard)
-     * @return array Questions (même format que QuestionModel::getQuestionFromQuiz()), vide en cas d'erreur
+     * @param bool     $aleatoire     True pour un ordre aléatoire
+     * @return array Questions ratées
      */
     public function getErreurs(int $idUtilisateur, ?int $idTheme = null, int $limite = 0, bool $aleatoire = false): array
     {
@@ -86,7 +79,6 @@ class ReponseModel extends Model
             $builder = $this->builderQuestions()
                 ->where('reponse.id_utilisateur', $idUtilisateur);
 
-            // 'RANDOM' : CodeIgniter génère ORDER BY RAND() (le nom de colonne, non vide, est ignoré)
             $aleatoire
                 ? $builder->orderBy('question.id', 'RANDOM')
                 : $builder->orderBy('date_reponse', 'DESC');
@@ -108,11 +100,10 @@ class ReponseModel extends Model
 
     /**
      * Recharge les questions d'une révision, dans l'ordre des identifiants donnés.
-     * Seules les erreurs encore présentes pour cet utilisateur sont renvoyées.
      *
      * @param int   $idUtilisateur Identifiant de l'utilisateur
      * @param int[] $ids           Identifiants des questions
-     * @return array Questions dans l'ordre de $ids, vide en cas d'erreur
+     * @return array Questions dans l'ordre de $ids
      */
     public function getQuestionsParIds(int $idUtilisateur, array $ids): array
     {
@@ -149,7 +140,7 @@ class ReponseModel extends Model
      * Nombre d'erreurs (questions actives) d'un utilisateur, par thème.
      *
      * @param int $idUtilisateur Identifiant de l'utilisateur
-     * @return array<int, int> [id_theme => nombre d'erreurs], vide en cas d'erreur
+     * @return array<int, int> Nombre d'erreurs par thème
      */
     public function compterParTheme(int $idUtilisateur): array
     {
@@ -178,7 +169,6 @@ class ReponseModel extends Model
 
     /**
      * Requête de base : questions actives ratées, avec leur extrait et leur thème.
-     * id_question est sélectionné en dernier : extrait.* écrase question.id.
      *
      * @return BaseBuilder
      */
@@ -187,11 +177,9 @@ class ReponseModel extends Model
         return $this->db->table($this->table)
             ->select('question.*, extrait.*, theme.nom AS theme_nom, MAX(reponse.date_reponse) AS date_reponse, question.id AS id_question')
             ->join('question', 'question.id = reponse.id_question')
-            // false : condition écrite telle quelle (le "= 1" ne doit pas être protégé comme un nom de colonne)
             ->join('extrait', 'extrait.id = question.id_extrait AND extrait.actif = 1', 'left', false)
             ->join('theme', 'theme.id = question.id_theme', 'left')
             ->where('question.actif', 1)
-            // Regroupement : protège contre d'éventuels doublons déjà présents dans la table
             ->groupBy('question.id');
     }
 }

@@ -53,14 +53,12 @@ class AdminMotController extends BaseController
             $this->utilisateur = $utilisateur;
 
         } else {
-            throw PageNotFoundException::forPageNotFound('Accès refusé');
+            throw PageNotFoundException::forPageNotFound();
         }
     }
 
     /**
-     * Récupère tous les mots paginés et triés par l'ordre transmit
-     * Récupère tous les signalements
-     * Récupère le nombre total de signalements en cours
+     * Liste des mots paginés et triés, avec les signalements en cours
      * @return string Affichage principal de la page d'admin
      *
      * @since 1.0.0
@@ -71,14 +69,14 @@ class AdminMotController extends BaseController
         $ordre = $this->request->getVar('ordre');
         $recherche = trim($this->request->getPost('recherche'));
 
-        //récupérer tous les mots pour les afficher dans un tableau d'administration paginer
-        $data['mots'] = $this->motCle_model->getMotClePaginatedOrderBy($ordre, $recherche, 8); // permet de récupérer tous le mots paginé
-        $data['pager'] = $this->motCle_model->pager; // Permet de récupérer les pages pour naviguer
+        // Mots paginés
+        $data['mots'] = $this->motCle_model->getMotClePaginatedOrderBy($ordre, $recherche, 8);
+        $data['pager'] = $this->motCle_model->pager;
 
         $data['actionValidation'] = base_url('floribondant/mots/validations');
 
-        $data['placeholderAdmin'] = 'Rechercher un terme du glossaire'; // Placeholder de la recherche des mots
-        $data['actionRecherche'] = 'floribondant/mots'; // url de traitements des mots recherché
+        $data['placeholderAdmin'] = 'Rechercher un terme du glossaire';
+        $data['actionRecherche'] = 'floribondant/mots';
 
         $data['signalements'] = $this->signalement_model->getSignalements();
         $data['totalSignalements'] = $this->signalement_model->getNbSignalements();
@@ -91,8 +89,6 @@ class AdminMotController extends BaseController
 
     /**
      * Permet de changer le statut de publication d'un mot.
-     * Récupère l'id du mot en post pour éviter de pouvoir
-     * switch le statut avec l'url uniquement
      * @return \CodeIgniter\HTTP\RedirectResponse|void
      * @throws \ReflectionException
      *
@@ -106,7 +102,6 @@ class AdminMotController extends BaseController
                 'id' => 'required',
                 'statut' => 'required|in_list[Y,N]'
             ],
-                //gestion des messages d'erreurs
                 [
                     'id' => ['required' => "L'id du mot est obligatoire"],
                     'statut' => ['required' => 'Le statut est obligatoire']
@@ -118,7 +113,7 @@ class AdminMotController extends BaseController
                 'statut' => $this->request->getPost('statut'),
             ];
 
-            //contrôle de validation des règles sur les données
+            // Validation des données
             if ($this->validation->run($dataForm)) {
                 $dataValide = $this->validation->getValidated();
 
@@ -155,10 +150,8 @@ class AdminMotController extends BaseController
     }
 
     /**
-     * Permet d'ajouter un motCle directement en tant qu'administrateur.
-     * Il n'a donc pas besoin de validation pour être publié
-     * Traite et valide ou non les données du formulaire d'ajout du mot.
-     * @return \CodeIgniter\HTTP\RedirectResponse|string Affichage du formulaire d'ajout du mot
+     * Ajout d'un mot par un administrateur, publié sans validation.
+     * @return \CodeIgniter\HTTP\RedirectResponse|string Formulaire d'ajout du mot
      *
      */
     public function addMotCle()
@@ -260,10 +253,9 @@ class AdminMotController extends BaseController
     }
 
     /**
-     * Permet de modifier un motCle directement en tant qu'administrateur.
-     * Traite et valide ou non les données du formulaire de modification du mot.
+     * Modification d'un mot par un administrateur.
      * @param int $idMotCle id du MotCle à modifier
-     * @return string Affichage du formulaire de modification du mot
+     * @return string Formulaire de modification du mot
      * @since 1.0.0
      */
     public function updateMotCle(int $idMotCle)
@@ -411,12 +403,9 @@ class AdminMotController extends BaseController
     }
 
     /**
-     * Permet de prendre une décision (Refuser ou Valider) concernant la demande
-     * d'ajout d'un mot au glossaire par un contributeur.
-     * Si valider redirige vers le formulaire de modification du mot.
-     * Si refuser redirige vers la page admin des mots.
+     * Décision (valider ou refuser) sur une demande d'ajout de mot d'un contributeur.
      * @param int $idMotCle id du MotCle à modifier
-     * @return string|RedirectResponse affichage du formulaire de modification du mot
+     * @return string|RedirectResponse Formulaire de modification du mot
      * @throws \ReflectionException
      *
      * @since 1.0.0
@@ -488,21 +477,18 @@ class AdminMotController extends BaseController
 
                     // Gestion des catégories
                     $postedCategories = $this->request->getPost('nouvCategories') ?? [];
-                    // catégories actuelles du mot
                     $existingCategories = array_column($categories, 'id');
-                    // catégories à ajouter
                     $categoriesIdsToAdd = array_diff($postedCategories, $existingCategories);
-                    // catégories a supprimé
                     $categoriesIdsToRemove = array_diff($existingCategories, $postedCategories);
 
                     $categoriesAdded = false;
                     $categoriesDeleted = false;
 
-                    if (!empty($categoriesIdsToAdd)) { // si catégories à ajouter
+                    if (!empty($categoriesIdsToAdd)) {
                         $categoriesAdded = $this->motCleCategorie_model->insertCategoriesMotCle($categoriesIdsToAdd, $idMotCle);
                     }
 
-                    if (!empty($categoriesIdsToRemove)) { // si catégories à supprimer
+                    if (!empty($categoriesIdsToRemove)) {
                         $categoriesDeleted = $this->motCleCategorie_model->deleteCategoriesMotCle($categoriesIdsToRemove, $idMotCle);
                     }
 
@@ -516,7 +502,7 @@ class AdminMotController extends BaseController
                     var_dump($decision);
                     // Résultat
                     if ($decision && $categoriesAdded && $categoriesDeleted && $imageAdded) {
-                        // mets a jour la view directement
+                        // Mise à jour de la vue
                         $data['motCle'] = $this->motCle_model->getMotCleById($idMotCle);
                         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
                         $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
@@ -580,7 +566,6 @@ class AdminMotController extends BaseController
         $this->validation->setRules([
             'id' => 'required'
         ],
-            //gestion des messages d'erreurs
             [
                 'id' => ['required' => "L'id du mot est obligatoire"]
             ]);
@@ -588,7 +573,7 @@ class AdminMotController extends BaseController
         $dataForm = [
             'id' => (int)$this->request->getPost('idMotCle')
         ];
-        //contrôle de validation des règles sur les données
+        // Validation des données
         if ($this->validation->run($dataForm)) {
             $dataValide = $this->validation->getValidated();
             // Récupère le mot par son id
@@ -596,7 +581,7 @@ class AdminMotController extends BaseController
             if (!$motCle) {
                 throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('mot clé introuvable');
             }
-            // Faire le switch du statut
+            // Suppression du mot
             $result = $this->motCle_model->deleteMotCleById($motCle->id);
 
             // Gestion des résultats
@@ -625,7 +610,7 @@ class AdminMotController extends BaseController
     }
 
     /**
-     * Permet d'afficher toutes les demandes de validations en cours trié par l'ordre transmis en url
+     * Liste des demandes de validation en cours, triées par l'ordre transmis en url
      * @return string
      *
      * @since 1.0.0
@@ -635,11 +620,11 @@ class AdminMotController extends BaseController
     {
         $ordre = $this->request->getVar('ordre');
         $recherche = trim($this->request->getPost('recherche'));
-        //récupérer tous les mots pour les afficher dans un tableau d'administration paginer
-        $data['mots'] = $this->motCle_model->getMotCleValidationPaginatedOrderBy($ordre, $recherche); // permet de récupérer tous le mots paginé
+        // Demandes de validation paginées
+        $data['mots'] = $this->motCle_model->getMotCleValidationPaginatedOrderBy($ordre, $recherche);
         $data['actionAdmin'] = 'floribondant/mots/validation/decision/';
         $data['placeholderAdmin'] = 'Rechercher un terme';
-        $data['pager'] = $this->motCle_model->pager; // Permet de récupérer les pages pour naviguer
+        $data['pager'] = $this->motCle_model->pager;
         $data['indication'] = "Sont afficher: seulement les demandes qui n'ont pas été traitées";
         return view('header', $data)
             . view('notice', $data)
@@ -650,7 +635,7 @@ class AdminMotController extends BaseController
 
 
     /**
-     * processImageUpload permet de traiter l'upload d'une image
+     * Traite l'upload d'une image
      * @param int $idMotcle id du MotCle associé à l'image
      * @return bool
      *
@@ -663,12 +648,12 @@ class AdminMotController extends BaseController
 
         if (!$file) {
             log_message('debug', 'No file received');
-            return true; // Pas d'image = pas d'erreur
+            return true;
         }
 
         if (!$file->isValid()) {
             log_message('error', 'File is not valid: {error}', ['error' => $file->getErrorString()]);
-            return false; // ❌ Fichier invalide = erreur
+            return false;
         }
 
         log_message('debug', 'File is valid: {name}', ['name' => $file->getName()]);
@@ -708,7 +693,7 @@ class AdminMotController extends BaseController
     }
 
     /**
-     * Génère un nom de fichier unique avec helper filesystem
+     * Génère un nom de fichier unique
      * @param string $basename
      * @param string $extension
      * @return string
@@ -722,7 +707,6 @@ class AdminMotController extends BaseController
         $filename = $basename . '.' . $extension;
         $counter = 1;
 
-        // Utiliser get_filenames() du helper filesystem si besoin
         while (file_exists($uploadPath . $filename)) {
             $filename = $basename . '_' . $counter . '.' . $extension;
             $counter++;
@@ -743,8 +727,8 @@ class AdminMotController extends BaseController
 
     private function setRenderView(string $view, array $data)
     {
-        $data['mots'] = $this->motCle_model->getMotClePaginated(); // permet de récupérer tous le smots paginé
-        $data['pager'] = $this->motCle_model->pager; // Permet de récupérer les pages pour naviguer
+        $data['mots'] = $this->motCle_model->getMotClePaginated();
+        $data['pager'] = $this->motCle_model->pager;
         $data['categoriesOptions'] = $this->getCategoriesOptions();
         return view('header', $data)
             . view($view)

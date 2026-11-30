@@ -1,11 +1,6 @@
 <?php
 /**
  * Onglets de l'administration de l'Espace compréhension SIO
- * À inclure dans chaque vue de section : <?= view('admin/tracabilite/onglets') ?>
- *
- * L'onglet actif vient de $onglet ('lecons', 'quiz' ou 'questions') si le contrôleur le passe.
- * Sinon, il est déduit de l'URL : floribondant/theme/lecons, floribondant/theme/quiz,
- * et floribondant/theme pour les questions.
  */
 
 

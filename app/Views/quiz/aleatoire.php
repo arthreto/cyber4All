@@ -1,16 +1,6 @@
 <?php
 /**
- * Onglet « Aléatoire » - Espace compréhension SIO
- * Choix du thème (ou « Aléatoire » : tous les thèmes) et du nombre de questions,
- * puis lancement du quiz (QuizController::jouerAleatoire()).
- *
- * Variables :
- * - $themeList      : thèmes (onglets et choix)
- * - $nbParTheme     : [id_theme => nombre de questions jouables]
- * - $choixNb        : nombres de questions proposés
- * - $nbDefaut       : nombre coché par défaut
- * - $themeAleatoire : valeur du choix « tous les thèmes »
- * - $nbErreurs      : nombre total de questions ratées (onglet « Mes erreurs »)
+ * Onglet « Aléatoire » : choix du thème et du nombre de questions
  */
 $nbTotal = array_sum($nbParTheme);
 ?>
@@ -48,7 +38,7 @@ $nbTotal = array_sum($nbParTheme);
                 <p>Aucun thème ne contient de question pour l'instant.</p>
             </div>
         <?php else: ?>
-            <!-- GET : l'adresse du quiz garde les choix (bouton « Nouveau tirage ») -->
+            <!-- Choix du quiz aléatoire -->
             <form action="<?= site_url('quiz-tracabilite/aleatoire/jouer') ?>" method="get" class="quiz-aleatoire">
 
                 <fieldset class="quiz-aleatoire__groupe">

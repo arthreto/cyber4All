@@ -5,8 +5,7 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- *Cette classe représente la redirection vers un lien externe
- * sous forme de tuile
+ *Cette classe représente la redirection vers un lien externe sous forme de tuile
  *
  * @author Benjamin Lorieul
  * @since 1.0.0
@@ -18,10 +17,10 @@ class LienUtile extends Entity
     * Valeurs par défaut des attributs
     */
     protected $attributes = [
-        'id'            => null, // Identifiant unique du lien
-        'titre'         => null, // Titre du lien
-        'description'   => null, // description du lien
-        'lien'          => null // URL du lien
+        'id'            => null,
+        'titre'         => null,
+        'description'   => null,
+        'lien'          => null
     ];
 
     /**
@@ -42,7 +41,7 @@ class LienUtile extends Entity
      * @since 1.0.0
      */
     public function afficherLienUtile(LienUtile $lienUtile):string{
-        // Les liens déjà en base ne sont affichés que s'ils sont en http(s)
+        // Uniquement des liens http(s)
         $lien = (string) $this->lien;
         $schema = strtolower((string) parse_url($lien, PHP_URL_SCHEME));
         $href = in_array($schema, ['http', 'https'], true) ? esc($lien, 'attr') : '#';

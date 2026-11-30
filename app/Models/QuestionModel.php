@@ -26,15 +26,8 @@ class QuestionModel extends Model
     /**
      * Crée une nouvelle question dans la base de données.
      *
-     * Cette méthode insère les informations d'une question dans la
-     * table `question` et renseigne automatiquement les dates
-     * de création et de modification.
-     *
-     * En cas de succès, elle retourne l'identifiant de la question créée.
-     * En cas d'échec, elle retourne false.
-     *
-     * @param array $donnees Données de la question à enregistrer.
-     * @return int|false Identifiant de la question créée ou false en cas d'échec.
+     * @param array $donnees Données de la question.
+     * @return int|false Identifiant de la question créée ou false.
      *
      * @since 1.0.0
      * @author Arthur
@@ -42,10 +35,8 @@ class QuestionModel extends Model
     public function creerQuestion(array $donnees): int|false
     {
         try {
-            // Insertion de la question
             $idQuestion = $this->insert($donnees);
 
-            // Retourne l'identifiant de la question créée
             return $idQuestion === false ? false : (int) $idQuestion;
 
         } catch (DatabaseException $e) {
@@ -74,15 +65,9 @@ class QuestionModel extends Model
 
 
     /**
-     * Récupère toutes les questions de la base de données.
+     * Récupère toutes les questions avec leurs quiz.
      *
-     * Cette méthode retourne l'ensemble des questions
-     * présentes dans la table `question`.
-     *
-     * En cas de succès, elle retourne un tableau de questions.
-     * En cas d'échec, elle retourne un tableau vide.
-     *
-     * @return array Liste des questions ou tableau vide en cas d'échec.
+     * @return array Liste des questions.
      *
      * @since 1.0.0
      * @author Arthur
@@ -112,16 +97,10 @@ class QuestionModel extends Model
 
 
     /**
-     * Récupère les questions associées à un thème.
+     * Récupère les questions des quiz d'un thème.
      *
-     * Cette méthode recherche les questions appartenant
-     * aux quiz liés à un thème spécifique.
-     *
-     * En cas de succès, elle retourne un tableau de questions.
-     * En cas d'échec, elle retourne un tableau vide.
-     *
-     * @param int $idTheme Identifiant du thème recherché.
-     * @return array Liste des questions du thème ou tableau vide.
+     * @param int $idTheme Identifiant du thème.
+     * @return array Liste des questions du thème.
      *
      * @since 1.0.0
      * @author Arthur
@@ -164,15 +143,12 @@ class QuestionModel extends Model
     public function getQuestionFromQuiz(int $idQuiz): array
     {
         try {
-            // id_question en dernier : extrait.* écrase question.id (NULL sans extrait)
             return $this->select('question.*, extrait.*, question.id AS id_question')
                 ->join('quiz_question', 'quiz_question.id_question = question.id')
                 ->join('quiz', 'quiz.id = quiz_question.id_quiz')
-                // Extrait supprimé (inactif) : pas affiché, la question reste jouée sans extrait
-                // false : condition écrite telle quelle (le "= 1" ne doit pas être protégé comme un nom de colonne)
                 ->join('extrait', 'extrait.id = question.id_extrait AND extrait.actif = 1', 'left', false)
                 ->where('quiz_question.id_quiz', $idQuiz)
-                ->where('question.actif', 1) // questions supprimées (inactives) exclues
+                ->where('question.actif', 1)
                 ->distinct()
                 ->findAll();
 
@@ -183,16 +159,10 @@ class QuestionModel extends Model
     }
 
     /**
-     * Récupère les questions d'un thème (colonne id_theme de la question), avec leurs quiz.
+     * Récupère les questions d'un thème, avec leurs quiz.
      *
-     * Même format que getAllQuestions() : utilisée par la liste des questions
-     * quand un thème est choisi dans le filtre.
-     *
-     * En cas de succès, elle retourne un tableau de questions.
-     * En cas d'échec, elle retourne un tableau vide.
-     *
-     * @param int $idTheme Identifiant du thème recherché.
-     * @return array Liste des questions du thème ou tableau vide.
+     * @param int $idTheme Identifiant du thème.
+     * @return array Liste des questions du thème.
      *
      * @since 2.0.0
      * @author Arthur
@@ -224,8 +194,8 @@ class QuestionModel extends Model
      * Tire des questions au hasard pour le quiz aléatoire.
      *
      * @param int|null $idTheme Thème des questions, null pour tous les thèmes
-     * @param int      $nb      Nombre de questions voulues (moins si le thème n'en a pas assez)
-     * @return array Questions (même format que getQuestionFromQuiz(), avec theme_nom), vide en cas d'erreur
+     * @param int      $nb      Nombre de questions voulues
+     * @return array Questions tirées
      */
     public function getQuestionsAleatoires(?int $idTheme, int $nb): array
     {
@@ -236,7 +206,6 @@ class QuestionModel extends Model
                 $builder->where('question.id_theme', $idTheme);
             }
 
-            // 'RANDOM' : CodeIgniter génère ORDER BY RAND() (le nom de colonne, non vide, est ignoré)
             return $builder->orderBy('question.id', 'RANDOM')
                 ->limit($nb)
                 ->get()
@@ -248,11 +217,10 @@ class QuestionModel extends Model
     }
 
     /**
-     * Recharge des questions jouables dans l'ordre des identifiants donnés
-     * (correction du quiz aléatoire). Les ids inconnus ou inactifs sont ignorés.
+     * Recharge des questions jouables dans l'ordre des identifiants donnés.
      *
-     * @param int[] $ids Identifiants des questions, dans l'ordre affiché
-     * @return array Questions dans l'ordre de $ids, vide en cas d'erreur
+     * @param int[] $ids Identifiants des questions
+     * @return array Questions dans l'ordre de $ids
      */
     public function getQuestionsJouablesParIds(array $ids): array
     {
@@ -287,12 +255,11 @@ class QuestionModel extends Model
     /**
      * Nombre de questions jouables (actives, avec un thème) par thème.
      *
-     * @return array<int, int> [id_theme => nombre de questions], vide en cas d'erreur
+     * @return array<int, int> Nombre de questions par thème
      */
     public function compterQuestionsJouablesParTheme(): array
     {
         try {
-            // Requête à part : select() s'ajouterait aux colonnes de builderQuestionsJouables()
             $lignes = $this->db->table($this->table)
                 ->select('question.id_theme, COUNT(question.id) AS nb')
                 ->join('theme', 'theme.id = question.id_theme')
@@ -315,9 +282,7 @@ class QuestionModel extends Model
     }
 
     /**
-     * Requête de base du quiz aléatoire : questions actives rattachées à un thème,
-     * avec leur extrait (actif) et le nom du thème.
-     * id_question est sélectionné en dernier : extrait.* écrase question.id.
+     * Requête de base du quiz aléatoire : questions actives avec leur extrait et leur thème.
      *
      * @return BaseBuilder
      */
@@ -325,7 +290,6 @@ class QuestionModel extends Model
     {
         return $this->db->table($this->table)
             ->select('question.*, extrait.*, theme.nom AS theme_nom, question.id AS id_question')
-            // false : condition écrite telle quelle (le "= 1" ne doit pas être protégé comme un nom de colonne)
             ->join('extrait', 'extrait.id = question.id_extrait AND extrait.actif = 1', 'left', false)
             ->join('theme', 'theme.id = question.id_theme')
             ->where('question.actif', 1);
@@ -334,15 +298,8 @@ class QuestionModel extends Model
     /**
      * Récupère les questions d'un thème pour le formulaire d'un quiz.
      *
-     * Un quiz ne contient que des questions de son thème : on cherche
-     * les questions dont la colonne id_theme correspond, triées par énoncé.
-     * Elle ne renvoie que les colonnes utiles au formulaire.
-     *
-     * En cas de succès, elle retourne un tableau de questions.
-     * En cas d'échec, elle retourne un tableau vide.
-     *
-     * @param int $idTheme Identifiant du thème recherché.
-     * @return array Liste des questions (id, libelle, bonne_reponse, id_theme) ou tableau vide.
+     * @param int $idTheme Identifiant du thème.
+     * @return array Liste des questions.
      *
      * @since 2.0.0
      * @author Arthur

@@ -1,18 +1,5 @@
 /**
- * Espace Traçabilité - Administration
- * Modal « Nouvelle question » du formulaire d'un quiz (formQuiz.php).
- *
- * Le formulaire de question est chargé dans un iframe (adresse avec ?modal=1) : il garde
- * tout son fonctionnement (extraits, erreurs…) et le quiz en cours de saisie n'est pas perdu.
- * Les deux pages se parlent avec postMessage(), seulement entre pages du même site.
- *
- * Ce fichier sert des deux côtés :
- * 1. Page du quiz : ouvre le modal (thème et quiz présélectionnés), le ferme,
- *    et ajoute la question enregistrée, cochée, dans « Dans ce quiz ».
- * 2. Page dans le modal (body.sio-admin-modal) : prévient la page du quiz
- *    (« Annuler », Échap, question enregistrée, nouveau jeton CSRF).
- *
- * Sans JavaScript, le lien « Créer une nouvelle question » ouvre un nouvel onglet.
+ * Modal « Nouvelle question » du formulaire d'un quiz
  *
  * @author Arthur
  */
@@ -23,25 +10,23 @@
     var ENREGISTREE = 'sio-question:enregistree';
     var CSRF = 'sio-question:csrf';
 
-    // =====================================================================
-    // 2. Page affichée dans le modal
-    // =====================================================================
+    // Page affichée dans le modal
 
     if (document.body.classList.contains('sio-admin-modal')) {
         if (window.parent === window) {
-            return; // page ouverte seule, hors du modal : rien à prévenir
+            return;
         }
 
         var prevenir = function (message) {
             window.parent.postMessage(message, window.location.origin);
         };
 
-        // Le jeton CSRF change à chaque envoi : la page du quiz doit utiliser le nouveau
+        // Transmet le nouveau jeton CSRF à la page du quiz
         if (document.body.dataset.csrfNom) {
             prevenir({ type: CSRF, nom: document.body.dataset.csrfNom, valeur: document.body.dataset.csrfValeur });
         }
 
-        // Question enregistrée : on la transmet, la page du quiz ferme le modal
+        // Transmet la question enregistrée
         var enregistree = document.getElementById('question-enregistree');
         if (enregistree) {
             prevenir({ type: ENREGISTREE, question: JSON.parse(enregistree.dataset.question) });
@@ -63,21 +48,19 @@
         return;
     }
 
-    // =====================================================================
-    // 1. Page du quiz
-    // =====================================================================
+    // Page du quiz
 
     var lien = document.querySelector('[data-modal-question]');
     var dialog = document.getElementById('modal-question');
 
     if (!lien || !dialog || typeof dialog.showModal !== 'function') {
-        return; // sans modal, le lien ouvre un nouvel onglet
+        return;
     }
 
     var cadre = dialog.querySelector('iframe');
     var formulaireQuiz = document.querySelector('.sio-admin .glossary-form__form');
 
-    // Message affiché sous le lien quand le quiz a atteint son nombre de questions
+    // Message affiché quand le quiz est complet
     var messageLimite = document.createElement('p');
     messageLimite.className = 'sio-admin__erreur';
     messageLimite.setAttribute('role', 'alert');
@@ -90,12 +73,11 @@
         }
     });
 
-    // ---------- Ouverture ----------
+    // Ouverture
     lien.addEventListener('click', function (evenement) {
         evenement.preventDefault();
 
-        // La question prend le thème du quiz (pas de choix du thème dans le modal) :
-        // sans thème coché, le navigateur demande d'en choisir un
+        // La question prend le thème du quiz : un thème doit être coché
         var themeCoche = document.querySelector('input[name="id_theme"]:checked');
         if (!themeCoche) {
             var premierTheme = document.querySelector('input[name="id_theme"]');
@@ -105,7 +87,7 @@
             return;
         }
 
-        // Quiz complet : la question créée arriverait cochée et dépasserait la limite
+        // Quiz complet : pas de nouvelle question
         var champNombre = document.getElementById('champ-nb-question');
         var max = champNombre ? parseInt(champNombre.value, 10) || 0 : 0;
         var cochees = document.querySelectorAll('input[name="questions[]"]:checked:not(:disabled)').length;
@@ -119,7 +101,7 @@
         var adresse = new URL(lien.href);
         adresse.searchParams.set('modal', '1');
 
-        // Thème coché dans le quiz, et quiz lui-même s'il est déjà enregistré
+        // Thème et quiz présélectionnés
         adresse.searchParams.set('id_theme', themeCoche.value);
         if (lien.dataset.quiz) {
             adresse.searchParams.set('quiz', lien.dataset.quiz);
@@ -129,23 +111,23 @@
         dialog.showModal();
     });
 
-    // ---------- Fermeture : croix, Échap (dans la page du quiz) ou message de l'iframe ----------
+    // Fermeture
     dialog.querySelector('[data-modal-fermer]').addEventListener('click', function () {
         dialog.close();
     });
 
-    // Modal fermé : on vide l'iframe, la prochaine ouverture repart d'un formulaire vide
+    // Modal fermé : on vide l'iframe
     dialog.addEventListener('close', function () {
         cadre.src = 'about:blank';
         lien.focus();
     });
 
-    // ---------- Ajout de la question enregistrée dans « Dans ce quiz » ----------
+    // Ajout de la question enregistrée dans « Dans ce quiz »
     function ajouterQuestion(question) {
         var liste = document.querySelector('.sio-admin__questions--quiz');
         var id = String(question.id);
 
-        // Déjà présente (modification) : on la coche simplement
+        // Déjà présente : on la coche
         var existante = document.getElementById('question-' + id);
         if (existante) {
             existante.checked = true;
@@ -156,7 +138,7 @@
         var themeCoche = document.querySelector('input[name="id_theme"]:checked');
         var autreTheme = themeCoche !== null && themeCoche.value !== String(question.id_theme);
 
-        // Même structure que $caseQuestion dans formQuiz.php
+        // Carte de la question, comme dans formQuiz.php
         var etiquette = document.createElement('label');
         etiquette.htmlFor = 'question-' + id;
         etiquette.className = 'sio-admin__choix sio-admin__choix--carte sio-admin__choix--question'
@@ -171,7 +153,7 @@
 
         var libelle = document.createElement('span');
         libelle.className = 'sio-admin__question-libelle';
-        libelle.textContent = question.libelle; // textContent : le texte n'est pas interprété comme du HTML
+        libelle.textContent = question.libelle;
 
         etiquette.append(caseQuestion, libelle);
 
@@ -195,7 +177,7 @@
             texteNombre.textContent = nombre + ' question' + (nombre > 1 ? 's' : '');
         }
 
-        // Limite et récapitulatif de la barre du bas (sio-admin-theme.js)
+        // Met à jour la limite et le récapitulatif
         caseQuestion.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
@@ -206,9 +188,9 @@
         return span;
     }
 
-    // ---------- Messages de l'iframe ----------
+    // Messages de l'iframe
     window.addEventListener('message', function (evenement) {
-        // Seulement les messages de notre iframe, venant du même site
+        // Seulement les messages de notre iframe
         if (evenement.origin !== window.location.origin || evenement.source !== cadre.contentWindow) {
             return;
         }
@@ -216,7 +198,7 @@
         var message = evenement.data || {};
 
         if (message.type === CSRF && formulaireQuiz) {
-            // Nouveau jeton : sans lui, l'enregistrement du quiz serait refusé
+            // Nouveau jeton CSRF
             var champ = formulaireQuiz.querySelector('input[name="' + message.nom + '"]');
             if (champ) {
                 champ.value = message.valeur;

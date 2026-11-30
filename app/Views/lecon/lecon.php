@@ -1,21 +1,12 @@
 <?php
 /**
- * PAGE D'UNE LEÇON - Espace compréhension SIO
- *
- * Données attendues (depuis le contrôleur) :
- * - $lecon          : la leçon affichée
- * - $theme          : le thème de la leçon
- * - $idTheme        : l'id du thème (int)
- * - $numero         : la position de la leçon dans le thème (int, à partir de 1)
- * - $leconsTheme    : les leçons actives du même thème (chacune a ->position, son numéro dans l'adresse)
- * - $leconSuivante  : la leçon active suivante du thème (ou null)
- * - $auteur         : l'auteur de la leçon (pseudo), ou null
+ * Page d'une leçon
  */
 
 $dateMaj  = $lecon->date_modif ?? $lecon->date_ajout;
 $nbLecons = count($leconsTheme);
 
-// Couleur du thème (1 à 6, voir .lecon-theme-N dans lecon.css) : le même thème garde toujours la même couleur
+// Couleur du thème (1 à 6)
 $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
 ?>
 
@@ -56,7 +47,7 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
                 </p>
             </header>
 
-            <!-- Markdown de la leçon, échappé par esc(). Aucun espace autour du PHP : 4 espaces en début de ligne = bloc de code en Markdown -->
+            <!-- Pas d'espace autour du PHP (Markdown) -->
             <div class="lecon__contenu"><?= esc($lecon->contenu) ?></div>
 
 
@@ -66,7 +57,6 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
 
                 // Si une bibliothèque n'a pas chargé, on garde le Markdown brut
                 if (window.marked && window.DOMPurify) {
-                    // textContent : récupère le Markdown d'origine (annule l'échappement de esc())
                     const markdown = bloc.textContent;
                     // Conversion en HTML, puis suppression de tout code dangereux
                     const html = DOMPurify.sanitize(marked.parse(markdown));
@@ -79,8 +69,7 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
                 }
 
                 /**
-                 * Encadrés typés : une citation qui commence par un mot-clé en gras
-                 * (> **Info** : …) reçoit une couleur et une icône. Autre citation : style par défaut.
+                 * Encadrés typés (info, astuce, attention, danger)
                  */
                 function decorerEncadres(conteneur) {
                     const types = ['info', 'astuce', 'attention', 'danger'];
@@ -89,7 +78,7 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
                         const motCle = citation.querySelector('p:first-child > strong:first-child');
                         if (!motCle) return;
 
-                        // « Attention : » → « attention » (sans ponctuation, sans accents ni majuscules)
+                        // Mot-clé sans ponctuation, accents ni majuscules
                         const cle = motCle.textContent.trim().replace(/[\s:!.]+$/, '')
                             .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -101,15 +90,14 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
                 }
 
                 /**
-                 * Blocs de code : coloration syntaxique (si le langage est indiqué après ```),
-                 * étiquette du langage, et aspect « terminal » pour les commandes.
+                 * Blocs de code : coloration, langage et aspect « terminal »
                  */
                 function decorerBlocsCode(conteneur) {
                     const terminaux = ['bash', 'sh', 'shell', 'console', 'zsh', 'powershell', 'ps', 'cmd'];
 
                     conteneur.querySelectorAll('pre > code').forEach((code) => {
                         const pre = code.parentElement;
-                        // marked ajoute la classe language-xxx quand le langage est écrit après ```
+                        // Langage indiqué après ```
                         const classe = Array.from(code.classList).find((c) => c.startsWith('language-'));
                         if (!classe) return;
 
@@ -120,7 +108,7 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
                             pre.classList.add('lecon-code--terminal');
                         }
 
-                        // highlight.js échappe le code : pas de risque XSS. Langage inconnu : code laissé tel quel.
+                        // Coloration syntaxique si le langage est connu
                         if (window.hljs && hljs.getLanguage(langage)) {
                             hljs.highlightElement(code);
                         }

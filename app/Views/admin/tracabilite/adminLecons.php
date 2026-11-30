@@ -1,32 +1,16 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
- * Liste des leçons (les onglets sont affichés par onglets.php, appelé dans le contrôleur)
- *
- * Données préparées par le contrôleur (AdminLeconController::index) :
- * - $leconList    : leçons de la page affichée (avec nom_theme, user_auteur, user_modificateur)
- * - $totalLecons  : nombre total de leçons
- * - $themeSelect  : thème affiché (-1 = tous les thèmes)
- * - $filtreThemes : liens du filtre ['nom', 'url', 'actif']
- * - $colonnes     : en-têtes du tableau ['texte', 'url', 'infobulle', 'aria_sort']
- * - $messageTri   : phrase qui rappelle le tri en cours, ou null
- * - $urlSansTri   : adresse pour revenir à l'ordre par défaut
- * - $pages        : numéros de page ['numero', 'url', 'actuelle']
- *
- * Styles : sio/adminSio.css (section « Leçons »), tableMots.css, notifications.css
+ * Liste des leçons
  *
  * @author Raphael Bierlaire
  */
 
-// Les liens sont préparés ici, avant le HTML, pour garder le HTML lisible.
-// ul() (helper html) fabrique une liste <ul><li>…</li></ul> à partir d'un tableau de textes :
-// chaque texte est ici un lien créé par anchor() (helper url).
-// esc() protège le nom du thème : anchor() n'échappe pas le texte du lien.
+// Liens du filtre par thème et de la pagination
 $liensThemes = [];
 foreach ($filtreThemes as $lien) {
     $attributs = ['class' => 'sio-admin__theme-lien'];
     if ($lien['actif']) {
-        $attributs['aria-current'] = 'true'; // thème affiché, mis en évidence par le CSS
+        $attributs['aria-current'] = 'true';
     }
     $liensThemes[] = anchor($lien['url'], esc($lien['nom']), $attributs);
 }
@@ -34,7 +18,7 @@ foreach ($filtreThemes as $lien) {
 $liensPages = [];
 foreach ($pages as $p) {
     if ($p['actuelle']) {
-        $liensPages[] = '<span aria-current="page">' . $p['numero'] . '</span>'; // page affichée : pas de lien
+        $liensPages[] = '<span aria-current="page">' . $p['numero'] . '</span>';
     } else {
         $liensPages[] = anchor($p['url'], (string) $p['numero']);
     }
@@ -43,7 +27,7 @@ foreach ($pages as $p) {
 
 <div class="sio-admin__section">
 
-    <!-- Message affiché une seule fois après un ajout, une modification ou une suppression -->
+    <!-- Message de succès ou d'erreur -->
     <?php if (session()->getFlashdata('success')): ?>
         <div class="notification notification--success" role="status">
             <h3><?= esc(session()->getFlashdata('success')) ?></h3>
@@ -55,7 +39,7 @@ foreach ($pages as $p) {
         </div>
     <?php endif; ?>
 
-    <!-- Nombre de leçons, filtre par thème et bouton d'ajout sur une seule ligne -->
+    <!-- Nombre de leçons, filtre par thème et bouton d'ajout -->
     <div class="sio-admin__barre-liste">
         <h2 class="sio-admin__titre sio-admin__titre--section">
             <?php if ($totalLecons === 0): ?>
@@ -97,13 +81,13 @@ foreach ($pages as $p) {
             </p>
         <?php endif; ?>
 
-        <!-- Tableau des leçons (classes du tableau des mots) -->
+        <!-- Tableau des leçons -->
         <div class="mots-table">
             <div class="mots-table__wrapper">
                 <table class="mots-table__table">
                     <thead class="mots-table__header">
                     <tr class="mots-table__header-row">
-                        <!-- En-têtes triables : un clic trie (croissant, décroissant, puis ordre par défaut) -->
+                        <!-- En-têtes triables -->
                         <?php foreach ($colonnes as $colonne): ?>
                             <th scope="col" class="mots-table__header-cell mots-table__header-cell--tri" aria-sort="<?= $colonne['aria_sort'] ?>">
                                 <?= anchor($colonne['url'], $colonne['texte'], ['class' => 'mots-table__tri', 'title' => $colonne['infobulle']]) ?>
@@ -115,16 +99,13 @@ foreach ($pages as $p) {
                     <tbody class="mots-table__body">
                     <?php foreach ($leconList as $lecon): ?>
                         <?php
-                        // strtotime() transforme la date en nombre de secondes (timestamp), ou false si vide.
-                        // date('d/m/Y', $timestamp) la réaffiche ensuite au format français.
                         $dateAjout = strtotime((string) $lecon->date_ajout);
                         $dateModif = strtotime((string) $lecon->date_modif);
 
-                        // À la création, CodeIgniter remplit date_modif avec la même valeur que date_ajout :
-                        // deux dates identiques = leçon jamais modifiée.
+                        // Deux dates identiques : leçon jamais modifiée
                         $estModifiee = $dateModif !== false && $dateModif !== $dateAjout;
 
-                        // Leçon supprimée (désactivée) : grisée, à la fin de la liste
+                        // Leçon supprimée (désactivée)
                         $estActive = (int) ($lecon->actif ?? 1) === 1;
 
                         $classesLigne = 'mots-table__body-row';
@@ -132,7 +113,7 @@ foreach ($pages as $p) {
                             $classesLigne .= ' sio-admin__ligne--inactive';
                         }
                         if ((int) $lecon->id === $idNouveau) {
-                            $classesLigne .= ' sio-admin__ligne--nouvelle'; // vient d'être ajoutée ou modifiée
+                            $classesLigne .= ' sio-admin__ligne--nouvelle';
                         }
                         ?>
                         <tr class="<?= $classesLigne ?>">
@@ -169,11 +150,7 @@ foreach ($pages as $p) {
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor('floribondant/theme/lecons/modifier/' . $lecon->id, 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver la leçon.
-                                         Un formulaire POST (et non un lien) : form_open() ajoute le jeton CSRF,
-                                         ce qui empêche un autre site de déclencher la suppression.
-                                         onsubmit + confirm() : fenêtre de confirmation ; « return false » (Annuler) bloque l'envoi.
-                                         esc(…, 'js') protège le titre placé dans le code JavaScript (apostrophes). -->
+                                    <!-- Supprimer = désactiver la leçon -->
                                     <?php if ($estActive): ?>
                                     <?= form_open('floribondant/theme/lecons/supprimer/' . $lecon->id, [
                                         'class'    => 'mots-table__delete-form',
@@ -182,7 +159,7 @@ foreach ($pages as $p) {
                                     <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
                                     <?= form_close() ?>
                                     <?php else: ?>
-                                    <!-- Réactiver : bouton grisé (raison en infobulle) si la leçon n'est pas valide -->
+                                    <!-- Réactiver la leçon -->
                                     <?= view('admin/tracabilite/boutonReactiver', [
                                         'url'    => 'floribondant/theme/lecons/reactiver/' . $lecon->id,
                                         'raison' => $raisonsReactivation[(int) $lecon->id] ?? null,
@@ -196,7 +173,7 @@ foreach ($pages as $p) {
                 </table>
             </div>
 
-            <!-- Pagination (style .pagination de tableMots.css), affichée s'il y a plusieurs pages -->
+            <!-- Pagination -->
             <?php if (count($liensPages) > 1): ?>
                 <nav class="pagination" aria-label="Pages de la liste des leçons">
                     <?= ul($liensPages) ?>

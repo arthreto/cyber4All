@@ -1,37 +1,26 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
  * Formulaire d'ajout / de modification d'une leçon
- *
- * Même fonctionnement que formQuestion.php.
- * Données attendues : $form, $themeList, $errors.
- * - $form : modifier (id de la leçon en modification, vide en ajout), id_theme, titre, contenu,
- *           et en modification : auteur, auteur_modif, date_ajout, date_modif
- *
- * L'auteur n'est pas un champ du formulaire : le contrôleur met l'admin connecté.
- * Helpers utilisés : url (anchor), html (script_tag, link_tag, ul), form (form_open, form_label,
- * form_radio, form_input, form_textarea, form_button, form_close).
- * Styles : sio/adminSio.css (section « Leçons »), formMot.css
  *
  * @author Raphael Bierlaire
  */
 
 $errors = $errors ?? [];
 
-// Mode du formulaire : modification si $form->modifier contient l'id d'une leçon
+// Mode du formulaire (ajout ou modification)
 $estModification = ! empty($form->modifier);
 
-// Adresse d'envoi du formulaire : l'id dans l'URL indique au contrôleur qu'il s'agit d'une modification
+// Adresse d'envoi du formulaire
 $actionFormulaire = $estModification
     ? 'floribondant/theme/lecons/modifier/' . (int) $form->modifier
     : 'floribondant/theme/lecons/ajouter';
 ?>
-<!-- Éditeur Markdown, Font Awesome et sio-admin-theme.js : chargés par header.php -->
+<!-- Scripts de l'éditeur chargés par header.php -->
 <div class="sio-admin sio-admin--formulaire sio-admin--formulaire-large">
 
     <div class="glossary-form">
 
-        <!-- Titre de la page et lien de retour sur la même ligne -->
+        <!-- Titre et lien de retour -->
         <div class="sio-admin__entete-form">
             <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier la leçon' : 'Nouvelle leçon' ?></h2>
             <?= anchor('floribondant/theme/lecons', '← Retour aux leçons', ['class' => 'sio-admin__retour']) ?>
@@ -48,7 +37,7 @@ $actionFormulaire = $estModification
         <?php endif; ?>
 
         <?php if ($errors !== []): ?>
-            <!-- Récapitulatif des erreurs (ul() n'échappe pas les éléments : esc() sur tout le tableau) -->
+            <!-- Récapitulatif des erreurs -->
             <div class="sio-admin__erreur-globale" role="alert">
                 <strong>La leçon n'a pas été enregistrée. Corrigez le(s) point(s) suivant(s) :</strong>
                 <?= ul(esc($errors), ['class' => 'sio-admin__erreur-liste']) ?>
@@ -57,7 +46,7 @@ $actionFormulaire = $estModification
 
         <?= form_open($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
-        <!-- Thème : un bouton radio par thème -->
+        <!-- Thème -->
         <fieldset class="sio-admin__fieldset">
             <legend class="glossary-form__label glossary-form__label--required">Thème</legend>
 
@@ -69,7 +58,7 @@ $actionFormulaire = $estModification
                             'id'       => 'theme-' . (int) $theme->id,
                             'value'    => (string) $theme->id,
                             'checked'  => (string) $theme->id === (string) $form->id_theme,
-                            'required' => true, // le navigateur demande de choisir un thème avant l'envoi
+                            'required' => true,
                         ]) . esc($theme->nom),
                         'theme-' . (int) $theme->id,
                         ['class' => 'sio-admin__choix sio-admin__choix--carte']
@@ -82,7 +71,7 @@ $actionFormulaire = $estModification
             <?php endif; ?>
         </fieldset>
 
-        <!-- Titre (150 caractères maximum : le champ bloque la saisie au-delà) -->
+        <!-- Titre -->
         <div class="glossary-form__field">
             <?= form_label('Titre', 'champ-titre', ['class' => 'glossary-form__label glossary-form__label--required']) ?>
             <?= form_input([
@@ -99,11 +88,10 @@ $actionFormulaire = $estModification
             <?php endif; ?>
         </div>
 
-        <!-- Contenu (Markdown). La zone de texte est remplacée par l'éditeur EasyMDE
-             (public/js/sio-admin-editeur.js, qui la retrouve grâce à id="champ-contenu"). -->
+        <!-- Contenu (Markdown) -->
         <div class="glossary-form__field<?= isset($errors['contenu']) ? ' sio-admin__champ--erreur' : '' ?>">
 
-            <!-- Libellé à gauche, aide-mémoire repliable à droite (ouvert, il passe sur toute la largeur) -->
+            <!-- Libellé et aide-mémoire Markdown -->
             <div class="sio-admin__entete-champ">
                 <?= form_label('Contenu', 'champ-contenu', ['class' => 'glossary-form__label glossary-form__label--required']) ?>
 
@@ -146,9 +134,7 @@ $actionFormulaire = $estModification
             ]) ?>
         </div>
 
-        <!-- Visibilité. Astuce : une case décochée n'est PAS envoyée par le navigateur.
-             Le champ caché actif=0 est placé AVANT la case : si elle est cochée, son actif=1
-             arrive après et remplace le 0 ; si elle est décochée, seul le 0 est envoyé. -->
+        <!-- Visibilité -->
         <div class="glossary-form__field">
             <?= form_label(
                 form_hidden('actif', '0')
@@ -160,10 +146,9 @@ $actionFormulaire = $estModification
             <p class="glossary-form__help">Une leçon inactive reste enregistrée mais n'est plus affichée sur le site.</p>
         </div>
 
-        <!-- Barre d'enregistrement : reste visible en bas de l'écran pendant la saisie -->
+        <!-- Barre d'enregistrement -->
         <div class="sio-admin__barre">
             <?= anchor('floribondant/theme/lecons', 'Annuler', ['class' => 'sio-admin__btn-secondaire']) ?>
-            <!-- form_button() et non form_submit() : le contrôleur attend action = "enregistrer" -->
             <?= form_button([
                 'type'    => 'submit',
                 'name'    => 'action',

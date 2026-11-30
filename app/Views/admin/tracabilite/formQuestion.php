@@ -1,36 +1,6 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
  * Formulaire d'ajout / de modification d'une question
- *
- * Données préparées par le contrôleur (AdminQuestionController::questionAjouter) :
- * - $form         : valeurs du formulaire (modifier, id_theme, libelle, bonne_reponse, explication, actif, image,
- *                   extrait_mode, id_extrait, extrait_titre, extrait_contenu...)
- * - $blocsThemes  : un bloc par thème, avec ses quiz et ses extraits
- *                   [['id', 'nom', 'choisi' => true/false,
- *                     'quiz' => [['id', 'titre', 'coche', 'actif'], ...],
- *                     'extraits' => [['id', 'titre', 'contenu', 'debut', 'choisi', 'actif'], ...]], ...]
- * - $errors          : erreurs de validation [champ => message]
- * - $raisonActivation : question inactive en base, raison qui l'empêche d'être activée (null sinon) ;
- *                      un extrait supprimé n'y figure pas, il porte un badge « Inactif »
- *
- * Les extraits se modifient et se suppriment dans l'onglet « Extrait » (AdminExtraitController) :
- * ici, on en choisit un existant ou on en crée un nouveau.
- * - $modal           : true si le formulaire est affiché dans le modal du formulaire d'un quiz
- *                      (iframe, adresse avec ?modal=1) : pas de lien de retour, « Annuler » ferme le modal
- *
- * Mise en page sur deux colonnes :
- * - à gauche, la question (thème, énoncé, bonne réponse, explication) et l'extrait facultatif ;
- * - à droite, les quiz, la visibilité et l'image.
- *
- * Thème : les extraits et les quiz sont rangés dans un bloc par thème (data-theme="id du thème").
- * Le script js/sio-admin-theme.js (partie 2) n'affiche que le bloc du thème coché.
- * Sans JavaScript, tous les blocs restent affichés et le contrôleur vérifie le thème à l'enregistrement.
- *
- * Le bloc affiché pour l'extrait dépend de l'option choisie (aucun, existant, nouveau) :
- * le changement se fait en CSS, sans recharger la page (voir adminSio.css, section « Questions »).
- *
- * Attention : form_dropdown, form_label et form_fieldset n'échappent pas les libellés, d'où les esc().
  *
  * @author Arthur
  */
@@ -66,7 +36,7 @@ $erreurChamp = fn (string $champ): string
 
     <div class="glossary-form">
 
-        <!-- Titre de la page et lien de retour sur la même ligne (dans le modal, le titre est dans l'en-tête du modal) -->
+        <!-- Titre et lien de retour (hors modal) -->
         <?php if (! $modal): ?>
             <div class="sio-admin__entete-form">
                 <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier la question' : 'Nouvelle question' ?></h2>
@@ -75,20 +45,19 @@ $erreurChamp = fn (string $champ): string
         <?php endif; ?>
 
         <?php if (! empty($errors)): ?>
-            <!-- Récapitulatif des erreurs (ul() n'échappe pas les éléments : esc() sur tout le tableau) -->
+            <!-- Récapitulatif des erreurs -->
             <div class="sio-admin__erreur-globale" role="alert">
                 <strong>La question n'a pas été enregistrée. Corrigez le(s) point(s) suivant(s) :</strong>
                 <?= ul(esc($errors), ['class' => 'sio-admin__erreur-liste']) ?>
             </div>
         <?php elseif (! empty($raisonActivation)): ?>
-            <!-- Question inactive qui ne peut pas être activée (un extrait supprimé a son badge « Inactif ») -->
+            <!-- Question inactive qui ne peut pas être activée -->
             <div class="sio-admin__erreur-globale" role="alert">
                 <strong>Cette question ne peut pas être activée :</strong>
                 <?= esc($raisonActivation) ?>
             </div>
         <?php endif; ?>
 
-        <!-- form_open_multipart : enctype="multipart/form-data", nécessaire pour envoyer le fichier de l'image -->
         <?= form_open_multipart($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
         <div class="sio-admin__colonnes">
@@ -98,7 +67,7 @@ $erreurChamp = fn (string $champ): string
 
                 <?= form_fieldset('<span class="glossary-form__label">Question</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
 
-                    <!-- Thème : il choisit les quiz et les extraits proposés. -->
+                    <!-- Thème -->
                     <?php
                     $attributsTheme = ['class' => 'sio-admin__fieldset'];
                     if ($modal) {
@@ -130,10 +99,10 @@ $erreurChamp = fn (string $champ): string
                             'class'       => $classeChamp('glossary-form__input sio-admin__textarea--fixe', 'libelle'),
                             'required'    => true,
                         ]) ?>
-                        <!-- Pas de message sous l'énoncé : l'erreur est dans l'encadré en haut de page, le champ est encadré en rouge -->
+                        <!-- Erreur affichée dans le récapitulatif -->
                     </div>
 
-                    <!-- Bonne réponse : rien n'est coché pour une nouvelle question -->
+                    <!-- Bonne réponse -->
                     <?= form_fieldset('<span class="glossary-form__label glossary-form__label--required">Bonne réponse</span>', ['class' => 'sio-admin__fieldset']) ?>
                         <div class="sio-admin__radios sio-admin__radios--cartes<?= isset($errors['bonne_reponse']) ? ' sio-admin__radios--erreur' : '' ?>">
                             <?= form_label(
@@ -167,7 +136,7 @@ $erreurChamp = fn (string $champ): string
 
                 <?= form_fieldset_close() ?>
 
-                <!-- Extrait facultatif : le bloc affiché dépend de l'option choisie -->
+                <!-- Extrait facultatif -->
                 <?= form_fieldset('<span class="glossary-form__label">Extrait affiché au-dessus de l\'énoncé (facultatif)</span>', ['class' => 'sio-admin__bloc-quiz sio-admin__bloc-extrait']) ?>
 
                     <div class="sio-admin__radios sio-admin__radios--cartes">
@@ -182,11 +151,11 @@ $erreurChamp = fn (string $champ): string
 
                     <?= $erreurChamp('extrait_mode') ?>
 
-                    <!-- Choix d'un extrait existant : un bloc par thème, l'aperçu s'ouvre sous l'extrait coché -->
+                    <!-- Choix d'un extrait existant -->
                     <div class="sio-admin__extrait-bloc sio-admin__extrait-bloc--existant">
                         <?= $erreurChamp('id_extrait') ?>
 
-                        <!-- Affiché par le script tant qu'aucun thème n'est coché -->
+                        <!-- Message si aucun thème n'est coché -->
                         <p class="glossary-form__help sio-admin__choisir-theme" hidden>Choisissez d'abord le thème de la question.</p>
 
                         <?php foreach ($blocsThemes as $theme): ?>
@@ -200,12 +169,11 @@ $erreurChamp = fn (string $champ): string
                                 <div class="sio-admin__extraits">
                                     <?php foreach ($theme['extraits'] as $extrait): ?>
                                         <div class="sio-admin__extrait">
-                                            <!-- Titre, puis début du contenu ; contenu complet au survol (title).
-                                                 form_label() n'échappe pas ses attributs : esc() est nécessaire -->
+                                            <!-- Titre et début du contenu -->
                                             <?= form_label(
                                                 form_radio(['name' => 'id_extrait', 'id' => 'extrait-' . $extrait['id']], (string) $extrait['id'], $extrait['choisi'])
                                                 . '<span class="sio-admin__extrait-texte">'
-                                                // Extrait supprimé (désactivé) : la question ne peut pas être active avec lui
+                                                // Badge si l'extrait est supprimé
                                                 . ($extrait['actif'] ? '' : '<span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>')
                                                 . '<span class="sio-admin__extrait-titre">' . esc($extrait['titre']) . '</span>'
                                                 . '<code class="sio-admin__extrait-debut">' . esc($extrait['debut']) . '</code>'
@@ -217,8 +185,7 @@ $erreurChamp = fn (string $champ): string
                                                 ]
                                             ) ?>
 
-                                            <!-- Aperçu de l'extrait coché. Modifier ou supprimer un extrait :
-                                                 onglet « Extrait » (AdminExtraitController) -->
+                                            <!-- Aperçu de l'extrait coché -->
                                             <div class="sio-admin__extrait-contenu">
                                                 <pre class="sio-admin__apercu-extrait sio-admin__code"><?= esc($extrait['contenu']) ?></pre>
                                             </div>
@@ -229,7 +196,7 @@ $erreurChamp = fn (string $champ): string
                         <?php endforeach; ?>
                     </div>
 
-                    <!-- Création d'un nouvel extrait : son type est celui du thème de la question -->
+                    <!-- Création d'un nouvel extrait -->
                     <div class="sio-admin__extrait-bloc sio-admin__extrait-bloc--nouveau">
                         <div class="glossary-form__field">
                             <?= form_label('Titre de l\'extrait', 'champ-extrait-titre', $labelRequis) ?>
@@ -264,12 +231,12 @@ $erreurChamp = fn (string $champ): string
             <!-- ===== Colonne de droite : quiz, visibilité, image ===== -->
             <div class="sio-admin__colonne">
 
-                <!-- Quiz : un bloc par thème, seul celui du thème coché est affiché -->
+                <!-- Quiz, un bloc par thème -->
                 <?= form_fieldset('<span class="glossary-form__label">Quiz de la question</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
                     <p class="glossary-form__help">Cochez les quiz où la question apparaît.</p>
                     <?= $erreurChamp('quiz') ?>
 
-                    <!-- Affiché par le script tant qu'aucun thème n'est coché -->
+                    <!-- Message si aucun thème n'est coché -->
                     <p class="glossary-form__help sio-admin__choisir-theme" hidden>Choisissez d'abord le thème de la question.</p>
 
                     <?php foreach ($blocsThemes as $theme): ?>
@@ -289,7 +256,7 @@ $erreurChamp = fn (string $champ): string
                                             'value'   => (string) $quiz['id'],
                                             'checked' => $quiz['coche'],
                                         ])
-                                        // Quiz supprimé (désactivé) : badge « Inactif » devant le titre
+                                        // Badge si le quiz est supprimé
                                         . ($quiz['actif'] ? '' : '<span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>')
                                         . esc($quiz['titre']),
                                         'quiz-' . $quiz['id'],
@@ -301,7 +268,7 @@ $erreurChamp = fn (string $champ): string
                     <?php endforeach; ?>
                 <?= form_fieldset_close() ?>
 
-                <!-- Visibilité : le champ caché envoie 0 quand la case est décochée -->
+                <!-- Visibilité -->
                 <?= form_fieldset('<span class="glossary-form__label">Visibilité</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
                     <?= form_label(
                         form_hidden('actif', '0')
@@ -322,7 +289,7 @@ $erreurChamp = fn (string $champ): string
                             'class' => 'sio-admin__apercu-image',
                         ]) ?>
 
-                        <!-- Retire l'image de la question à l'enregistrement -->
+                        <!-- Retirer l'image -->
                         <?= form_label(
                             form_checkbox(['name' => 'retirer_image', 'id' => 'champ-retirer-image'], '1', false)
                             . 'Retirer l\'image',
@@ -331,7 +298,7 @@ $erreurChamp = fn (string $champ): string
                         ) ?>
                     <?php endif; ?>
 
-                    <!-- Fichier envoyé au serveur (AdminQuestionController::gererImage), rangé dans images/questions/ -->
+                    <!-- Fichier de l'image -->
                     <div class="glossary-form__field">
                         <?= form_label(empty($form->image) ? 'Fichier' : 'Remplacer par', 'champ-image', $label) ?>
                         <?= form_upload([
@@ -348,10 +315,10 @@ $erreurChamp = fn (string $champ): string
             </div>
         </div>
 
-        <!-- Barre d'enregistrement : toujours visible en bas de l'écran -->
+        <!-- Barre d'enregistrement -->
         <div class="sio-admin__barre">
             <?php if ($modal): ?>
-                <!-- Ferme le modal sans enregistrer (js/sio-admin-modal-question.js) -->
+                <!-- Ferme le modal sans enregistrer -->
                 <?= form_button([
                     'type'              => 'button',
                     'content'           => 'Annuler',
@@ -361,7 +328,6 @@ $erreurChamp = fn (string $champ): string
             <?php else: ?>
                 <?= anchor('floribondant/theme', 'Annuler', ['class' => 'sio-admin__btn-secondaire']) ?>
             <?php endif; ?>
-            <!-- form_button() et non form_submit() : le contrôleur attend action = "enregistrer" -->
             <?= form_button([
                 'type'    => 'submit',
                 'name'    => 'action',

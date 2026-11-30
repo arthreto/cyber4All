@@ -26,7 +26,7 @@ class QuizQuestionModel extends Model
      * Récupère les identifiants des quiz auxquels une question est rattachée.
      *
      * @param int $idQuestion Identifiant de la question.
-     * @return array Liste des identifiants de quiz (tableau vide en cas d'erreur).
+     * @return array Identifiants des quiz.
      */
     public function getIdsQuizByQuestion(int $idQuestion): array
     {
@@ -49,9 +49,6 @@ class QuizQuestionModel extends Model
     /**
     * Met à jour les liaisons entre une question et ses quiz.
     *
-    * Ajoute les nouvelles associations et supprime celles qui
-    * ne sont plus présentes dans la liste fournie.
-    *
     * @param int $idQuestion Identifiant de la question.
     * @param array $quiz Liste des identifiants des quiz souhaités.
     * @return bool True si la mise à jour réussit, false sinon.
@@ -70,8 +67,7 @@ class QuizQuestionModel extends Model
 
             $idsExistants = array_column($existants, 'id_quiz');
 
-            // Mettre identifiant en INT + supprime les doublons
-            $quiz = array_unique(array_map('intval', $quiz));
+            $quiz =array_unique(array_map('intval', $quiz));
 
             // Ajout des nouvelles liaisons
             foreach ($quiz as $idQuiz) {
@@ -104,7 +100,7 @@ class QuizQuestionModel extends Model
      * Récupère les identifiants des questions rattachées à un quiz.
      *
      * @param int $idQuiz Identifiant du quiz.
-     * @return array Liste des identifiants de questions (tableau vide en cas d'erreur).
+     * @return array Identifiants des questions.
      */
     public function getIdsQuestionsByQuiz(int $idQuiz): array
     {
@@ -125,9 +121,6 @@ class QuizQuestionModel extends Model
 
     /**
      * Met à jour les liaisons entre un quiz et ses questions.
-     *
-     * Ajoute les nouvelles associations et supprime celles qui
-     * ne sont plus présentes dans la liste fournie.
      *
      * @param int $idQuiz Identifiant du quiz.
      * @param array $questions Liste des identifiants des questions souhaitées.
@@ -170,12 +163,10 @@ class QuizQuestionModel extends Model
 
     /**
      * Quiz déjà complets parmi ceux où l'on veut rattacher une question.
-     * Un quiz est complet quand il a autant de questions que son nombre prévu (quiz.nb_questions).
-     * Les quiz où la question est déjà rattachée sont ignorés : elle y est déjà, rien n'est ajouté.
      *
      * @param int|null $idQuestion Question modifiée, null pour une nouvelle question.
      * @param array    $quiz       Identifiants des quiz cochés.
-     * @return array|null Quiz complets (titre, nb_questions, nb_actuel), [] si aucun, null en cas d'erreur.
+     * @return array|null Quiz complets, null en cas d'erreur.
      */
     public function getQuizComplets(?int $idQuestion, array $quiz): ?array
     {
@@ -208,7 +199,7 @@ class QuizQuestionModel extends Model
      * Récupère les identifiants des quiz auxquels au moins une des questions est rattachée.
      *
      * @param array $idsQuestions Identifiants des questions.
-     * @return array Identifiants des quiz (tableau vide si aucun ou en cas d'erreur).
+     * @return array Identifiants des quiz.
      *
      * @author Raphael Bierlaire
      */
@@ -237,12 +228,10 @@ class QuizQuestionModel extends Model
     }
 
     /**
-     * Désactive les quiz actifs qui n'ont plus assez de questions.
-     * Seules les questions actives comptent : ce sont les seules proposées sur la page des quiz.
-     * À appeler après la suppression (désactivation) d'une question ou la modification de ses quiz.
+     * Désactive les quiz actifs qui n'ont plus assez de questions actives.
      *
      * @param array $idsQuiz Identifiants des quiz à vérifier.
-     * @return array Titres des quiz désactivés ([] si aucun ou en cas d'erreur).
+     * @return array Titres des quiz désactivés.
      *
      * @author Raphael Bierlaire
      */
@@ -255,10 +244,7 @@ class QuizQuestionModel extends Model
         }
 
         try {
-            // Une ligne par quiz (groupBy) avec son nombre de questions actives :
-            // SUM(CASE WHEN … THEN 1 ELSE 0 END) compte 1 pour chaque question active, 0 sinon.
-            // LEFT JOIN : un quiz sans aucune question apparaît quand même (avec nb_actives à 0 ou NULL,
-            // et (int) NULL = 0). false dans select() : le calcul SQL n'est pas modifié par CodeIgniter.
+            // Nombre de questions actives par quiz
             $lignes = $this->db->table('quiz')
                 ->select('quiz.id, quiz.titre, quiz.nb_questions')
                 ->select('SUM(CASE WHEN question.actif = 1 THEN 1 ELSE 0 END) AS nb_actives', false)

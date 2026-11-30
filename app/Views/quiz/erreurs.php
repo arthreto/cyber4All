@@ -1,11 +1,6 @@
 <?php
 /**
- * Onglet « Mes erreurs » - Espace compréhension SIO
- *
- * Variables :
- * - $themeList       : thèmes (onglets)
- * - $erreursParTheme : [id_theme => ['id', 'nom', 'questions' => [...]]]
- * - $nbErreurs       : nombre total de questions ratées
+ * Onglet « Mes erreurs »
  */
 ?>
 <div class="quiz-page">

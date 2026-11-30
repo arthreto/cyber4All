@@ -1,31 +1,15 @@
 <?php
 /**
- * ADMINISTRATION - Espace Traçabilité
- * Liste des extraits (les onglets sont affichés par onglets.php, appelé dans le contrôleur)
- *
- * Données préparées par le contrôleur (AdminExtraitController::index) :
- * - $extraitList   : extraits de la page affichée (tableaux : id, titre, type, debut, nb_questions, actif)
- * - $raisonsReactivation : [id d'un extrait inactif => raison qui empêche la réactivation, null si réactivable]
- * - $idNouveau     : id de l'extrait qui vient d'être ajouté ou modifié (0 si aucun)
- * - $totalExtraits : nombre total d'extraits
- * - $typeSelect    : type affiché (clé de ExtraitModel::TYPES), null pour tous
- * - $typesExtrait  : types possibles [clé => libellé]
- * - $filtreTypes   : liens du filtre ['nom', 'url', 'actif']
- * - $colonnes      : en-têtes du tableau ['texte', 'url', 'infobulle', 'aria_sort']
- * - $messageTri    : phrase qui rappelle le tri en cours, ou null
- * - $urlSansTri    : adresse pour revenir à l'ordre par défaut
- * - $pages         : numéros de page ['numero', 'url', 'actuelle']
- *
- * Styles : sio/adminSio.css, tableMots.css, notifications.css
+ * Liste des extraits
  *
  * @author Arthur
  */
-// ul() attend un tableau de textes : on y met un lien anchor() par type et par page
+// Liens du filtre par type et de la pagination
 $liensTypes = [];
 foreach ($filtreTypes as $lien) {
     $attributs = ['class' => 'sio-admin__theme-lien'];
     if ($lien['actif']) {
-        $attributs['aria-current'] = 'true'; // type affiché, mis en évidence par le CSS
+        $attributs['aria-current'] = 'true';
     }
     $liensTypes[] = anchor($lien['url'], esc($lien['nom']), $attributs);
 }
@@ -33,7 +17,7 @@ foreach ($filtreTypes as $lien) {
 $liensPages = [];
 foreach ($pages as $p) {
     if ($p['actuelle']) {
-        $liensPages[] = '<span aria-current="page">' . $p['numero'] . '</span>'; // page affichée : pas de lien
+        $liensPages[] = '<span aria-current="page">' . $p['numero'] . '</span>';
     } else {
         $liensPages[] = anchor($p['url'], (string) $p['numero']);
     }
@@ -42,7 +26,7 @@ foreach ($pages as $p) {
 
 <div class="sio-admin__section">
 
-    <!-- Message affiché une seule fois après un ajout, une modification ou une suppression -->
+    <!-- Message de succès ou d'erreur -->
     <?php if (session()->getFlashdata('success')): ?>
         <div class="notification notification--success" role="status">
             <h3><?= esc(session()->getFlashdata('success')) ?></h3>
@@ -54,7 +38,7 @@ foreach ($pages as $p) {
         </div>
     <?php endif; ?>
 
-    <!-- Nombre d'extraits, filtre par type et bouton d'ajout sur une seule ligne -->
+    <!-- Nombre d'extraits, filtre par type et bouton d'ajout -->
     <div class="sio-admin__barre-liste">
         <h2 class="sio-admin__titre sio-admin__titre--section">
             <?php if ($totalExtraits === 0): ?>
@@ -94,13 +78,13 @@ foreach ($pages as $p) {
             </p>
         <?php endif; ?>
 
-        <!-- Tableau des extraits (classes du tableau des mots) -->
+        <!-- Tableau des extraits -->
         <div class="mots-table">
             <div class="mots-table__wrapper">
                 <table class="mots-table__table">
                     <thead class="mots-table__header">
                     <tr class="mots-table__header-row">
-                        <!-- En-têtes : un clic trie (croissant, décroissant, puis ordre par défaut) -->
+                        <!-- En-têtes triables -->
                         <?php foreach ($colonnes as $colonne): ?>
                             <?php if ($colonne['url'] === null): ?>
                                 <th scope="col" class="mots-table__header-cell"><?= $colonne['texte'] ?></th>
@@ -119,7 +103,7 @@ foreach ($pages as $p) {
                         $urlModifier = 'floribondant/theme/extrait/modifier/' . $extrait['id'];
                         $nbQuestions = (int) $extrait['nb_questions'];
 
-                        // Extrait supprimé (désactivé) : grisé, à la fin de la liste
+                        // Extrait supprimé (désactivé)
                         $estActif = (int) ($extrait['actif'] ?? 1) === 1;
 
                         $classesLigne = 'mots-table__body-row';
@@ -127,11 +111,10 @@ foreach ($pages as $p) {
                             $classesLigne .= ' sio-admin__ligne--inactive';
                         }
                         if ((int) $extrait['id'] === $idNouveau) {
-                            $classesLigne .= ' sio-admin__ligne--nouvelle'; // vient d'être ajouté ou modifié
+                            $classesLigne .= ' sio-admin__ligne--nouvelle';
                         }
 
-                        // Message de confirmation : les questions qui l'utilisent seront désactivées aussi.
-                        // esc(..., 'js') sur tout le message : les apostrophes ne cassent pas le confirm('...')
+                        // Message de confirmation de la suppression
                         $confirmation = 'Supprimer l\'extrait « ' . $extrait['titre'] . ' » ?';
                         if ($nbQuestions > 0) {
                             $confirmation .= ' Les ' . $nbQuestions . ' question(s) qui l\'utilisent seront désactivées, et les quiz qui n\'ont plus assez de questions aussi.';
@@ -150,7 +133,7 @@ foreach ($pages as $p) {
                                 <span class="sio-admin__badge"><?= esc($typesExtrait[$extrait['type']] ?? $extrait['type']) ?></span>
                             </td>
                             <td class="mots-table__cell">
-                                <!-- Début du contenu ; contenu complet au survol (title) -->
+                                <!-- Début du contenu -->
                                 <code class="sio-admin__extrait-debut" title="<?= esc((string) $extrait['contenu'], 'attr') ?>"><?= esc($extrait['debut']) ?></code>
                             </td>
                             <td class="mots-table__cell">
@@ -175,7 +158,7 @@ foreach ($pages as $p) {
                                     <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
                                     <?= form_close() ?>
                                     <?php else: ?>
-                                    <!-- Réactiver : bouton grisé (raison en infobulle) si l'extrait n'est pas valide -->
+                                    <!-- Réactiver l'extrait -->
                                     <?= view('admin/tracabilite/boutonReactiver', [
                                         'url'    => 'floribondant/theme/extrait/reactiver/' . $extrait['id'],
                                         'raison' => $raisonsReactivation[(int) $extrait['id']] ?? null,
@@ -189,7 +172,7 @@ foreach ($pages as $p) {
                 </table>
             </div>
 
-            <!-- Pagination (style .pagination de tableMots.css), affichée s'il y a plusieurs pages -->
+            <!-- Pagination -->
             <?php if (count($liensPages) > 1): ?>
                 <nav class="pagination" aria-label="Pages de la liste des extraits">
                     <?= ul($liensPages) ?>

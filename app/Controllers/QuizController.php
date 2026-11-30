@@ -11,8 +11,7 @@ use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
- * Ce controller permet l'affichage des quiz Vrai / Faux
- * de l'Espace compréhension SIO (partie publique, utilisateurs connectés).
+ * Ce controller permet l'affichage des quiz Vrai / Faux de l'Espace compréhension SIO
  *
  * @since 2.0.0
  * @package Cyber4all
@@ -29,7 +28,7 @@ class QuizController extends BaseController
     /** Nombre de questions du quiz aléatoire par défaut */
     private const NB_ALEATOIRE_DEFAUT = 10;
 
-    /** Valeur du choix de thème « Aléatoire » (questions de tous les thèmes) */
+    /** Valeur du choix de thème « Aléatoire » */
     private const THEME_ALEATOIRE = 'aleatoire';
 
     protected ThemeModel $theme_model;
@@ -70,8 +69,7 @@ class QuizController extends BaseController
 
         $quizInfo = $this->quiz_model->getQuizByPosition($themeId, $quizNum);
 
-        // Numéro de quiz inexistant, ou quiz supprimé (désactivé) : page introuvable.
-        // Le quiz désactivé garde sa position : les quiz suivants gardent leur adresse.
+        // Quiz inexistant ou désactivé
         if ($quizInfo === null || (int) ($quizInfo->actif ?? 1) !== 1) {
             throw PageNotFoundException::forPageNotFound();
         }
@@ -108,7 +106,7 @@ class QuizController extends BaseController
     /**
      * Page de sélection des quiz
      *
-     * @param int|null $idTheme Identifiant du thème affiché.
+     * @param int|null $idTheme Identifiant du thème affiché
      * @return string|RedirectResponse
      */
     public function index(?int $idTheme = null): string|RedirectResponse
@@ -125,7 +123,7 @@ class QuizController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        // Sans thème dans l'URL : premier thème de la liste
+        // Premier thème par défaut
         $themeActif = $themeList[0];
 
         if ($idTheme !== null) {
@@ -147,9 +145,8 @@ class QuizController extends BaseController
             'themeList'  => $themeList,
             'themeActif' => $themeActif,
             'nbErreurs'  => array_sum($this->reponse_model->compterParTheme($idUtilisateur)),
-            // Quiz actifs du thème affiché (sans thème dans l'URL : le premier thème)
             'quizList' => $this->quizActifsAvecPosition((int) $themeActif->id),
-            // Lien « Revoir les leçons » seulement si le thème a une leçon active (sinon 404)
+            // Lien « Revoir les leçons »
             'aDesLecons' => in_array((int) $themeActif->id, model(\App\Models\LeconModel::class)->getIdsThemesAvecLecon(), true),
         ];
 
@@ -188,12 +185,7 @@ class QuizController extends BaseController
     }
 
     /**
-     * Quiz aléatoire : questions tirées au hasard (GET), puis correction globale (POST).
-     * Les mauvaises réponses sont enregistrées dans « Mes erreurs », comme pour un quiz à thème.
-     *
-     * Paramètres (GET ou POST) : theme (id du thème ou 'aleatoire'), nb (nombre de questions).
-     * Au POST, questions[position] donne les ids dans l'ordre affiché : les réponses
-     * sont repérées par position, la correction doit reprendre le même ordre.
+     * Quiz aléatoire : tirage des questions, puis correction.
      *
      * @return string|RedirectResponse
      */
@@ -327,8 +319,7 @@ class QuizController extends BaseController
     }
 
     /**
-     * Retravailler ses erreurs (toutes, ou celles d'un thème) : chaque question
-     * est validée seule, avec sa correction immédiate (voir repondreErreur()).
+     * Retravailler ses erreurs, toutes ou celles d'un thème.
      *
      * @param int|null $idTheme Thème des erreurs à retravailler, null pour toutes
      * @return string|RedirectResponse
@@ -341,7 +332,7 @@ class QuizController extends BaseController
             return redirect()->to(base_url('connexion'));
         }
 
-        // « Tout retravailler » (sans thème) : questions tirées au hasard parmi toutes les erreurs
+        // Erreurs à retravailler
         $questions = $this->reponse_model->getErreurs($idUtilisateur, $idTheme, self::MAX_QUESTIONS_REVISION, $idTheme === null);
 
         if ($questions === []) {
@@ -365,11 +356,7 @@ class QuizController extends BaseController
     }
 
     /**
-     * Valide la réponse à UNE question de la liste d'erreurs.
-     * Bonne réponse : la question sort de la liste. Mauvaise : elle y reste (date mise à jour).
-     *
-     * Appel JavaScript (fetch) : réponse JSON avec la correction et le nouveau jeton CSRF.
-     * Sans JavaScript : notification puis retour à la révision.
+     * Valide la réponse à une question de la liste d'erreurs.
      *
      * @return ResponseInterface|RedirectResponse
      */
@@ -427,10 +414,9 @@ class QuizController extends BaseController
     /**
      * Corrige les réponses envoyées pour une liste de questions.
      *
-     * @param array $questions Questions affichées (avec id_question et bonne_reponse)
-     * @param array $reponses  Réponses envoyées [numéro de question (1..n) => '0' | '1']
-     * @return array reponsesUtilisateur, resultatParQuestion ('Vrai' | 'Faux'), bonneReponseResultat,
-     *               resultats [id_question => bool]
+     * @param array $questions Questions affichées
+     * @param array $reponses  Réponses envoyées
+     * @return array Correction
      */
     private function corriger(array $questions, array $reponses): array
     {
@@ -476,11 +462,10 @@ class QuizController extends BaseController
     }
 
     /**
-     * Quiz actifs d'un thème, avec leur position dans l'adresse (quiz/idTheme/position).
-     * La position compte aussi les quiz désactivés : elle ne change pas quand un quiz est supprimé.
+     * Quiz actifs d'un thème, avec leur position.
      *
      * @param int $idTheme Identifiant du thème
-     * @return array Liste de ['quiz' => Quiz, 'position' => int, 'nbQuestions' => int]
+     * @return array Liste des quiz
      */
     private function quizActifsAvecPosition(int $idTheme): array
     {

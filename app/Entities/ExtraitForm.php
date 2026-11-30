@@ -5,9 +5,7 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- * Classe ExtraitForm
- * Représente le formulaire d'un extrait (administration de l'Espace Traçabilité)
- *
+ * Représente le formulaire d'un extrait
  *
  * @author Arthur
  * @since 2.0.0
@@ -16,7 +14,7 @@ use CodeIgniter\Entity\Entity;
 class ExtraitForm extends Entity
 {
     protected $attributes = [
-        'modifier' => null, // id de l'extrait en modification, null en ajout
+        'modifier' => null,
         'titre'    => '',
         'type'     => null,
         'contenu'  => '',

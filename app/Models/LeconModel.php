@@ -9,16 +9,6 @@ use CodeIgniter\Model;
 /**
  * Ce model représente la gestion des leçons de la table lecon
  *
- * À savoir :
- * - $returnType = Lecon::class : chaque leçon est renvoyée en objet Lecon ($lecon->titre),
- *   pas en tableau ($lecon['titre']).
- * - $allowedFields : seules ces colonnes peuvent être écrites par insert() / update().
- *   Une autre clé dans les données est ignorée sans erreur (ex. 'modifier' du formulaire).
- * - $useTimestamps : date_ajout et date_modif sont remplies automatiquement par CodeIgniter.
- * - Une leçon « supprimée » n'est pas effacée : elle passe à actif = 0 (voir AdminLeconController).
- * - Chaque méthode attrape les erreurs SQL (DatabaseException), les écrit dans les logs
- *   (writable/logs) et renvoie une valeur vide (null, [] ou false) au lieu de planter la page.
- *
  * @author Raphael BIERLAIRE
  * @since 1.0.0
  * @package Cyber4all
@@ -38,11 +28,11 @@ class LeconModel extends Model
     protected $updatedField  = 'date_modif';
 
     /**
-     * Récupère une leçon complète (toutes ses colonnes), active ou non.
+     * Récupère une leçon, active ou non.
      *
-     * @param int $idLecon Identifiant de la leçon à récupérer.
+     * @param int $idLecon Identifiant de la leçon.
      *
-     * @return Lecon|null La leçon, ou null si elle n'existe pas ou en cas d'erreur.
+     * @return Lecon|null La leçon ou null.
      *
      * @since 1.0.0
      * @author Raphael BIERLAIRE
@@ -58,20 +48,12 @@ class LeconModel extends Model
     }
 
     /**
-     * Leçons d'un thème, dans l'ordre de création (sommaire et navigation de la partie publique).
+     * Leçons d'un thème, dans l'ordre de création.
      *
-     * Seuls id, titre et actif sont chargés : le contenu (long) n'est pas utile pour un sommaire.
+     * @param int  $idTheme       Identifiant du thème.
+     * @param bool $avecInactives true pour inclure les leçons inactives.
      *
-     * Point important — $avecInactives :
-     * l'adresse publique d'une leçon est sa POSITION dans le thème (theme/2/3 = 3e leçon du thème 2).
-     * Si une leçon inactive était retirée de la liste, toutes les leçons suivantes changeraient
-     * de position, donc d'adresse (liens et favoris cassés). ThemeController demande donc les leçons
-     * AVEC les inactives pour calculer les positions, puis ignore les inactives à l'affichage.
-     *
-     * @param int  $idTheme       Identifiant du thème dont on veut les leçons.
-     * @param bool $avecInactives true : inclure les leçons inactives (calcul des positions).
-     *
-     * @return Lecon[] Leçons (id, titre, actif), vide si aucune leçon ou en cas d'erreur.
+     * @return Lecon[] Leçons du thème.
      *
      * @since 1.0.0
      * @author Raphael BIERLAIRE
@@ -79,8 +61,6 @@ class LeconModel extends Model
     public function getLeconsByTheme(int $idTheme, bool $avecInactives = false): array
     {
         try {
-            // La requête se construit en plusieurs instructions : select() et where() s'ajoutent
-            // sur le modèle, puis findAll() exécute le tout et remet le modèle à zéro.
             $this->select('id, titre, actif')
                 ->where('id_theme', $idTheme);
 
@@ -102,33 +82,17 @@ class LeconModel extends Model
     /**
      * Toutes les leçons pour la liste de l'administration, avec leur thème et leurs auteurs.
      *
-     * Chaque leçon reçoit en plus :
-     * - nom_theme         : nom du thème (JOIN sur la table theme)
-     * - user_auteur       : utilisateur qui l'a créée (objet, ou null)
-     * - user_modificateur : dernier utilisateur qui l'a modifiée (objet, ou null)
-     *
-     * Point difficile — les auteurs :
-     * les utilisateurs sont dans une AUTRE base de données que les leçons. Un JOIN SQL
-     * est donc impossible : on cherche l'auteur de chaque leçon avec UtilisateurModel
-     * (une requête par leçon). Pour la même raison, le tri par auteur ne peut pas être fait
-     * en SQL (ORDER BY) : il est fait en PHP, après le chargement, avec usort().
-     *
-     * Tris possibles ($tri) : titre, theme, auteur, date_ajout, date_modif.
-     * Sans tri : par thème, puis par ordre de création.
-     *
-     * @param int|null    $idTheme Identifiant du thème pour filtrer, null pour toutes les leçons.
-     * @param string|null $tri     Colonne de tri (voir ci-dessus), null pour l'ordre par défaut.
+     * @param int|null    $idTheme Thème à filtrer, null pour toutes les leçons.
+     * @param string|null $tri     Colonne de tri, null pour l'ordre par défaut.
      * @param string      $ordre   Sens du tri : asc ou desc.
-     * @return Lecon[] Tableau d'objets `Lecon`, vide en cas d'erreur.
+     * @return Lecon[] Liste des leçons.
      *
      * @since 1.0.0
      * @author Raphael BIERLAIRE
      */
     public function getAllLecons(?int $idTheme = null, ?string $tri = null, string $ordre = 'asc'): array
     {
-        // Clé reçue du contrôleur ($tri) → colonne SQL. Passer par ce tableau empêche
-        // d'insérer dans le ORDER BY un texte venu de l'URL (injection SQL).
-        // 'auteur' n'y est pas : ce tri se fait plus bas, en PHP.
+        // Colonnes autorisées pour le tri
         $colonnesTri = [
             'titre'      => 'lecon.titre',
             'theme'      => 'theme.nom',
@@ -142,20 +106,18 @@ class LeconModel extends Model
         }
 
         try {
-            // JOIN (interne) : une leçon dont le thème n'existe plus n'apparaît pas dans la liste
             $this->select('lecon.*, theme.nom AS nom_theme')
                 ->join('theme', 'theme.id = lecon.id_theme');
 
-            // Filtre facultatif : uniquement les leçons du thème choisi
+            // Filtre par thème
             if ($idTheme !== null) {
                 $this->where('lecon.id_theme', $idTheme);
             }
 
             if ($tri !== null && isset($colonnesTri[$tri])) {
-                // Tri demandé par la liste de l'administration
                 $this->orderBy($colonnesTri[$tri], $sens);
             } else {
-                // Ordre par défaut : par thème, puis par le champ id en ASC
+                // Ordre par défaut
                 $this->orderBy('lecon.id_theme', 'ASC')
                     ->orderBy('lecon.id', 'ASC');
             }
@@ -166,12 +128,10 @@ class LeconModel extends Model
             return [];
         }
 
-        // Utilisateurs dans une autre base : une recherche par leçon (pas de JOIN possible)
+        // Auteur et dernier modificateur de chaque leçon
         $utilisateurModel = new UtilisateurModel();
 
         foreach ($lecons as $lecon) {
-            // Auteur et dernier modificateur (null si absent ou introuvable).
-            // Les objets Lecon acceptent de nouvelles propriétés : elles sont lues par la vue adminLecons.php.
             $lecon->user_auteur = $lecon->id_auteur !== null
                 ? $utilisateurModel->getUtilisateurById((int) $lecon->id_auteur)
                 : null;
@@ -181,12 +141,7 @@ class LeconModel extends Model
                 : null;
         }
 
-        // Tri par auteur : le pseudo est dans une autre base, on trie donc en PHP.
-        // usort() compare les leçons deux par deux avec une fonction anonyme (sans nom) :
-        // elle renvoie un nombre négatif si $a passe avant $b, positif si $b passe avant $a, 0 si égalité.
-        // strcasecmp() compare deux textes sans tenir compte des majuscules.
-        // Inverser le signe (-$resultat) inverse l'ordre : c'est le tri décroissant.
-        // « use ($ordre) » rend la variable $ordre utilisable dans la fonction anonyme.
+        // Tri par auteur
         if ($tri === 'auteur') {
             usort($lecons, function ($a, $b) use ($ordre): int {
                 $resultat = strcasecmp((string) ($a->user_auteur->pseudo ?? ''), (string) ($b->user_auteur->pseudo ?? ''));
@@ -203,11 +158,11 @@ class LeconModel extends Model
     }
 
     /**
-     * Crée une nouvelle leçon (dates remplies automatiquement).
+     * Crée une nouvelle leçon.
      *
-     * @param array $data Données de la leçon (id_theme, titre, contenu, actif, id_auteur).
+     * @param array $data Données de la leçon.
      *
-     * @return int|false Identifiant de la leçon créée, ou false en cas d'erreur.
+     * @return int|false Identifiant de la leçon créée ou false.
      *
      * @since 1.0.0
      * @author Raphael BIERLAIRE
@@ -215,7 +170,6 @@ class LeconModel extends Model
     public function creerLecon(array $data): int|false
     {
         try {
-            // insert() renvoie l'id de la nouvelle ligne, ou false si l'insertion échoue
             $idLecon = $this->insert($data);
 
             return $idLecon === false ? false : (int) $idLecon;
@@ -226,13 +180,12 @@ class LeconModel extends Model
     }
 
     /**
-     * Modifie une leçon (date_modif remplie automatiquement).
-     * Sert aussi à la supprimer / réactiver : updateLecon(['actif' => 0], $id).
+     * Modifie une leçon (sert aussi à la supprimer ou la réactiver).
      *
-     * @param array $data    Colonnes à modifier (seules celles données changent).
-     * @param int   $idLecon Identifiant de la leçon à modifier.
+     * @param array $data    Colonnes à modifier.
+     * @param int   $idLecon Identifiant de la leçon.
      *
-     * @return bool Vrai si la modification a réussi, faux sinon.
+     * @return bool Vrai si la modification a réussi.
      *
      * @since 1.0.0
      * @author Raphael BIERLAIRE
@@ -252,7 +205,7 @@ class LeconModel extends Model
     }
 
     /**
-     * Identifiants des thèmes qui ont au moins une leçon active (menu « Comprendre les accès »).
+     * Identifiants des thèmes qui ont au moins une leçon active.
      *
      * @return int[]
      */

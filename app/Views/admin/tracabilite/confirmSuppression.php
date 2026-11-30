@@ -1,8 +1,6 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
- * Confirmation de suppression (remplace le confirm() JavaScript)
- * Vue en dur. Données prévues : $question.
+ * Confirmation de suppression d'une question (vue en dur)
  */
 ?>
 <div class="sio-admin sio-admin--formulaire">

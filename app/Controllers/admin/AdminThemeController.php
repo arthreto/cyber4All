@@ -51,7 +51,7 @@ class AdminThemeController extends AdminController
             $this->utilisateur = $utilisateur;
 
         } else {
-            throw PageNotFoundException::forPageNotFound('Accès refusé');
+            throw PageNotFoundException::forPageNotFound();
         }
     }
 

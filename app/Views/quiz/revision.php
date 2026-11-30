@@ -1,13 +1,6 @@
 <?php
 /**
- * Révision des erreurs - Espace compréhension SIO
- * Chaque question se valide seule, avec sa correction immédiate (public/js/quiz-revision.js).
- * Sans JavaScript : toutes les questions sont affichées, chacune avec son formulaire.
- *
- * Variables :
- * - $questions : questions ratées (ReponseModel::getErreurs())
- * - $idTheme   : thème filtré, null pour tous
- * - $sousTitre : texte sous le titre
+ * Révision des erreurs
  */
 $nbQuestions = count($questions);
 ?>
@@ -23,7 +16,7 @@ $nbQuestions = count($questions);
     <div class="quiz-revision__progression" data-revision-progression hidden>
         <div class="quiz-revision__compteur">
             <span>Question <span data-revision-courante>1</span> / <?= $nbQuestions ?></span>
-            <!-- Nombre de réponses justes / fausses, mis à jour par quiz-revision.js -->
+            <!-- Nombre de réponses justes / fausses -->
             <span class="quiz-revision__score">
                 <span class="quiz-revision__pastille quiz-revision__pastille--bonne">
                     <span aria-hidden="true">✓</span> <span data-revision-bonnes>0 juste</span>
@@ -89,7 +82,7 @@ $nbQuestions = count($questions);
                     </div>
                 </fieldset>
 
-                <!-- Correction affichée par quiz-revision.js après validation -->
+                <!-- Correction -->
                 <div class="quiz-correction" data-revision-correction aria-live="polite" hidden>
                     <p class="quiz-correction__resume">
                         <span aria-hidden="true" data-revision-icone></span>
@@ -113,7 +106,7 @@ $nbQuestions = count($questions);
         <?php endforeach; ?>
     </div>
 
-    <!-- Bilan affiché après la dernière question (rempli par quiz-revision.js) -->
+    <!-- Bilan après la dernière question -->
     <section class="quiz-bilan" data-revision-bilan aria-labelledby="bilan-titre" hidden>
         <div class="quiz-bilan__entete">
             <p class="quiz-bilan__surtitre">Révision terminée</p>
@@ -126,7 +119,7 @@ $nbQuestions = count($questions);
 
         <div class="quiz-bilan__actions">
             <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-bouton--secondaire">Retour à mes erreurs</a>
-            <!-- Recharge la révision : seules les erreurs restantes sont reproposées -->
+            <!-- Relance la révision -->
             <a href="<?= site_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . (int) $idTheme : '')) ?>"
                class="quiz-bouton" data-bilan-rejouer hidden>Retravailler les erreurs restantes <span aria-hidden="true">→</span></a>
         </div>
