@@ -51,9 +51,9 @@ class AdminLeconController extends AdminController
         // -1 pour tous les thèmes
         $themeSelect = get_int('id_theme', -1);
 
-        // Seules les colonnes triables (avec une phrase) sont acceptées
+        // Seules les colonnes triables sont acceptées
         $tri = $this->request->getGet('tri');
-        if (! is_string($tri) || ! isset($colonnes[$tri]['phrase'])) {
+        if (! in_array($tri, ['titre', 'auteur', 'date_ajout', 'date_modif'], true)) {
             $tri = null;
         }
 

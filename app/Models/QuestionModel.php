@@ -285,8 +285,6 @@ class QuestionModel extends Model
     /**
      * Supprime définitivement une question de la base.
      *
-     * Ses liaisons avec les quiz et les erreurs des élèves sont supprimées par la base (ON DELETE CASCADE).
-     *
      * @param int $idQuestion Identifiant de la question.
      * @return bool True si la suppression a réussi, false sinon.
      *

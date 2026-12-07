@@ -181,8 +181,6 @@ class AdminQuizController extends AdminController
     /**
      * Suppression définitive d'un quiz désactivé.
      *
-     * Ses liaisons avec les questions sont supprimées, les questions elles-mêmes sont gardées.
-     *
      * @param int $idQuiz Identifiant du quiz à supprimer
      * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz
      *

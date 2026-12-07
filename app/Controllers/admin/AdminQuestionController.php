@@ -198,9 +198,6 @@ class AdminQuestionController extends AdminController
     /**
      * Suppression définitive d'une question désactivée.
      *
-     * Ses liaisons avec les quiz et les erreurs des élèves sont supprimées avec elle,
-     * et son image est effacée si plus aucune question ne l'utilise.
-     *
      * @param int $idQuestion Identifiant de la question à supprimer
      * @return RedirectResponse Retour à la liste des questions
      *

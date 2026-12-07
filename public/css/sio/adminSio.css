@@ -178,7 +178,7 @@
     cursor: not-allowed;
 }
 
-/* Poubelle : supprime définitivement un élément désactivé (rouge plein, carré) */
+/* Poubelle : suppression définitive d'un élément désactivé */
 .sio-admin__btn-poubelle {
     display: inline-flex;
     align-items: center;

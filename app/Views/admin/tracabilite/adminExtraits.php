@@ -163,7 +163,7 @@ foreach ($pages as $p) {
                                         'url'    => 'floribondant/theme/extrait/reactiver/' . $extrait['id'],
                                         'raison' => $raisonsReactivation[(int) $extrait['id']] ?? null,
                                     ]) ?>
-                                    <!-- Supprimer définitivement l'extrait (ses questions sont gardées, sans extrait) -->
+                                    <!-- Supprimer définitivement l'extrait -->
                                     <?= view('admin/tracabilite/boutonSupprimer', [
                                         'url'           => 'floribondant/theme/extrait/supprimer/' . $extrait['id'],
                                         'libelle'       => (string) $extrait['titre'],

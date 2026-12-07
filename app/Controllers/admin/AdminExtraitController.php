@@ -317,8 +317,6 @@ class AdminExtraitController extends AdminController
     /**
      * Suppression définitive d'un extrait désactivé.
      *
-     * Les questions qui l'utilisent sont gardées et n'ont simplement plus d'extrait.
-     *
      * @param int $idExtrait Identifiant de l'extrait à supprimer
      * @return RedirectResponse Retour à la liste des extraits
      *

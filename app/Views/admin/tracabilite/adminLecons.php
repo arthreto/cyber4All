@@ -87,7 +87,7 @@ foreach ($pages as $p) {
                 <table class="mots-table__table">
                     <thead class="mots-table__header">
                     <tr class="mots-table__header-row">
-                        <!-- En-têtes (triables sauf si la colonne n'a pas d'adresse de tri) -->
+                        <!-- En-têtes triables -->
                         <?php foreach ($colonnes as $colonne): ?>
                             <?php if ($colonne['url'] === null): ?>
                                 <th scope="col" class="mots-table__header-cell"><?= $colonne['texte'] ?></th>

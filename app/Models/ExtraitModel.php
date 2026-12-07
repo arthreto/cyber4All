@@ -214,9 +214,6 @@ class ExtraitModel extends Model
     /**
      * Supprime définitivement un extrait de la base.
      *
-     * Les questions qui l'utilisent sont d'abord détachées (id_extrait = NULL),
-     * car la clé étrangère question.id_extrait bloque la suppression (RESTRICT).
-     *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return int|false Nombre de questions détachées, false en cas d'erreur.
      *
@@ -233,11 +230,6 @@ class ExtraitModel extends Model
             $nbDetachees = $this->db->affectedRows();
 
             $this->delete($idExtrait);
-
-            if ($this->db->transStatus() === false) {
-                $this->db->transRollback();
-                return false;
-            }
 
             $this->db->transCommit();
             return $nbDetachees;
