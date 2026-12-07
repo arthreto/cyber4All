@@ -93,7 +93,7 @@ class ExtraitModel extends Model
      *
      * @author Arthur
      */
-    public function getQuestionsDeExtrait(int $idExtrait): array
+    public function getQuestionsByExtrait(int $idExtrait): array
     {
         try {
             return $this->db->table('question')
@@ -157,11 +157,11 @@ class ExtraitModel extends Model
     /**
      * Modifie un extrait existant.
      *
-     * @param int $idExtrait Identifiant de l'extrait.
      * @param array $donnees Nouvelles données
+     * @param int $idExtrait Identifiant de l'extrait.
      * @return bool True si la modification a réussi, false sinon.
      */
-    public function updateExtrait(int $idExtrait, array $donnees): bool
+    public function updateExtrait(array $donnees, int $idExtrait): bool
     {
         try {
             return $this->update($idExtrait, $donnees);

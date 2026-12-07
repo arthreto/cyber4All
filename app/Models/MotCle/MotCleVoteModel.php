@@ -25,15 +25,15 @@ class MotCleVoteModel extends Model
      * Récupère tous les mots-clés votés par un utilisateur au cours de la semaine en cours.
      *
      * Cette méthode effectue une jointure entre les tables `mot_cle` et `vote` pour
-     * retourner tous les mots-clés sur lesquels l'utilisateur identifié par `$id_utilisateur`
+     * retourner tous les mots-clés sur lesquels l'utilisateur identifié par `$idUtilisateur`
      * a voté depuis le lundi de la semaine en cours.
      *
-     * @param int $id_utilisateur Identifiant de l'utilisateur.
+     * @param int $idUtilisateur Identifiant de l'utilisateur.
      * @return MotCle[] Tableau d'objets `MotCle`, ou vide si aucun vote trouvé.
      *
      * @since 1.0.0
      */
-    public function getAllMotCleVotesCetteSemaineByUtilisateurId(int $id_utilisateur): array
+    public function getAllMotCleVotesCetteSemaineByUtilisateurId(int $idUtilisateur): array
     {
         $debutSemaine = new \DateTime('monday this week');
         $debutSemaineStr = $debutSemaine->format('Y-m-d H:i:s');
@@ -41,7 +41,7 @@ class MotCleVoteModel extends Model
         try {
             return $this->select('mot_cle.*')
                 ->join('vote', 'vote.id_mot_cle = mot_cle.id', 'LEFT')
-                ->where('vote.id_utilisateur', $id_utilisateur)
+                ->where('vote.id_utilisateur', $idUtilisateur)
                 ->where('DATE(vote.date_vote) >=', $debutSemaineStr)
                 ->findAll();
         } catch (DatabaseException $e) {

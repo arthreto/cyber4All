@@ -26,7 +26,7 @@ class ReponseModel extends Model
      * @param array<int, bool>  $resultats     Résultat de chaque question
      * @return bool True si l'enregistrement a réussi, false sinon
      */
-    public function enregistrerResultats(int $idUtilisateur, array $resultats): bool
+    public function updateResultats(int $idUtilisateur, array $resultats): bool
     {
         if ($resultats === []) {
             return true;

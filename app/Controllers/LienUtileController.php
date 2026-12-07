@@ -22,7 +22,7 @@ class LienUtileController extends BaseController
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function insert()
+    public function ajouterLienUtile()
     {
         // Réservé aux administrateurs connectés
         $utilisateur = session()->get('utilisateur');
@@ -60,12 +60,12 @@ class LienUtileController extends BaseController
         //contrôle de validation des règles sur les données
         if ($validation->run($dataForm)) {
             $dataValide = $validation->getValidated();
-            $lien_utile = new LienUtile(
+            $lienUtile = new LienUtile(
                 $dataValide
             );
             //Verifier la connexion de l'utilisateur
-            $lien_utile_model = new LienUtileModel();
-            if ($lien_utile_model->ajoutLienUtile($lien_utile)) {
+            $lienUtile_model = new LienUtileModel();
+            if ($lienUtile_model->insertLienUtile($lienUtile)) {
                 //notice ajout de lien réussi
                 $data['noticeType'] = "SUCCES";
                 $data['noticeTitre'] = "Ajout de lien utile";

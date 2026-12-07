@@ -19,7 +19,7 @@ class AdminQuizController extends AdminController
 {
     protected QuizModel $quiz_model;
     protected QuestionModel $question_model;
-    protected QuizQuestionModel $quiz_question_model;
+    protected QuizQuestionModel $quizQuestion_model;
 
     public function __construct()
     {
@@ -27,7 +27,7 @@ class AdminQuizController extends AdminController
 
         $this->quiz_model = new QuizModel();
         $this->question_model = new QuestionModel();
-        $this->quiz_question_model = new QuizQuestionModel();
+        $this->quizQuestion_model = new QuizQuestionModel();
     }
 
     /**
@@ -142,7 +142,7 @@ class AdminQuizController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/admin_quiz', $data)
+            . view('admin/tracabilite/adminQuiz', $data)
             . view('footer');
     }
 
@@ -154,7 +154,7 @@ class AdminQuizController extends AdminController
      *
      * @author Arthur
      */
-    public function quizSupprimer(int $idQuiz)
+    public function supprimerQuiz(int $idQuiz)
     {
         // Suppression uniquement en POST
         if (! $this->request->is('post')) {
@@ -186,7 +186,7 @@ class AdminQuizController extends AdminController
      *
      * @author Raphael Bierlaire
      */
-    public function quizReactiver(int $idQuiz)
+    public function reactiverQuiz(int $idQuiz)
     {
         $raison = $this->raisonNonReactivable($idQuiz);
 
@@ -240,7 +240,7 @@ class AdminQuizController extends AdminController
             return 'son nombre de questions doit être entre 5 et 20 : modifiez-le.';
         }
 
-        $idsQuestions = $this->quiz_question_model->getIdsQuestionsByQuiz($idQuiz);
+        $idsQuestions = $this->quizQuestion_model->getIdsQuestionsByQuiz($idQuiz);
         $questions = [];
         if ($idsQuestions !== []) {
             $questions = $this->question_model
@@ -284,7 +284,7 @@ class AdminQuizController extends AdminController
      *
      * @author Arthur
      */
-    public function quizAjouter(?int $idQuizModif = null)
+    public function ajouterQuiz(?int $idQuizModif = null)
     {
         $form = new QuizForm();
 
@@ -297,7 +297,7 @@ class AdminQuizController extends AdminController
 
             $form->fill($quiz->toArray());
             $form->modifier = $idQuizModif;
-            $form->questions = $this->quiz_question_model->getIdsQuestionsByQuiz($idQuizModif);
+            $form->questions = $this->quizQuestion_model->getIdsQuestionsByQuiz($idQuizModif);
         }
 
         $errors = [];
@@ -446,7 +446,7 @@ class AdminQuizController extends AdminController
                 }
 
                 if ($idQuiz !== false
-                    && $this->quiz_question_model->updateLiaisonsQuiz($idQuiz, $form->questions)
+                    && $this->quizQuestion_model->updateLiaisonsQuiz($idQuiz, $form->questions)
                     && $db->transStatus()) {
                     $db->transCommit();
 
@@ -525,7 +525,7 @@ class AdminQuizController extends AdminController
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/form_quiz', $data)
+            . view('admin/tracabilite/formQuiz', $data)
             . view('footer');
     }
 }

@@ -34,7 +34,7 @@ class ConnexionController extends BaseController
 
     protected Session $session;
     protected ThemeModel $theme_model;
-    protected UtilisateurModel $utilisateurModel;
+    protected UtilisateurModel $utilisateur_model;
 
     protected array $rulesConnexion = [
         'identifiant' => [
@@ -97,7 +97,7 @@ class ConnexionController extends BaseController
      * @package Cyber4all
      *
      */
-    public function errorOnPage($page, $errorMessage, array $valeurs = []) {
+    public function afficherErreur($page, $errorMessage, array $valeurs = []) {
         log_message('warning', 'Erreurs de validation connexion d Id: ' . $errorMessage);
 
         $data = [
@@ -138,7 +138,7 @@ class ConnexionController extends BaseController
             ]);
         }
 
-        $this->utilisateurModel = new UtilisateurModel();
+        $this->utilisateur_model = new UtilisateurModel();
 
         $identifiant = $this->request->getPost('identifiant');
         $mdp = $this->request->getPost('mdp') ?? '';
@@ -152,12 +152,12 @@ class ConnexionController extends BaseController
             || (int) $cache->get($cleIp) >= self::MAX_ECHECS_IP) {
             log_message('warning', 'Connexion bloquée (trop de tentatives) depuis ' . $this->request->getIPAddress());
 
-            return $this->errorOnPage('connexion/connexion', 'Trop de tentatives de connexion. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minutes.', [
+            return $this->afficherErreur('connexion/connexion', 'Trop de tentatives de connexion. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minutes.', [
                 'identifiant' => (string) $identifiant,
             ]);
         }
 
-        $utilisateur = $this->utilisateurModel->verifierUtilisateur($identifiant, $mdp);
+        $utilisateur = $this->utilisateur_model->verifierUtilisateur($identifiant, $mdp);
         if(!isset($utilisateur)) {
             $echecsIdentifiant = (int) $cache->get($cleIdentifiant) + 1;
             $echecsIp = (int) $cache->get($cleIp) + 1;
@@ -170,7 +170,7 @@ class ConnexionController extends BaseController
                 ? 'Identifiant ou mot de passe incorrect. Il vous reste ' . $restants . ' essai' . ($restants > 1 ? 's' : '') . ' avant un blocage de ' . (self::DUREE_BLOCAGE / 60) . ' minutes.'
                 : 'Identifiant ou mot de passe incorrect. Trop de tentatives : réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minutes.';
 
-            return $this->errorOnPage('connexion/connexion', $message, [
+            return $this->afficherErreur('connexion/connexion', $message, [
                 'identifiant' => (string) $identifiant,
             ]);
         }
@@ -252,15 +252,15 @@ class ConnexionController extends BaseController
             return $this->afficherFormulaire('connexion/inscription', ['erreurs' => $erreurs] + $valeurs);
         }
 
-        $this->utilisateurModel = new UtilisateurModel();
+        $this->utilisateur_model = new UtilisateurModel();
 
-        if ($this->utilisateurModel->getUtilisateurParPseudo($identifiant)) {
+        if ($this->utilisateur_model->getUtilisateurByPseudo($identifiant)) {
             return $this->afficherFormulaire('connexion/inscription', [
                 'erreurs' => ['identifiant' => 'Cet identifiant est déjà utilisé'],
             ] + $valeurs);
         }
 
-        if ($email !== null && $this->utilisateurModel->adresseEmailExiste($email)) {
+        if ($email !== null && $this->utilisateur_model->adresseEmailExiste($email)) {
             return $this->afficherFormulaire('connexion/inscription', [
                 'erreurs' => ['email' => 'Cette adresse email est déjà utilisée'],
             ] + $valeurs);
@@ -269,16 +269,16 @@ class ConnexionController extends BaseController
         $utilisateur = Utilisateur::creer($identifiant, $mdp, 'contributeur', $email);
 
         if ($utilisateur === null) {
-            return $this->errorOnPage('connexion/inscription', 'Mot de passe invalide', $valeurs);
+            return $this->afficherErreur('connexion/inscription', 'Mot de passe invalide', $valeurs);
         }
 
-        $idCreerUtilisateur = $this->utilisateurModel->insertUtilisateur($utilisateur);
+        $idCreerUtilisateur = $this->utilisateur_model->insertUtilisateur($utilisateur);
 
         if (!$idCreerUtilisateur) {
-            return $this->errorOnPage('connexion/inscription', 'Impossible de créer le compte, réessayez ultérieurement', $valeurs);
+            return $this->afficherErreur('connexion/inscription', 'Impossible de créer le compte, réessayez ultérieurement', $valeurs);
         }
 
-        $dataUtilisateur = $this->utilisateurModel->getUtilisateurById($idCreerUtilisateur);
+        $dataUtilisateur = $this->utilisateur_model->getUtilisateurById($idCreerUtilisateur);
 
         // Nouvel identifiant de session à la connexion : l'ancien cookie ne vaut plus rien (protection contre la fixation de session)
         session()->regenerate(true);

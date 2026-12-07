@@ -147,7 +147,7 @@ class AdminExtraitController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/admin_extraits', $data)
+            . view('admin/tracabilite/adminExtraits', $data)
             . view('footer');
     }
 
@@ -159,7 +159,7 @@ class AdminExtraitController extends AdminController
      *
      * @author Arthur
      */
-    public function extraitAjouter(?int $idExtraitModif = null)
+    public function ajouterExtrait(?int $idExtraitModif = null)
     {
         $form = new ExtraitForm();
 
@@ -227,7 +227,7 @@ class AdminExtraitController extends AdminController
                 $estModification = ! empty($form->modifier);
 
                 if ($estModification) {
-                    $idExtrait = $this->extrait_model->updateExtrait((int) $form->modifier, $formData)
+                    $idExtrait = $this->extrait_model->updateExtrait($formData, (int) $form->modifier)
                         ? (int) $form->modifier
                         : false;
                 } else {
@@ -248,7 +248,7 @@ class AdminExtraitController extends AdminController
 
         $questions = [];
         if (! empty($form->modifier)) {
-            $questions = $this->extrait_model->getQuestionsDeExtrait((int) $form->modifier);
+            $questions = $this->extrait_model->getQuestionsByExtrait((int) $form->modifier);
         }
 
         $data = [
@@ -260,7 +260,7 @@ class AdminExtraitController extends AdminController
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/form_extrait', $data)
+            . view('admin/tracabilite/formExtrait', $data)
             . view('footer');
     }
 
@@ -272,7 +272,7 @@ class AdminExtraitController extends AdminController
      *
      * @author Arthur
      */
-    public function extraitSupprimer(int $idExtrait)
+    public function supprimerExtrait(int $idExtrait)
     {
         if (! $this->request->is('post')) {
             return redirect()->to(base_url('floribondant/theme/extrait'));
@@ -322,7 +322,7 @@ class AdminExtraitController extends AdminController
      *
      * @author Raphael Bierlaire
      */
-    public function extraitReactiver(int $idExtrait)
+    public function reactiverExtrait(int $idExtrait)
     {
         $raison = $this->raisonNonReactivable($idExtrait);
 

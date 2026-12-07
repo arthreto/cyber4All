@@ -183,7 +183,7 @@ foreach ($pages as $p) {
                                         <?= form_close() ?>
                                     <?php else: ?>
                                         <!-- Réactiver la question -->
-                                        <?= view('admin/tracabilite/bouton_reactiver', [
+                                        <?= view('admin/tracabilite/boutonReactiver', [
                                             'url'    => 'floribondant/theme/questions/reactiver/' . $question['id'],
                                             'raison' => $raisonsReactivation[(int) $question['id']] ?? null,
                                         ]) ?>

@@ -1,17 +1,17 @@
 <?php
 /**
- * Liste des quiz
+ * Liste des extraits
  *
  * @author Arthur
  */
-// Liens du filtre par thème et de la pagination
-$liensThemes = [];
-foreach ($filtreThemes as $lien) {
+// Liens du filtre par type et de la pagination
+$liensTypes = [];
+foreach ($filtreTypes as $lien) {
     $attributs = ['class' => 'sio-admin__theme-lien'];
     if ($lien['actif']) {
         $attributs['aria-current'] = 'true';
     }
-    $liensThemes[] = anchor($lien['url'], esc($lien['nom']), $attributs);
+    $liensTypes[] = anchor($lien['url'], esc($lien['nom']), $attributs);
 }
 
 $liensPages = [];
@@ -23,7 +23,6 @@ foreach ($pages as $p) {
     }
 }
 ?>
-
 
 <div class="sio-admin__section">
 
@@ -39,34 +38,34 @@ foreach ($pages as $p) {
         </div>
     <?php endif; ?>
 
-    <!-- Nombre de quiz, filtre par thème et bouton d'ajout -->
+    <!-- Nombre d'extraits, filtre par type et bouton d'ajout -->
     <div class="sio-admin__barre-liste">
         <h2 class="sio-admin__titre sio-admin__titre--section">
-            <?php if ($totalQuiz === 0): ?>
-                Aucun quiz
+            <?php if ($totalExtraits === 0): ?>
+                Aucun extrait
             <?php else: ?>
-                <?= $totalQuiz ?> quiz
+                <?= $totalExtraits ?> extrait<?= $totalExtraits > 1 ? 's' : '' ?>
             <?php endif; ?>
         </h2>
 
-        <nav class="sio-admin__themes" aria-label="Filtrer les quiz par thème">
-            <span class="sio-admin__themes-titre">Thème</span>
-            <?= ul($liensThemes, ['class' => 'sio-admin__themes-liste']) ?>
+        <nav class="sio-admin__themes" aria-label="Filtrer les extraits par type">
+            <span class="sio-admin__themes-titre">Type</span>
+            <?= ul($liensTypes, ['class' => 'sio-admin__themes-liste']) ?>
         </nav>
 
-        <?= anchor('floribondant/theme/quiz/ajouter', 'Ajouter un quiz', ['class' => 'glossary-form__trigger']) ?>
+        <?= anchor('floribondant/theme/extrait/ajouter', 'Ajouter un extrait', ['class' => 'glossary-form__trigger']) ?>
     </div>
 
-    <?php if ($totalQuiz === 0): ?>
+    <?php if ($totalExtraits === 0): ?>
 
-        <!-- Aucun quiz à afficher -->
+        <!-- Aucun extrait à afficher -->
         <div class="sio-admin__vide">
-            <?php if ($themeSelect > 0): ?>
-                <p>Ce thème n'a encore aucun quiz.</p>
+            <?php if ($typeSelect !== null): ?>
+                <p>Aucun extrait de type « <?= esc($typesExtrait[$typeSelect]) ?> » pour l'instant.</p>
             <?php else: ?>
-                <p>Aucun quiz n'a encore été créé.</p>
+                <p>Aucun extrait n'a encore été créé.</p>
             <?php endif; ?>
-            <?= anchor('floribondant/theme/quiz/ajouter', 'Ajouter un quiz', ['class' => 'sio-admin__btn-secondaire']) ?>
+            <?= anchor('floribondant/theme/extrait/ajouter', 'Ajouter un extrait', ['class' => 'sio-admin__btn-secondaire']) ?>
         </div>
 
     <?php else: ?>
@@ -79,7 +78,7 @@ foreach ($pages as $p) {
             </p>
         <?php endif; ?>
 
-        <!-- Tableau des quiz -->
+        <!-- Tableau des extraits -->
         <div class="mots-table">
             <div class="mots-table__wrapper">
                 <table class="mots-table__table">
@@ -99,38 +98,47 @@ foreach ($pages as $p) {
                     </tr>
                     </thead>
                     <tbody class="mots-table__body">
-                    <?php foreach ($quizList as $quiz): ?>
+                    <?php foreach ($extraitList as $extrait): ?>
                         <?php
-                        $urlModifier = 'floribondant/theme/quiz/modifier/' . $quiz['id'];
-                        $nbQuestions = (int) $quiz['nb_questions'];
-                        $nbPrevu = (int) ($quiz['nb_prevu'] ?? 0);
+                        $urlModifier = 'floribondant/theme/extrait/modifier/' . $extrait['id'];
+                        $nbQuestions = (int) $extrait['nb_questions'];
 
-                        $estActif = (int) ($quiz['actif'] ?? 1) === 1;
-                        ?>
-                        <?php
+                        // Extrait supprimé (désactivé)
+                        $estActif = (int) ($extrait['actif'] ?? 1) === 1;
+
                         $classesLigne = 'mots-table__body-row';
                         if (! $estActif) {
                             $classesLigne .= ' sio-admin__ligne--inactive';
                         }
-                        if ((int) $quiz['id'] === $idNouveau) {
+                        if ((int) $extrait['id'] === $idNouveau) {
                             $classesLigne .= ' sio-admin__ligne--nouvelle';
                         }
+
+                        // Message de confirmation de la suppression
+                        $confirmation = 'Supprimer l\'extrait « ' . $extrait['titre'] . ' » ?';
+                        if ($nbQuestions > 0) {
+                            $confirmation .= ' Les ' . $nbQuestions . ' question(s) qui l\'utilisent seront désactivées, et les quiz qui n\'ont plus assez de questions aussi.';
+                        }
+                        $confirmation .= ' Vous pourrez le réactiver depuis cette liste.';
+                        $confirmation = esc($confirmation, 'js');
                         ?>
                         <tr class="<?= $classesLigne ?>">
                             <td class="mots-table__cell">
-                                <?= anchor($urlModifier, esc($quiz['titre']), ['class' => 'mots-table__link']) ?>
+                                <?= anchor($urlModifier, esc($extrait['titre']), ['class' => 'mots-table__link']) ?>
+                                <?php if (! $estActif): ?>
+                                    <span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>
+                                <?php endif; ?>
                             </td>
                             <td class="mots-table__cell">
-                                <span class="sio-admin__badge"><?= esc($quiz['theme_nom'] ?? '--') ?></span>
+                                <span class="sio-admin__badge"><?= esc($typesExtrait[$extrait['type']] ?? $extrait['type']) ?></span>
+                            </td>
+                            <td class="mots-table__cell">
+                                <!-- Début du contenu -->
+                                <code class="sio-admin__extrait-debut" title="<?= esc((string) $extrait['contenu'], 'attr') ?>"><?= esc($extrait['debut']) ?></code>
                             </td>
                             <td class="mots-table__cell">
                                 <?php if ($nbQuestions === 0): ?>
-                                    <!-- Quiz vide -->
-                                    <span class="sio-admin__badge sio-admin__badge--faux">Aucune question</span>
-                                <?php elseif ($nbPrevu > 0 && $nbQuestions !== $nbPrevu): ?>
-                                    <!-- Quiz incomplet -->
-                                    <?= $nbQuestions ?> / <?= $nbPrevu ?> questions
-                                    <span class="sio-admin__badge sio-admin__badge--faux" title="Une question du quiz a été supprimée : modifiez le quiz pour la remplacer.">Incomplet</span>
+                                    <span class="mots-table__author--na">Aucune</span>
                                 <?php elseif ($nbQuestions === 1): ?>
                                     1 question
                                 <?php else: ?>
@@ -138,31 +146,23 @@ foreach ($pages as $p) {
                                 <?php endif; ?>
                             </td>
                             <td class="mots-table__cell">
-                                <?php if ($estActif): ?>
-                                    Oui
-                                <?php else: ?>
-                                    <span class="mots-table__author--na">Non</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="mots-table__cell">
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor($urlModifier, 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver le quiz -->
+                                    <!-- Supprimer = désactiver l'extrait -->
                                     <?php if ($estActif): ?>
-                                        <?= form_open('floribondant/theme/quiz/supprimer/' . $quiz['id'], [
-                                            'class'    => 'mots-table__delete-form',
-                                            'onsubmit' => "return confirm('Supprimer le quiz « " . esc($quiz['titre'], 'js') . " » ? Il ne sera plus proposé sur la page des quiz. Vous pourrez le réactiver depuis cette liste.');",
-                                        ]) ?>
-                                        <?= form_hidden('id_quiz', (string) $quiz['id']) ?>
-                                        <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
-                                        <?= form_close() ?>
+                                    <?= form_open('floribondant/theme/extrait/supprimer/' . $extrait['id'], [
+                                        'class'    => 'mots-table__delete-form',
+                                        'onsubmit' => 'return confirm(\'' . $confirmation . '\');',
+                                    ]) ?>
+                                    <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
+                                    <?= form_close() ?>
                                     <?php else: ?>
-                                        <!-- Réactiver le quiz -->
-                                        <?= view('admin/tracabilite/bouton_reactiver', [
-                                            'url'    => 'floribondant/theme/quiz/reactiver/' . $quiz['id'],
-                                            'raison' => $raisonsReactivation[(int) $quiz['id']] ?? null,
-                                        ]) ?>
+                                    <!-- Réactiver l'extrait -->
+                                    <?= view('admin/tracabilite/boutonReactiver', [
+                                        'url'    => 'floribondant/theme/extrait/reactiver/' . $extrait['id'],
+                                        'raison' => $raisonsReactivation[(int) $extrait['id']] ?? null,
+                                    ]) ?>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -174,7 +174,7 @@ foreach ($pages as $p) {
 
             <!-- Pagination -->
             <?php if (count($liensPages) > 1): ?>
-                <nav class="pagination" aria-label="Pages de la liste des quiz">
+                <nav class="pagination" aria-label="Pages de la liste des extraits">
                     <?= ul($liensPages) ?>
                 </nav>
             <?php endif; ?>
@@ -183,4 +183,5 @@ foreach ($pages as $p) {
     <?php endif; ?>
 
 </div>
+
 

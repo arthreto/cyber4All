@@ -81,7 +81,7 @@ class CategorieModel extends Model
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function updateCategorieByID(Categorie $categorie): bool
+    public function updateCategorieById(Categorie $categorie): bool
     {
         try {
             $data = [
@@ -90,7 +90,7 @@ class CategorieModel extends Model
             ];
             return $this->update($categorie->id, $data);
         } catch (DatabaseException $e) {
-            log_message('error', 'updateCategorieByID : {exception}', ['exception' => $e]);
+            log_message('error', 'updateCategorieById : {exception}', ['exception' => $e]);
             return false;
         }
     }
@@ -161,7 +161,7 @@ class CategorieModel extends Model
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function getCategoriesMotcle(int $id): array
+    public function getCategoriesByMotId(int $id): array
     {
         try {
             $results = $this
@@ -179,7 +179,7 @@ class CategorieModel extends Model
             }
             return $categories;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getCategoriesMotcle : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur getCategoriesByMotId : {exception}", ['exception' => $e]);
             return [];
         }
     }
@@ -190,17 +190,17 @@ class CategorieModel extends Model
      *
      * Cette méthode effectue une jointure entre la table `categories` et la table
      * pivot `mot_cle_categorie` pour obtenir toutes les catégories liées aux mots-clés
-     * dont les identifiants sont fournis dans le tableau `$motIds`. Les résultats
+     * dont les identifiants sont fournis dans le tableau `$idsMots`. Les résultats
      * sont triés par le nom de la catégorie. En cas d'erreur lors de la requête,
      * un message d'erreur est logué et un tableau vide est retourné.
      *
-     * @param int[] $motIds Tableau d'identifiants des mots-clés.
+     * @param int[] $idsMots Tableau d'identifiants des mots-clés.
      * @return array Tableau d'objets contenant `id_mot_cle`, `id` et `nom` des catégories.
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function getCategoriesByMotIds(array $motIds): array
+    public function getCategoriesByMotIds(array $idsMots): array
     {
         try {
             return $this->select('
@@ -209,7 +209,7 @@ class CategorieModel extends Model
                 categories.nom
             ')
                 ->join('mot_cle_categorie', 'categories.id = mot_cle_categorie.id_categorie', 'inner')
-                ->whereIn('mot_cle_categorie.id_mot_cle', $motIds)
+                ->whereIn('mot_cle_categorie.id_mot_cle', $idsMots)
                 ->orderBy('categories.nom')
                 ->findAll();
         } catch (DatabaseException $e) {

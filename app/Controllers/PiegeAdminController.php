@@ -46,13 +46,13 @@ class PiegeAdminController extends BaseController
             $this->noter('Page ' . current_url(true)->getPath());
             sleep(2);
 
-            return $this->afficher('piege/tableau_admin', ['utilisateurs' => self::UTILISATEURS]);
+            return $this->afficher('piege/tableauAdmin', ['utilisateurs' => self::UTILISATEURS]);
         }
 
         if (! $this->request->is('post')) {
             $this->noter('Visite ' . current_url(true)->getPath());
 
-            return $this->afficher('piege/connexion_admin', ['erreur' => null, 'erreurSql' => null]);
+            return $this->afficher('piege/connexionAdmin', ['erreur' => null, 'erreurSql' => null]);
         }
 
         $identifiant = $this->request->getPost('identifiant');
@@ -83,7 +83,7 @@ class PiegeAdminController extends BaseController
         if (str_contains($identifiant . $mdp, "'")) {
             $this->noter('Essai d\'injection SQL | ' . $saisie);
 
-            return $this->afficher('piege/connexion_admin', [
+            return $this->afficher('piege/connexionAdmin', [
                 'erreur' => null,
                 'erreurSql' => "Error Number: 1064\n\nYou have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '"
                     . $mdp . "' LIMIT 1' at line 1\n\nSELECT * FROM `utilisateur` WHERE `pseudo` = '" . $identifiant . "' AND `mdp` = '" . $mdp . "' LIMIT 1",
@@ -92,7 +92,7 @@ class PiegeAdminController extends BaseController
 
         $this->noter('Échec n°' . $echecs . ' | ' . $saisie);
 
-        return $this->afficher('piege/connexion_admin', ['erreur' => 'Identifiant ou mot de passe incorrect.', 'erreurSql' => null]);
+        return $this->afficher('piege/connexionAdmin', ['erreur' => 'Identifiant ou mot de passe incorrect.', 'erreurSql' => null]);
     }
 
     /**

@@ -73,9 +73,9 @@ class AccueilController extends BaseController
         return view('header', $data)
             . view('notice')
             . view('recherche')
-            . view('home/carrousel_mots')
+            . view('home/carrouselMots')
             . view('home/topMots')
-            . view('home/lien_utile')
+            . view('home/lienUtile')
             . view('footer');
     }
 }

@@ -21,7 +21,7 @@ class AdminQuestionController extends AdminController
 {
     protected QuizModel $quiz_model;
     protected QuestionModel $question_model;
-    protected QuizQuestionModel $quiz_question_model;
+    protected QuizQuestionModel $quizQuestion_model;
     protected ExtraitModel $extrait_model;
 
     public function __construct()
@@ -30,7 +30,7 @@ class AdminQuestionController extends AdminController
 
         $this->quiz_model = new QuizModel();
         $this->question_model = new QuestionModel();
-        $this->quiz_question_model = new QuizQuestionModel();
+        $this->quizQuestion_model = new QuizQuestionModel();
         $this->extrait_model = new ExtraitModel();
     }
 
@@ -66,7 +66,7 @@ class AdminQuestionController extends AdminController
         }
 
         if ($themeSelect > 0) {
-            $questions = $this->question_model->getQuestionsDuTheme($themeSelect);
+            $questions = $this->question_model->getQuestionsByTheme($themeSelect);
         } else {
             $questions = $this->question_model->getAllQuestions();
         }
@@ -150,7 +150,7 @@ class AdminQuestionController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/admin_questions', $data)
+            . view('admin/tracabilite/adminQuestions', $data)
             . view('footer');
     }
 
@@ -162,7 +162,7 @@ class AdminQuestionController extends AdminController
      *
      * @author Arthur
      */
-    public function questionSupprimer(int $idQuestion)
+    public function supprimerQuestion(int $idQuestion)
     {
         // Suppression uniquement en POST
         if (! $this->request->is('post')) {
@@ -183,8 +183,8 @@ class AdminQuestionController extends AdminController
         }
 
         // Désactive les quiz devenus incomplets
-        $quizDesactives = $this->quiz_question_model->desactiverQuizIncomplets(
-            $this->quiz_question_model->getIdsQuizByQuestion($idQuestion)
+        $quizDesactives = $this->quizQuestion_model->desactiverQuizIncomplets(
+            $this->quizQuestion_model->getIdsQuizByQuestion($idQuestion)
         );
 
         helper('text');
@@ -203,7 +203,7 @@ class AdminQuestionController extends AdminController
      *
      * @author Raphael Bierlaire
      */
-    public function questionReactiver(int $idQuestion)
+    public function reactiverQuestion(int $idQuestion)
     {
         $raison = $this->raisonNonReactivable($idQuestion);
 
@@ -302,7 +302,7 @@ class AdminQuestionController extends AdminController
      *
      * @author Arthur
      */
-    public function questionAjouter(?int $idQuestionModif = null)
+    public function ajouterQuestion(?int $idQuestionModif = null)
     {
         // Par modal ?
         $modal = $this->request->getGet('modal') === '1';
@@ -348,7 +348,7 @@ class AdminQuestionController extends AdminController
                         $form->extrait_mode = 'aucun';
                     }
 
-                    $form->quiz = $this->quiz_question_model->getIdsQuizByQuestion($idQuestionModif);
+                    $form->quiz = $this->quizQuestion_model->getIdsQuizByQuestion($idQuestionModif);
                 }
             }
         }
@@ -529,7 +529,7 @@ class AdminQuestionController extends AdminController
                 // Quiz cochés du thème de la question
                 if ($idTheme > 0) {
                     $idsQuizTheme = [];
-                    foreach (array_column($this->quiz_model->getAllQuizCategoryById($idTheme), 'id') as $idQuiz) {
+                    foreach (array_column($this->quiz_model->getAllQuizByTheme($idTheme), 'id') as $idQuiz) {
                         $idsQuizTheme[] = $idQuiz;
                     }
 
@@ -542,7 +542,7 @@ class AdminQuestionController extends AdminController
 
                 // Refus des quiz déjà complets
                 if (! isset($errors['quiz'])) {
-                    $quizComplets = $this->quiz_question_model->getQuizComplets(
+                    $quizComplets = $this->quizQuestion_model->getQuizComplets(
                         empty($form->modifier) ? null : $form->modifier,
                         $form->quiz
                     );
@@ -586,7 +586,7 @@ class AdminQuestionController extends AdminController
 
                     // Quiz de la question avant l'enregistrement
                     $quizAvant = $estModification
-                        ? $this->quiz_question_model->getIdsQuizByQuestion((int) $form->modifier)
+                        ? $this->quizQuestion_model->getIdsQuizByQuestion((int) $form->modifier)
                         : [];
 
                     if ($idExtrait !== false) {
@@ -602,7 +602,7 @@ class AdminQuestionController extends AdminController
                     }
 
                     if ($idQuestion !== false
-                        && $this->quiz_question_model->updateLiaisons($idQuestion, $form->quiz)) {
+                        && $this->quizQuestion_model->updateLiaisons($idQuestion, $form->quiz)) {
                         $db->transCommit();
                         $this->session->remove('questionForm');
 
@@ -611,14 +611,14 @@ class AdminQuestionController extends AdminController
                         }
 
                         // Désactive les quiz devenus incomplets
-                        $quizDesactives = $this->quiz_question_model->desactiverQuizIncomplets(
+                        $quizDesactives = $this->quizQuestion_model->desactiverQuizIncomplets(
                             array_merge($quizAvant, $form->quiz)
                         );
 
 
                         if ($modal) {
-                            return view('admin/tracabilite/modal_debut')
-                                . view('admin/tracabilite/question_enregistree', [
+                            return view('admin/tracabilite/modalDebut')
+                                . view('admin/tracabilite/questionEnregistree', [
                                     'question' => [
                                         'id'            => $idQuestion,
                                         'libelle'       => $formData['libelle'],
@@ -627,7 +627,7 @@ class AdminQuestionController extends AdminController
                                         'quiz'          => array_map('intval', $form->quiz),
                                     ],
                                 ])
-                                . view('admin/tracabilite/modal_fin');
+                                . view('admin/tracabilite/modalFin');
                         }
 
                         return redirect()->to(base_url('floribondant/theme'))
@@ -672,7 +672,7 @@ class AdminQuestionController extends AdminController
             ];
 
 
-            foreach ($this->quiz_model->getAllQuizCategoryById((int) $theme->id) as $quiz) {
+            foreach ($this->quiz_model->getAllQuizByTheme((int) $theme->id) as $quiz) {
                 $bloc['quiz'][] = [
                     'id'    => $quiz->id,
                     'titre' => $quiz->titre,
@@ -722,14 +722,14 @@ class AdminQuestionController extends AdminController
         ];
 
         if ($modal) {
-            return view('admin/tracabilite/modal_debut')
-                . view('admin/tracabilite/form_question', $data)
-                . view('admin/tracabilite/modal_fin');
+            return view('admin/tracabilite/modalDebut')
+                . view('admin/tracabilite/formQuestion', $data)
+                . view('admin/tracabilite/modalFin');
         }
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/form_question', $data)
+            . view('admin/tracabilite/formQuestion', $data)
             . view('footer');
     }
 

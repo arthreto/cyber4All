@@ -129,15 +129,15 @@ class LeconModel extends Model
         }
 
         // Auteur et dernier modificateur de chaque leçon
-        $utilisateurModel = new UtilisateurModel();
+        $utilisateur_model = new UtilisateurModel();
 
         foreach ($lecons as $lecon) {
             $lecon->user_auteur = $lecon->id_auteur !== null
-                ? $utilisateurModel->getUtilisateurById((int) $lecon->id_auteur)
+                ? $utilisateur_model->getUtilisateurById((int) $lecon->id_auteur)
                 : null;
 
             $lecon->user_modificateur = $lecon->id_auteur_modif !== null
-                ? $utilisateurModel->getUtilisateurById((int) $lecon->id_auteur_modif)
+                ? $utilisateur_model->getUtilisateurById((int) $lecon->id_auteur_modif)
                 : null;
         }
 

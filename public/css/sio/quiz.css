@@ -1,6 +1,6 @@
 /* ==========================================
    Espace compréhension SIO - Sélection des quiz Vrai / Faux
-   Vue : app/Views/quiz/selection_quiz.php
+   Vue : app/Views/quiz/selectionQuiz.php
    Utilise uniquement les variables de base/colors.css
    ========================================== */
 
@@ -780,7 +780,7 @@
     display: none;
 }
 
-/* Thème sans quiz actif (selection_quiz.php) */
+/* Thème sans quiz actif (selectionQuiz.php) */
 .quiz-liste__vide {
     color: var(--text-secondary);
 }

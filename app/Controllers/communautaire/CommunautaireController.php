@@ -79,7 +79,7 @@ class CommunautaireController extends BaseController
             $this->session->get('utilisateur')->id);
 
         $data = [
-            'DataCommunautaire' => $this->setDataCommunautaire($mots),
+            'DataCommunautaire' => $this->preparerDonneesCommunautaire($mots),
             'themeList' => $this->theme_model->getAllThemes(),
         ];
 
@@ -95,7 +95,7 @@ class CommunautaireController extends BaseController
         $file = $this->request->getFile('nouvImage');
         $hasImage = $file && $file->isValid();
 
-        $data['categoriesOptions'] = $this->getCategoriesOptions();
+        $data['categoriesOptions'] = $this->optionsCategories();
         $data['themeList'] = $this->theme_model->getAllThemes();
 
         // Validation des champs
@@ -154,7 +154,7 @@ class CommunautaireController extends BaseController
                     }
 
                     // Gestion de l'image
-                    $imageAdded = $hasImage ? $this->processImageUpload($idMotCle) : false;
+                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : false;
 
                     $details = '';
                     $details .= $imageAdded ? "L'image a été ajoutée. " : "Aucune image ajoutée. ";
@@ -248,9 +248,9 @@ class CommunautaireController extends BaseController
         $motCle = $this->motCle_model->getMotCleById($idMotCle);
         $data['motCle'] = $motCle;
         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-        $data['categoriesOptions'] = $this->getCategoriesOptions();
+        $data['categoriesOptions'] = $this->optionsCategories();
         $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
-        $data['nbSignalements'] = $this->motCle_model->getNbSignalementsMot($idMotCle);
+        $data['nbSignalements'] = $this->motCle_model->getNbSignalementsByMotId($idMotCle);
 
 
         // Pré-cochage des catégories déjà liées
@@ -318,7 +318,7 @@ class CommunautaireController extends BaseController
                 // Gestion de l'image
                 $imageAdded = true;
                 if ($hasImage) {
-                    $imageAdded = $this->processImageUpload($idMotCle);
+                    $imageAdded = $this->traiterUploadImage($idMotCle);
                     $hasChanges = true;
                 }
 
@@ -367,7 +367,7 @@ class CommunautaireController extends BaseController
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    private function setDataCommunautaire(array $mots): array
+    private function preparerDonneesCommunautaire(array $mots): array
     {
         // Vérification de la session et du role de l'utilisateur
         if ($this->session->has('utilisateur')
@@ -408,14 +408,14 @@ class CommunautaireController extends BaseController
     }
 
     /**
-     * processImageUpload permet de traiter l'upload d'une image
-     * @param int $idMotcle id du MotCle associé à l'image
+     * traiterUploadImage permet de traiter l'upload d'une image
+     * @param int $idMotCle id du MotCle associé à l'image
      * @return bool
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    private function processImageUpload(int $idMotcle): bool
+    private function traiterUploadImage(int $idMotCle): bool
     {
         $file = $this->request->getFile('nouvImage');
 
@@ -447,7 +447,7 @@ class CommunautaireController extends BaseController
             log_message('debug', 'File moved successfully: {name}', ['name' => $newName]);
 
             $imageEntity = new Image([
-                'mot_id' => $idMotcle,
+                'mot_id' => $idMotCle,
                 'image' => $newName,
                 'alt' => $this->request->getPost('nouvAlt') ?? '',
                 'legend' => $this->request->getPost('nouvLegend') ?? ''
@@ -465,7 +465,7 @@ class CommunautaireController extends BaseController
         }
     }
 
-    private function getCategoriesOptions()
+    private function optionsCategories()
     {
         $categories = $this->categorie_model->getAllCategories();
         $categoriesOptions = [];

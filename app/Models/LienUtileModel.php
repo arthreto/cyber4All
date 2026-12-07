@@ -59,12 +59,12 @@ class LienUtileModel extends Model
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function modifierLienUtile(LienUtile $lienUtile): bool
+    public function updateLienUtile(LienUtile $lienUtile): bool
     {
         try {
             return $this->update($lienUtile->id, $lienUtile);
         } catch (\ReflectionException $e) {
-            log_message('error', 'modifierLienUtile : {exception}', ['exception' => $e]);
+            log_message('error', 'updateLienUtile : {exception}', ['exception' => $e]);
             return false;
         }
     }
@@ -84,13 +84,13 @@ class LienUtileModel extends Model
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function ajoutLienUtile(LienUtile $lienUtile): int|bool
+    public function insertLienUtile(LienUtile $lienUtile): int|bool
     {
         try {
             // requête
             return $this->insert($lienUtile);
         } catch (\ReflectionException $e) {
-            log_message('error', 'ajoutLienUtile : {exception}', ['exception' => $e]);
+            log_message('error', 'insertLienUtile : {exception}', ['exception' => $e]);
             return false;
         }
     }
@@ -110,13 +110,13 @@ class LienUtileModel extends Model
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function supprimerLienUtile(LienUtile $lienUtile): int|bool
+    public function deleteLienUtile(LienUtile $lienUtile): int|bool
     {
         try {
             // requête
             return $this->delete($lienUtile->id);
         } catch (DatabaseException $e) {
-            log_message('error', 'supprimerLienUtile : {exception}', ['exception' => $e]);
+            log_message('error', 'deleteLienUtile : {exception}', ['exception' => $e]);
             return false;
         }
     }

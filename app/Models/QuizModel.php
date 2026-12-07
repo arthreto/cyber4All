@@ -25,12 +25,12 @@ class QuizModel extends Model
     /**
      * Récupère tout les quiz de la base de données triées par ordre alphabétique.
      *
-     * @return Categorie[] Liste des quiz.
+     * @return Quiz[] Liste des quiz.
      *
      * @since 1.0.0
      * @author Arthur
      */
-    public function getAllQuizCategory(): array
+    public function getAllQuiz(): array
     {
         try {
             return $this->orderBy('titre', 'ASC')->findAll();
@@ -49,7 +49,7 @@ class QuizModel extends Model
      * @param bool $actifsSeulement true pour les quiz actifs seulement
      * @return array Liste des quiz
      */
-    public function getAllQuizCategoryById(int $id, bool $actifsSeulement = false): array
+    public function getAllQuizByTheme(int $id, bool $actifsSeulement = false): array
     {
         try {
             $this->where('id_theme', $id);
@@ -112,18 +112,18 @@ class QuizModel extends Model
     /**
      * Récupère un quiz selon sa position dans une catégorie.
      *
-     * @param int $themeId Identifiant du thème
+     * @param int $idTheme Identifiant du thème
      * @param int $position Position du quiz dans la catégorie
      *
      * @return object|null Quiz correspondant ou null
      */
-    public function getQuizByPosition(int $themeId, int $position)
+    public function getQuizByPosition(int $idTheme, int $position)
     {
         if ($position < 1) {
             return null;
         }
 
-        return $this->where('id_theme', $themeId)
+        return $this->where('id_theme', $idTheme)
             ->orderBy('id', 'ASC')
             ->findAll()[$position - 1] ?? null;
     }

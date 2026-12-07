@@ -17,7 +17,7 @@ if (session()->has('utilisateur')):
     $utilisateur = session()->get('utilisateur');
 
     if ($utilisateur->role === "contributeur"):
-        echo view('signalement/modal_signalement');
+        echo view('signalement/modalSignalement');
     endif;
 endif;
 ?>
@@ -168,13 +168,13 @@ endif;
                                     </h3>
                                     <?php if (isset($utilisateur) && $utilisateur->role === "contributeur"): ?>
                                         <!-- Formulaire de vote -->
-                                        <?= view('vote/form_vote', [
+                                        <?= view('vote/formVote', [
                                                 'mot' => $mot,
                                                 'tab_id_mots' => $tab_id_mots ?? [],
                                                 'nb_votes' => $nb_votes ?? 0,
                                                 'from' => $from ?? base_url('glossaire')
                                         ]); ?>
-                                        <?= view('signalement/bouton_signalement', [
+                                        <?= view('signalement/boutonSignalement', [
                                                 'mot' => $mot,
                                                 'from' => $from ?? base_url('glossaire')
                                         ]); ?>

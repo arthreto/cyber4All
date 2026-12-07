@@ -73,16 +73,16 @@ class VoteModel extends Model
     /**
      * Récupère le nombre total de votes d'un utilisateur.
      *
-     * @param int $id_utilisateur Identifiant de l'utilisateur.
+     * @param int $idUtilisateur Identifiant de l'utilisateur.
      * @return int Nombre total de votes.
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function getNbVotesTotalByUtilisateurId(int $id_utilisateur): int
+    public function getNbVotesTotalByUtilisateurId(int $idUtilisateur): int
     {
         try {
-            return $this->where('id_utilisateur', $id_utilisateur)
+            return $this->where('id_utilisateur', $idUtilisateur)
                 ->countAllResults();
         } catch (DatabaseException $e) {
             log_message('error', "Erreur getNbVotesTotalByUtilisateurId : {exception}", ['exception' => $e]);
@@ -93,19 +93,19 @@ class VoteModel extends Model
     /**
      * Récupère le nombre de votes d'un utilisateur depuis le lundi de la semaine en cours.
      *
-     * @param int $id_utilisateur Identifiant de l'utilisateur.
+     * @param int $idUtilisateur Identifiant de l'utilisateur.
      * @return int Nombre de votes depuis le début de la semaine.
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function getNbVotesSemaineActuelleByUtilisateurId(int $id_utilisateur): int
+    public function getNbVotesSemaineActuelleByUtilisateurId(int $idUtilisateur): int
     {
         $debutSemaine = new DateTime('monday this week');
         $debutSemaineStr = $debutSemaine->format('Y-m-d H:i:s');
 
         try {
-            return $this->where('id_utilisateur', $id_utilisateur)
+            return $this->where('id_utilisateur', $idUtilisateur)
                 ->where('DATE(date_vote) >=', $debutSemaineStr)
                 ->countAllResults();
         } catch (DatabaseException $e) {
@@ -117,21 +117,21 @@ class VoteModel extends Model
     /**
      * Récupère un vote d'un utilisateur pour un mot-clé spécifique depuis le lundi de la semaine en cours.
      *
-     * @param int $id_utilisateur Identifiant de l'utilisateur.
-     * @param int $id_motcle Identifiant du mot-clé.
+     * @param int $idUtilisateur Identifiant de l'utilisateur.
+     * @param int $idMotCle Identifiant du mot-clé.
      * @return Vote|null Objet Vote si trouvé, sinon `null`.
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function getUnVoteSemaineEnCours(int $id_utilisateur, int $id_motcle): ?Vote
+    public function getUnVoteSemaineEnCours(int $idUtilisateur, int $idMotCle): ?Vote
     {
         $debutSemaine = new DateTime('monday this week');
         $debutSemaineStr = $debutSemaine->format('Y-m-d H:i:s');
 
         try {
-            $result = $this->where('id_utilisateur', $id_utilisateur)
-                ->where('id_mot_cle', $id_motcle)
+            $result = $this->where('id_utilisateur', $idUtilisateur)
+                ->where('id_mot_cle', $idMotCle)
                 ->where('DATE(date_vote) >=', $debutSemaineStr)
                 ->first();
 
@@ -150,12 +150,12 @@ class VoteModel extends Model
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function recupNbAllVotes(): int
+    public function getNbAllVotes(): int
     {
         try {
             return $this->countAllResults();
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur recupNbAllVotes : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur getNbAllVotes : {exception}", ['exception' => $e]);
             return 0;
         }
     }
@@ -164,20 +164,20 @@ class VoteModel extends Model
      * Récupère les identifiants des mots-clés déjà votés par un utilisateur
      * depuis le lundi de la semaine en cours.
      *
-     * @param int $id_utilisateur Identifiant de l'utilisateur.
+     * @param int $idUtilisateur Identifiant de l'utilisateur.
      * @return int[] Tableau des identifiants des mots-clés votés. Vide si aucun.
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function getIdMotCleVotesSemaineActuelleByUtilisateurId(int $id_utilisateur): array
+    public function getIdMotCleVotesSemaineActuelleByUtilisateurId(int $idUtilisateur): array
     {
         $debutSemaine = new DateTime('monday this week');
         $debutSemaineStr = $debutSemaine->format('Y-m-d H:i:s');
 
         try {
             $results = $this->select('id_mot_cle')
-                ->where('id_utilisateur', $id_utilisateur)
+                ->where('id_utilisateur', $idUtilisateur)
                 ->where('DATE(date_vote) >=', $debutSemaineStr)
                 ->asObject()
                 ->findAll();

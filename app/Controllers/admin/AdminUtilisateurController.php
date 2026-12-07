@@ -73,7 +73,7 @@ class AdminUtilisateurController extends BaseController
      *
      * @return RedirectResponse Retour à la liste avec un message
      */
-    public function supprimer(): RedirectResponse
+    public function supprimerUtilisateur(): RedirectResponse
     {
         $retour = redirect()->to(base_url('floribondant/utilisateurs'));
         $cible = $this->utilisateur_model->getUtilisateurById(get_int('id_utilisateur'));

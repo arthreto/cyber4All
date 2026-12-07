@@ -142,12 +142,12 @@ class UtilisateurModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function updateUtilisateurByID(array $data, Utilisateur $utilisateur): bool
+    public function updateUtilisateurById(array $data, Utilisateur $utilisateur): bool
     {
         try {
             return $this->update($utilisateur->id, $data);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur updateUtilisateurByID : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur updateUtilisateurById : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -191,13 +191,13 @@ class UtilisateurModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function getUtilisateurParPseudo(string $pseudo): Utilisateur|false
+    public function getUtilisateurByPseudo(string $pseudo): Utilisateur|false
     {
         try {
             $result = $this->where('pseudo', $pseudo)->first();
             return $result instanceof Utilisateur ? $result : false;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getUtilisateurParPseudo : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur getUtilisateurByPseudo : {exception}", ['exception' => $e]);
             return false;
         }
     }

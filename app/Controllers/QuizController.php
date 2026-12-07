@@ -45,11 +45,11 @@ class QuizController extends BaseController
     }
 
     /**
-     * @param int $themeId Identifiant du thème
+     * @param int $idTheme Identifiant du thème
      * @param int $quizNum Numéro du Quiz par rapport au thème
      * @return string|RedirectResponse
      */
-    public function jouerQuiz(int $themeId, int $quizNum): string|RedirectResponse
+    public function jouerQuiz(int $idTheme, int $quizNum): string|RedirectResponse
     {
         $idUtilisateur = $this->idUtilisateur();
 
@@ -61,29 +61,29 @@ class QuizController extends BaseController
         $themeNom = null;
 
         foreach ($themeList as $theme) {
-            if ($theme->id == $themeId) {
+            if ($theme->id == $idTheme) {
                 $themeNom = $theme->nom;
                 break;
             }
         }
 
-        $quizInfo = $this->quiz_model->getQuizByPosition($themeId, $quizNum);
+        $quizInfo = $this->quiz_model->getQuizByPosition($idTheme, $quizNum);
 
         // Quiz inexistant ou désactivé
         if ($quizInfo === null || (int) ($quizInfo->actif ?? 1) !== 1) {
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $cleResultat = 'quiz/' . $themeId . '/' . $quizNum;
-        $urlQuiz = site_url('quiz-tracabilite/' . $themeId . '/' . $quizNum);
+        $cleResultat = 'quiz/' . $idTheme . '/' . $quizNum;
+        $urlQuiz = site_url('quiz-tracabilite/' . $idTheme . '/' . $quizNum);
 
         if ($this->request->is('post')) {
-            $questionQuizList = $this->question_model->getQuestionFromQuiz($quizInfo->id);
+            $questionQuizList = $this->question_model->getQuestionsByQuiz($quizInfo->id);
             $correction = $this->corriger($questionQuizList, (array) ($this->request->getPost('reponses') ?? []));
-            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
+            $this->reponse_model->updateResultats($idUtilisateur, $correction['resultats']);
 
             // Bouton « Retravailler mes erreurs » du résultat
-            $nbErreursTheme = $this->reponse_model->getNbErreursByTheme($idUtilisateur)[$themeId] ?? 0;
+            $nbErreursTheme = $this->reponse_model->getNbErreursByTheme($idUtilisateur)[$idTheme] ?? 0;
             $this->memoriserResultat($cleResultat, $questionQuizList, $correction, $nbErreursTheme);
 
             // Post/Redirect/Get : rafraîchir la page de résultat ne renvoie pas le formulaire
@@ -91,11 +91,11 @@ class QuizController extends BaseController
         }
 
         $resultat = $this->resultatMemorise($cleResultat);
-        $questionQuizList = $resultat['questions'] ?? $this->question_model->getQuestionFromQuiz($quizInfo->id);
+        $questionQuizList = $resultat['questions'] ?? $this->question_model->getQuestionsByQuiz($quizInfo->id);
 
         $data = [
             'themeList'  => $themeList,
-            'themeId'    => $themeId,
+            'themeId'    => $idTheme,
             'themeNom' => $themeNom,
             'quizNum'    => $quizNum,
             'quizData'  => $quizInfo,
@@ -165,7 +165,7 @@ class QuizController extends BaseController
 
         return view('header', $data)
             . view('notice')
-            . view('quiz/selection_quiz', $data)
+            . view('quiz/selectionQuiz', $data)
             . view('footer');
     }
 
@@ -260,7 +260,7 @@ class QuizController extends BaseController
 
         if ($estPost) {
             $correction = $this->corriger($questions, (array) ($this->request->getPost('reponses') ?? []));
-            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
+            $this->reponse_model->updateResultats($idUtilisateur, $correction['resultats']);
 
             $compteurs = $this->reponse_model->getNbErreursByTheme($idUtilisateur);
             $nbErreursTheme = $idTheme !== null ? ($compteurs[$idTheme] ?? 0) : array_sum($compteurs);
@@ -409,7 +409,7 @@ class QuizController extends BaseController
         }
 
         $estJuste = $reponse === (string) $question['bonne_reponse'];
-        $enregistre = $this->reponse_model->enregistrerResultats($idUtilisateur, [$idQuestion => $estJuste]);
+        $enregistre = $this->reponse_model->updateResultats($idUtilisateur, [$idQuestion => $estJuste]);
 
         if ($estAjax) {
             return $this->response->setJSON([
@@ -543,7 +543,7 @@ class QuizController extends BaseController
         $position = 1;
         $compteurs = $this->quiz_model->getNbQuestionsActivesByQuiz($idTheme);
 
-        foreach ($this->quiz_model->getAllQuizCategoryById($idTheme) as $quiz) {
+        foreach ($this->quiz_model->getAllQuizByTheme($idTheme) as $quiz) {
             if ((int) ($quiz->actif ?? 1) === 1) {
                 $liste[] = [
                     'quiz'        => $quiz,

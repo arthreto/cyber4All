@@ -95,7 +95,7 @@ class AdminMotController extends BaseController
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function switchStatutMotCle()
+    public function changerStatutMotCle()
     {
         if ($this->request->getPost('statut')) {
             $this->validation->setRules([
@@ -154,7 +154,7 @@ class AdminMotController extends BaseController
      * @return \CodeIgniter\HTTP\RedirectResponse|string Formulaire d'ajout du mot
      *
      */
-    public function addMotCle()
+    public function ajouterMotCle()
     {
         $utilisateur = $this->session->get('utilisateur');
 
@@ -180,7 +180,7 @@ class AdminMotController extends BaseController
                 ]
             ]
         ]);
-        $data['categoriesOptions'] = $this->getCategoriesOptions();
+        $data['categoriesOptions'] = $this->optionsCategories();
 
         if ($this->request->getPost('actionMot') === 'Ajouter') {
             $dataMot = [
@@ -206,7 +206,7 @@ class AdminMotController extends BaseController
                     }
 
                     // Gestion de l'image
-                    $imageAdded = $hasImage ? $this->processImageUpload($idMotCle) : false;
+                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : false;
 
                     // Résultat
                     if ((empty($categoriesAdded) || $categoriesAdded) && $imageAdded) {
@@ -258,7 +258,7 @@ class AdminMotController extends BaseController
      * @return string Formulaire de modification du mot
      * @since 1.0.0
      */
-    public function updateMotCle(int $idMotCle)
+    public function modifierMotCle(int $idMotCle)
     {
         $utilisateur = $this->session->get('utilisateur');
 
@@ -296,9 +296,9 @@ class AdminMotController extends BaseController
         $motCle = $this->motCle_model->getMotCleById($idMotCle);
         $data['motCle'] = $motCle;
         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-        $data['categoriesOptions'] = $this->getCategoriesOptions();
+        $data['categoriesOptions'] = $this->optionsCategories();
         $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
-        $data['nbSignalements'] = $this->motCle_model->getNbSignalementsMot($idMotCle);
+        $data['nbSignalements'] = $this->motCle_model->getNbSignalementsByMotId($idMotCle);
 
 
         // Pré-cochage des catégories déjà liées
@@ -361,7 +361,7 @@ class AdminMotController extends BaseController
                 // Gestion de l'image
                 $imageAdded = true;
                 if ($hasImage) {
-                    $imageAdded = $this->processImageUpload($idMotCle);
+                    $imageAdded = $this->traiterUploadImage($idMotCle);
                     $hasChanges = true;
                 }
 
@@ -411,7 +411,7 @@ class AdminMotController extends BaseController
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function decisionMotCle(int $idMotCle): string|RedirectResponse
+    public function deciderMotCle(int $idMotCle): string|RedirectResponse
     {
         $utilisateur = $this->session->get('utilisateur');
         $file = $this->request->getFile('nouvImage');
@@ -451,7 +451,7 @@ class AdminMotController extends BaseController
 
         $data['motCle'] = $motCle;
         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-        $data['categoriesOptions'] = $this->getCategoriesOptions();
+        $data['categoriesOptions'] = $this->optionsCategories();
         $data['categoriesSelect'] = array_column($categories, 'id');
         $data['actionAdmin'] = 'floribondant/mots/validation/decision/';
         $data['actionRecherche'] = 'floribondant/mots/validation';
@@ -493,7 +493,7 @@ class AdminMotController extends BaseController
                     }
 
                     // Gestion de l'image
-                    $imageAdded = $hasImage ? $this->processImageUpload($idMotCle) : false;
+                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : false;
                     $details = '';
                     $details .= $imageAdded ? "L'image a été ajoutée. " : "Aucune image ajoutée. ";
                     $details .= $categoriesAdded ? "Les catégories ont été liées. " : "Aucune catégorie liée. ";
@@ -561,7 +561,7 @@ class AdminMotController extends BaseController
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function suppMotCle()
+    public function supprimerMotCle()
     {
         $this->validation->setRules([
             'id' => 'required'
@@ -637,13 +637,13 @@ class AdminMotController extends BaseController
 
     /**
      * Traite l'upload d'une image
-     * @param int $idMotcle id du MotCle associé à l'image
+     * @param int $idMotCle id du MotCle associé à l'image
      * @return bool
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    private function processImageUpload(int $idMotcle): bool
+    private function traiterUploadImage(int $idMotCle): bool
     {
         $file = $this->request->getFile('nouvImage');
 
@@ -675,7 +675,7 @@ class AdminMotController extends BaseController
             log_message('debug', 'File moved successfully: {name}', ['name' => $newName]);
 
             $imageEntity = new Image([
-                'mot_id' => $idMotcle,
+                'mot_id' => $idMotCle,
                 'image' => $newName,
                 'alt' => $this->request->getPost('nouvAlt') ?? '',
                 'legend' => $this->request->getPost('nouvLegend') ?? ''
@@ -693,7 +693,7 @@ class AdminMotController extends BaseController
         }
     }
 
-    private function getCategoriesOptions()
+    private function optionsCategories()
     {
         $categories = $this->categorie_model->getAllCategories();
         $categoriesOptions = [];

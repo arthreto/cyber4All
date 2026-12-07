@@ -41,14 +41,14 @@ $utilisateur = session()->get("utilisateur");
                     <?php if(isset($utilisateur) && $utilisateur->role === "contributeur"): ?>
                         <!-- Bouton de vote (si contributeur) -->
                         <div class="mot-seul-vote">
-                            <?= view('vote/form_vote', [
+                            <?= view('vote/formVote', [
                                 'mot' => $mot,
                                 'tab_id_mots' => $tab_id_mots ?? [],
                                 'nb_votes' => $nb_votes ?? 0,
                                 'from' => $from ?? base_url('glossaire')
                             ]); ?>
                             <!-- Bouton de signalement (si contributeur) -->
-                            <?= view('signalement/bouton_signalement', [
+                            <?= view('signalement/boutonSignalement', [
                                     'mot' => $mot,
                                     'from' => $from ?? base_url('glossaire')
                             ]); ?>
@@ -140,7 +140,7 @@ $utilisateur = session()->get("utilisateur");
     <?php endif; ?>
 </main>
 <?php if(isset($utilisateur) && $utilisateur->role === "contributeur"):
-    echo view('signalement/modal_signalement', ['mot'=>$mot]);
+    echo view('signalement/modalSignalement', ['mot'=>$mot]);
 endif; ?>
 <script>
     function copyToClipboard() {

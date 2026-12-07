@@ -60,9 +60,9 @@ class CompteController extends BaseController
 
         $data = [
             'motsContributeur' => $this->motCleValidation_model
-                ->getMotCleValidationContributeurPaginate($this->utilisateur->id),
+                ->getMotCleValidationPaginatedByContributeurId($this->utilisateur->id),
             'motsContributeurAttente' => $this->motCleValidation_model
-                ->getMotCleValidationContributeurAttentePaginate($this->utilisateur->id),
+                ->getMotCleValidationAttentePaginatedByContributeurId($this->utilisateur->id),
             'pager' => $this->motCleValidation_model->pager,
             'themeList' => $this->theme_model->getAllThemes(),
         ];
@@ -125,7 +125,7 @@ class CompteController extends BaseController
             return;
         }
 
-        if (! $this->utilisateur_model->updateUtilisateurByID(['pseudo' => $nouvPseudo, 'email' => $nouvEmail], $utilisateur)) {
+        if (! $this->utilisateur_model->updateUtilisateurById(['pseudo' => $nouvPseudo, 'email' => $nouvEmail], $utilisateur)) {
             $this->session->setFlashdata('notice', [
                 'type'    => 'error',
                 'titre'   => 'Échec de la modification de compte',

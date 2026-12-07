@@ -127,7 +127,7 @@ class AdminLeconController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/admin_lecons', $data)
+            . view('admin/tracabilite/adminLecons', $data)
             . view('footer');
     }
 
@@ -139,7 +139,7 @@ class AdminLeconController extends AdminController
      *
      * @author Raphael BIERLAIRE
      */
-    public function leconSupprimer(int $idLecon)
+    public function supprimerLecon(int $idLecon)
     {
         // Suppression uniquement par le formulaire (POST)
         if (! $this->request->is('post')) {
@@ -167,7 +167,7 @@ class AdminLeconController extends AdminController
      *
      * @author Raphael BIERLAIRE
      */
-    public function leconReactiver(int $idLecon)
+    public function reactiverLecon(int $idLecon)
     {
         $raison = $this->raisonNonReactivable($idLecon);
 
@@ -227,7 +227,7 @@ class AdminLeconController extends AdminController
      *
      * @author Raphael BIERLAIRE
      */
-    public function leconAjouter(?int $idLeconModif = null)
+    public function ajouterLecon(?int $idLeconModif = null)
     {
         $form = $this->session->get('leconForm');
 
@@ -365,7 +365,7 @@ class AdminLeconController extends AdminController
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/form_lecon', $data)
+            . view('admin/tracabilite/formLecon', $data)
             . view('footer');
     }
 
