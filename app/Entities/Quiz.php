@@ -5,7 +5,6 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- * Classe Quiz
  * Représente un quiz avec des questions
  *
  * @author Arthur
@@ -18,15 +17,15 @@ class Quiz extends Entity
      * Définition des types des attributs
      */
     protected $casts = [
-        'id'            => 'integer', // ID du thème
-        'titre'           => 'string',  // Titre du thème
+        'id'            => 'integer',
+        'titre'           => 'string',
     ];
 
     /**
      * Valeurs par défaut des attributs
      */
     protected $attributes = [
-        'id'            => null,      // Valeur initiale nulle
+        'id'            => null,
         'titre'           => null,
     ];
 }

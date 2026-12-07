@@ -50,7 +50,7 @@ if ($id_session):?>
                                 </div>
                                 <div class="lexique_categories">
                                     <?php if(isset($utilisateur) && ($utilisateur->role === "contributeur")):
-                                        echo view('vote/form_vote',['mot' => $mot,
+                                        echo view('vote/formVote',['mot' => $mot,
                                             'tab_id_mots' => $tab_id_mots ?? [],
                                             'nb_votes' => $nb_votes ?? 0,
                                             'from' => $from ?? base_url('glossaire')

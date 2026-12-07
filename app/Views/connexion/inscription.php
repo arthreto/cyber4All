@@ -2,9 +2,7 @@
 /**
  * Page d'inscription.
  */
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
+
 if (session()->has('utilisateur')) {
     $utilisateur = session()->get('utilisateur');
 }
@@ -31,6 +29,8 @@ if (!isset($utilisateur)):?>
     <?php if (isset($erreur)): ?>
         <h2><?= esc($erreur) ?></h2>
     <?php endif; ?>
+
+    <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
 
     <div class="input-wrapper">
         <?= form_label('Identifiant', 'identifiant', ['class' => 'form-label--required']); ?>

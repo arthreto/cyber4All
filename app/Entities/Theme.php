@@ -5,7 +5,6 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- * Classe Theme
  * Représente un thème avec un nom
  *
  * @author Arthur
@@ -18,15 +17,15 @@ class Theme extends Entity
      * Définition des types des attributs
      */
     protected $casts = [
-        'id'            => 'integer', // ID du thème
-        'nom'           => 'string',  // Nom du thème
+        'id'            => 'integer',
+        'nom'           => 'string',
     ];
 
     /**
      * Valeurs par défaut des attributs
      */
     protected $attributes = [
-        'id'            => null,      // Valeur initiale nulle
+        'id'            => null,
         'nom'           => null,
     ];
 

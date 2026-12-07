@@ -5,7 +5,6 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- * Classe Lecon
  * Représente une leçon rattachée à un thème
  *
  * @author Raphael
@@ -15,15 +14,15 @@ use CodeIgniter\Entity\Entity;
 class Lecon extends Entity
 {
     /**
-     * Définition des types des attributs
+     * Types des colonnes
      */
     protected $casts = [
-        'id'         => 'integer',    // ID de la leçon
-        'titre'      => 'string',     // Titre de la leçon
-        'contenu'    => 'string',     // Contenu de la leçon
-        'id_theme'   => 'integer',    // ID du thème associé
-        'date_ajout' => '?datetime',  // Date de création
-        'date_modif' => '?datetime',  // Date de dernière modification
+        'id'         => 'integer',
+        'titre'      => 'string',
+        'contenu'    => 'string',
+        'id_theme'   => 'integer',
+        'date_ajout' => '?datetime',
+        'date_modif' => '?datetime',
     ];
 
     /**

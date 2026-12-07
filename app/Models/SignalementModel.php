@@ -26,7 +26,7 @@ class SignalementModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function signalerMotCle(Signalement $signalement): bool|int
+    public function insertSignalement(Signalement $signalement): bool|int
     {
         try {
             return $this->insert([
@@ -40,7 +40,7 @@ class SignalementModel extends Model
                 return -1;
             }
 
-            log_message('error', 'Erreur lors de signalerMotCle : {exception}', ['exception' => $e]);
+            log_message('error', 'Erreur lors de insertSignalement : {exception}', ['exception' => $e]);
             return false;
         }
     }
@@ -48,18 +48,18 @@ class SignalementModel extends Model
     /**
      * Supprime un signalement par son identifiant.
      *
-     * @param int $signalementId ID du signalement à supprimer.
+     * @param int $idSignalement ID du signalement à supprimer.
      * @return bool|int true si suppression réussie, false sinon.
      *
      * @since 1.0.0
      * @author Benjamin
      */
-    public function supprimerSignalement(int $signalementId): bool|int
+    public function deleteSignalementById(int $idSignalement): bool|int
     {
         try {
-            return $this->delete($signalementId);
+            return $this->delete($idSignalement);
         } catch (DatabaseException $e) {
-            log_message('error', 'Erreur lors de supprimerSignalement : {exception}', ['exception' => $e]);
+            log_message('error', 'Erreur lors de deleteSignalementById : {exception}', ['exception' => $e]);
             return false;
         }
     }
@@ -73,12 +73,12 @@ class SignalementModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function getSignalementUtilisateur(int $idUtilisateur): array
+    public function getSignalementsByUtilisateurId(int $idUtilisateur): array
     {
         try {
             return $this->where('id_utilisateur', $idUtilisateur)->findAll();
         } catch (DatabaseException $e) {
-            log_message('error', 'Erreur lors de getSignalementUtilisateur : {exception}', ['exception' => $e]);
+            log_message('error', 'Erreur lors de getSignalementsByUtilisateurId : {exception}', ['exception' => $e]);
             return [];
         }
     }
@@ -92,12 +92,12 @@ class SignalementModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function getSignalementIdsUtilisateur(int $idUtilisateur): array
+    public function getSignalementIdsByUtilisateurId(int $idUtilisateur): array
     {
         try {
             return $this->where('id_utilisateur', $idUtilisateur)->findColumn('id_mot_cle');
         } catch (DatabaseException $e) {
-            log_message('error', 'Erreur lors de getSignalementIdsUtilisateur : {exception}', ['exception' => $e]);
+            log_message('error', 'Erreur lors de getSignalementIdsByUtilisateurId : {exception}', ['exception' => $e]);
             return [];
         }
     }

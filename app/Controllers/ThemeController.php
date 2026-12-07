@@ -14,8 +14,6 @@ use App\Models\VoteModel;
 use App\Models\UtilisateurModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Session\Session;
-use \Collator;
-use App\Models\MotCle\MotCleVoteModel;
 
 /**
  * Ce controller permet la gestion de la page des leçons
@@ -42,11 +40,11 @@ class ThemeController extends BaseController
      */
     public function afficherPageLecon(int $idTheme, ?int $numero = null)
     {
-        // Position d'une leçon = son rang parmi toutes les leçons du thème, désactivées comprises :
-        // supprimer (désactiver) une leçon ne change pas l'adresse des suivantes
+        // Toutes les leçons du thème, désactivées comprises
         $toutesLecons = $this->lecon_model->getLeconsByTheme($idTheme, true);
 
-        $leconsTheme = []; // leçons actives, avec leur position
+        // Leçons actives avec leur position
+        $leconsTheme = [];
         foreach ($toutesLecons as $index => $uneLecon) {
             if ((int) $uneLecon->actif === 1) {
                 $uneLecon->position = $index + 1;
@@ -59,17 +57,17 @@ class ThemeController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        // URL theme/idTheme : redirection vers la première leçon active du thème
+        // Redirection vers la première leçon active
         if ($numero === null) {
             return redirect()->to(site_url('theme/' . $idTheme . '/' . $leconsTheme[0]->position));
         }
 
-        // Position inexistante, ou leçon supprimée (désactivée) : page introuvable
+        // Leçon inexistante ou désactivée
         if ($numero < 1 || $numero > count($toutesLecons) || (int) $toutesLecons[$numero - 1]->actif !== 1) {
             throw PageNotFoundException::forPageNotFound();
         }
 
-        // Leçon suivante : la prochaine leçon active après celle-ci
+        // Leçon suivante
         $leconSuivante = null;
         foreach ($leconsTheme as $uneLecon) {
             if ($uneLecon->position > $numero) {
@@ -80,7 +78,7 @@ class ThemeController extends BaseController
 
         $lecon = $this->lecon_model->getLeconById($toutesLecons[$numero - 1]->id);
 
-        // Leçon introuvable (erreur SQL ou supprimée entre les deux requêtes)
+        // Leçon introuvable
         if ($lecon === null) {
             throw PageNotFoundException::forPageNotFound();
         }

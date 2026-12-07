@@ -65,13 +65,13 @@ class MotCleValidationModel extends Model
     }
 
     /**
-     * getMotCleValidationContributeurPaginate permet de récupérer
+     * getMotCleValidationPaginatedByContributeurId permet de récupérer
      * toutes les suggestions d'ajout d'un utilisateur paginé
      * @param int $perPage Le nombre de mots à afficher par page
      * @param ?string $recherche Le terme recherché (optionnel)
      * @return array
      */
-    public function getMotCleValidationContributeurPaginate(int $idContributeur, $perPage = 5, ?string $recherche = ''): array
+    public function getMotCleValidationPaginatedByContributeurId(int $idContributeur, $perPage = 5, ?string $recherche = ''): array
     {
         try {
             // Récupère les mots
@@ -110,19 +110,19 @@ class MotCleValidationModel extends Model
 
             return $mots;
         } catch (DatabaseException $e) {
-            log_message('error', 'getMotCleValidationContributeurPaginate : {exception}', ['exception' => $e]);
+            log_message('error', 'getMotCleValidationPaginatedByContributeurId : {exception}', ['exception' => $e]);
             return [];
         }
     }
 
     /**
-     * getMotCleValidationContributeurAttentePaginate permet de récupérer
+     * getMotCleValidationAttentePaginatedByContributeurId permet de récupérer
      * toutes les suggestions d'ajout en attente de validation d'un utilisateur paginé
      * @param int $perPage Le nombre de mots à afficher par page
      * @param ?string $recherche Le terme recherché (optionnel)
      * @return array
      */
-    public function getMotCleValidationContributeurAttentePaginate(int $idContributeur, $perPage = 5, ?string $recherche = ''): array
+    public function getMotCleValidationAttentePaginatedByContributeurId(int $idContributeur, $perPage = 5, ?string $recherche = ''): array
     {
         try {
             // Récupère les mots
@@ -162,7 +162,7 @@ class MotCleValidationModel extends Model
 
             return $mots;
         } catch (DatabaseException $e) {
-            log_message('error', 'getMotCleValidationContributeurAttentePaginate : {exception}', ['exception' => $e]);
+            log_message('error', 'getMotCleValidationAttentePaginatedByContributeurId : {exception}', ['exception' => $e]);
             return [];
         }
     }

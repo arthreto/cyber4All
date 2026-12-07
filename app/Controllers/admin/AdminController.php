@@ -34,43 +34,56 @@ abstract class AdminController extends BaseController
         if ($utilisateur && $utilisateur->role === 'admin') {
             $this->utilisateur = $utilisateur;
         } else {
-            throw PageNotFoundException::forPageNotFound('Accès refusé');
+            throw PageNotFoundException::forPageNotFound();
         }
     }
 
     /**
-     * Vérifie si un nom (titre, énoncé) est déjà pris par un autre élément de la même table.
-     * Les éléments supprimés (inactifs) comptent aussi : ils peuvent être réactivés.
-     * La comparaison suit la collation de la colonne (utf8mb4_uca1400_ai_ci) :
-     * sans tenir compte des majuscules ni des accents.
+     * Messages des contraintes UNIQUE et des clés étrangères de la base de traçabilité.
+     */
+    private const MESSAGES_CONTRAINTES = [
+        'uq_quiz_titre'        => 'Un quiz possède déjà le même titre.',
+        'uq_extrait_titre'     => 'Un extrait possède déjà le même titre.',
+        'uq_lecon_titre'       => 'Une leçon possède déjà le même titre.',
+        'uq_question_libelle'  => 'Une question possède déjà le même énoncé.',
+        'quiz_theme_id_fk'     => "Le thème choisi n'existe pas.",
+        'lecon_theme_id_fk'    => "Le thème choisi n'existe pas.",
+        'question_theme_id_fk' => "Le thème choisi n'existe pas.",
+    ];
+
+    /**
+     * Erreur à afficher quand la base de traçabilité refuse un enregistrement.
+     * À appeler juste après l'échec, avant le rollback (qui efface l'erreur).
      *
-     * @param \CodeIgniter\Model $model   Modèle de la table (QuestionModel, QuizModel, LeconModel, ExtraitModel)
-     * @param string             $champ   Colonne du nom (titre, libelle)
-     * @param string             $valeur  Nom saisi
-     * @param int|null           $idExclu Élément en cours de modification (null pour un ajout)
-     * @return bool true si un autre élément porte déjà ce nom
+     * @param string $messageDefaut Message si l'erreur n'est pas un refus de la base
+     * @param array  $champs        Champ du formulaire de chaque contrainte (ex. ['uq_quiz_titre' => 'titre'])
+     * @return array [champ => message], avec le champ 'enregistrement' quand aucun champ n'est concerné
      *
      * @author Raphael Bierlaire
      */
-    protected function nomDejaPris(\CodeIgniter\Model $model, string $champ, string $valeur, ?int $idExclu = null): bool
+    protected function erreurBase(string $messageDefaut, array $champs = []): array
     {
-        $valeur = trim($valeur);
-        if ($valeur === '') {
-            return false; // champ vide : déjà signalé par la règle « required »
+        $erreur = \Config\Database::connect('tracabilite')->error();
+        $message = (string) $erreur['message'];
+
+        // Refus d'un trigger (SIGNAL) : son message est rédigé pour l'administrateur
+        if ((int) $erreur['code'] === 1644) {
+            return ['enregistrement' => $message];
         }
 
-        // builder() neuf : n'emporte pas de condition laissée sur le modèle
-        $builder = $model->builder()->where($champ, $valeur);
-        if ($idExclu !== null && $idExclu > 0) {
-            $builder->where('id !=', $idExclu);
+        // Contrainte UNIQUE ou clé étrangère : son nom est dans le message de la base
+        if (preg_match("/(?:for key '|CONSTRAINT `)(\w+)/", $message, $resultat)
+            && isset(self::MESSAGES_CONTRAINTES[$resultat[1]])) {
+            $contrainte = $resultat[1];
+
+            return [$champs[$contrainte] ?? 'enregistrement' => self::MESSAGES_CONTRAINTES[$contrainte]];
         }
 
-        return $builder->countAllResults() > 0;
+        return ['enregistrement' => $messageDefaut];
     }
 
     /**
-     * Ordre d'une liste : l'élément ajouté ou modifié juste avant en premier,
-     * puis les actifs, puis les inactifs. L'ordre du tri est conservé dans chaque groupe.
+     * Ordre d'une liste : l'élément ajouté ou modifié en premier, puis les actifs, puis les inactifs.
      *
      * @param array $liste     Liste déjà triée (tableaux ou objets)
      * @param int   $idNouveau Id de l'élément ajouté ou modifié (0 si aucun)
@@ -87,11 +100,11 @@ abstract class AdminController extends BaseController
 
         foreach ($liste as $element) {
             if (is_array($element)) {
-                $id = $element['id'];
-                $actif = ($element['actif'] ?? 1);
+                $id = (int) $element['id'];
+                $actif = (int) ($element['actif'] ?? 1);
             } else {
-                $id = $element->id;
-                $actif = $element->actif ?? 1;
+                $id = (int) $element->id;
+                $actif = (int) ($element->actif ?? 1);
             }
 
             if ($idNouveau > 0 && $id === $idNouveau) {
@@ -103,6 +116,7 @@ abstract class AdminController extends BaseController
             }
         }
 
+        // Combine les trois tables
         return array_merge($nouveau, $actifs, $inactifs);
     }
 
@@ -121,6 +135,10 @@ abstract class AdminController extends BaseController
             return site_url($base);
         }
 
+        // Construit dynamiquement l'URL avec les paramètres fournis
+        // (tri, ordre, pagination, etc.) pour éviter de répéter leur concaténation.
+        // Les paramètres sont automatiquement encodés et séparés par &amp;
+        // afin de respecter le format HTML.
         return site_url($base) . '?' . http_build_query($parametres, '', '&amp;');
     }
 
@@ -193,8 +211,7 @@ abstract class AdminController extends BaseController
     }
 
     /**
-     * Header du tableau, gère les boutons
-     *
+     * En-têtes du tableau : chaque colonne triable devient un lien.
      *
      * @param string      $base            Adresse de la liste
      * @param array       $colonnes        Colonnes
@@ -232,12 +249,12 @@ abstract class AdminController extends BaseController
                 $ariaSort   = 'descending';
             }
 
-            // ajoute les paramètres du thème à ceux du tri
+            // ajoute les paramètres du thème à ceux du tri.
             $entetes[] = [
                 'texte'     => $colonne['entete'],
                 'url'       => $this->adresseListe($base, $parametres + $parametresTheme),
                 'infobulle' => $infobulle,
-                'aria_sort' => $ariaSort, // flèche affichée par le CSS selon cette valeur
+                'aria_sort' => $ariaSort,
             ];
         }
 

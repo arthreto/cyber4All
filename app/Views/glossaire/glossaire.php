@@ -17,7 +17,7 @@ if (session()->has('utilisateur')):
     $utilisateur = session()->get('utilisateur');
 
     if ($utilisateur->role === "contributeur"):
-        echo view('signalement/modal_signalement');
+        echo view('signalement/modalSignalement');
     endif;
 endif;
 ?>
@@ -74,7 +74,7 @@ endif;
                 Désolé, aucun terme ne correspond à votre recherche.
             </p>
             <a href="<?= base_url('glossaire') ?>" class="btn-retour">
-                <i class="fa-solid fa-arrow-left"></i> Retour au glossaire
+                Retour au glossaire
             </a>
         </div>
     <?php else : ?>
@@ -168,13 +168,13 @@ endif;
                                     </h3>
                                     <?php if (isset($utilisateur) && $utilisateur->role === "contributeur"): ?>
                                         <!-- Formulaire de vote -->
-                                        <?= view('vote/form_vote', [
+                                        <?= view('vote/formVote', [
                                                 'mot' => $mot,
                                                 'tab_id_mots' => $tab_id_mots ?? [],
                                                 'nb_votes' => $nb_votes ?? 0,
                                                 'from' => $from ?? base_url('glossaire')
                                         ]); ?>
-                                        <?= view('signalement/bouton_signalement', [
+                                        <?= view('signalement/boutonSignalement', [
                                                 'mot' => $mot,
                                                 'from' => $from ?? base_url('glossaire')
                                         ]); ?>
@@ -208,7 +208,7 @@ endif;
                                     <footer class="btn-more">
                                         <?= anchor(
                                                 base_url('glossaire/mot/' . $mot->id),
-                                                'En savoir plus <i class="fa-solid fa-arrow-right"></i>',
+                                                'En savoir plus',
                                         ) ?>
                                     </footer>
                                 <?php endif; ?>

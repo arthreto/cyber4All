@@ -2,9 +2,7 @@
 /**
  * Page de connexion.
  */
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
+
 if (session()->has('utilisateur')) {
     $utilisateur = session()->get('utilisateur');
 }
@@ -29,6 +27,8 @@ $erreurChamp = function (string $champ) use ($erreurs): string {
     <?php if (isset($erreur)): ?>
         <h2><?= esc($erreur) ?></h2>
     <?php endif; ?>
+
+    <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
 
     <div class="input-wrapper">
         <?= form_label('Identifiant', 'identifiant', ['class' => 'form-label--required']); ?>
@@ -79,7 +79,6 @@ $erreurChamp = function (string $champ) use ($erreurs): string {
         <?= anchor(base_url('inscription'), "<span class='important'>S'inscrire</span>") ?>
     </p>
     <?= form_close(); ?>
-?>
 
 <script>
     // Fonction pour basculer l'affichage du mot de passe

@@ -31,9 +31,8 @@ class ExtraitModel extends Model
 
     /**
      * Récupère les extraits actifs, triés par type puis par titre.
-     * Un extrait supprimé (désactivé) n'est plus proposé, sauf celui qu'une question utilise déjà.
      *
-     * @param int|null $idExtraitGarde Extrait à garder même s'il est inactif (extrait actuel de la question), null pour aucun.
+     * @param int|null $idExtraitGarde Extrait à garder même s'il est inactif, null pour aucun.
      * @return array Liste des extraits, vide si cela ne fonctionne pas
      */
     public function getAllExtraits(?int $idExtraitGarde = null): array
@@ -56,11 +55,10 @@ class ExtraitModel extends Model
     }
 
     /**
-     * Récupère les extraits pour la page d'administration, avec le nombre de questions
-     * qui les utilisent. Triés par type puis par titre.
+     * Récupère les extraits de l'administration, avec leur nombre de questions.
      *
      * @param string|null $type Filtre sur un type, null pour tous les extraits.
-     * @return array Liste des extraits, vide en cas d'erreur.
+     * @return array Liste des extraits.
      *
      * @author Arthur
      */
@@ -69,7 +67,8 @@ class ExtraitModel extends Model
         try {
             $builder = $this->db->table($this->table)
                 ->select('extrait.*, COUNT(question.id) AS nb_questions')
-                ->join('question', 'question.id_extrait = extrait.id', 'left')
+                // Seules les questions actives sont comptées
+                ->join('question', 'question.id_extrait = extrait.id AND question.actif = 1', 'left')
                 ->groupBy('extrait.id')
                 ->orderBy('extrait.type', 'ASC')
                 ->orderBy('extrait.titre', 'ASC');
@@ -90,11 +89,11 @@ class ExtraitModel extends Model
      * Récupère les questions qui utilisent un extrait
      *
      * @param int $idExtrait Identifiant de l'extrait.
-     * @return array Liste des questions, vide en cas d'erreur.
+     * @return array Liste des questions.
      *
      * @author Arthur
      */
-    public function getQuestionsDeExtrait(int $idExtrait): array
+    public function getQuestionsByExtrait(int $idExtrait): array
     {
         try {
             return $this->db->table('question')
@@ -114,12 +113,12 @@ class ExtraitModel extends Model
      * Compte les questions qui utilisent un extrait, sauf éventuellement une question.
      *
      * @param int $idExtrait Identifiant de l'extrait.
-     * @param int $idQuestionExclue Question à ne pas compter (celle en cours de modification), 0 pour aucune.
+     * @param int $idQuestionExclue Question à ne pas compter, 0 pour aucune.
      * @return int Nombre de questions
      *
      * @author Arthur
      */
-    public function compterQuestions(int $idExtrait, int $idQuestionExclue = 0): int
+    public function getNbQuestions(int $idExtrait, int $idQuestionExclue = 0): int
     {
         try {
             $builder = $this->db->table('question')->where('id_extrait', $idExtrait);
@@ -142,7 +141,7 @@ class ExtraitModel extends Model
      * @param array $donnees Données de l'extrait
      * @return int|false Identifiant de l'extrait créé, false en cas d'erreur.
      */
-    public function creerExtrait(array $donnees): int|false
+    public function insertExtrait(array $donnees): int|false
     {
         try {
             $idExtrait = $this->insert($donnees);
@@ -158,11 +157,11 @@ class ExtraitModel extends Model
     /**
      * Modifie un extrait existant.
      *
-     * @param int $idExtrait Identifiant de l'extrait.
      * @param array $donnees Nouvelles données
+     * @param int $idExtrait Identifiant de l'extrait.
      * @return bool True si la modification a réussi, false sinon.
      */
-    public function modifierExtrait(int $idExtrait, array $donnees): bool
+    public function updateExtrait(array $donnees, int $idExtrait): bool
     {
         try {
             return $this->update($idExtrait, $donnees);
@@ -174,19 +173,16 @@ class ExtraitModel extends Model
     }
 
     /**
-     * « Supprime » un extrait : il n'est pas effacé, il passe inactif (actif = 0),
-     * et les questions actives qui l'utilisent passent inactives elles aussi.
-     * Les questions gardent leur lien vers lui. L'extrait peut être réactivé,
-     * mais ses questions ne sont pas réactivées automatiquement.
+     * Désactive un extrait. Le trigger trig_after_update_extrait désactive
+     * les questions actives qui l'utilisent (et, par cascade, leurs quiz devenus incomplets).
      *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return array|false Identifiants des questions désactivées, false en cas d'erreur.
      */
-    public function supprimerExtrait(int $idExtrait): array|false
+    public function desactiverExtrait(int $idExtrait): array|false
     {
         try {
-            $this->db->transBegin();
-
+            // Questions actives de l'extrait, que la base va désactiver
             $idsQuestions = array_column(
                 $this->db->table('question')
                     ->select('id')
@@ -197,26 +193,49 @@ class ExtraitModel extends Model
                 'id'
             );
 
-            if ($idsQuestions !== []) {
-                $this->db->table('question')
-                    ->whereIn('id', $idsQuestions)
-                    ->update(['actif' => 0]);
+            if (! $this->update($idExtrait, ['actif' => 0])) {
+                return false;
             }
 
-            $this->update($idExtrait, ['actif' => 0]);
-
-            $this->db->transCommit();
             return array_map('intval', $idsQuestions);
 
         } catch (DatabaseException $e) {
-            $this->db->transRollback();
+            log_message('error', "Erreur de désactivation d'un extrait : {exception}", ['exception' => $e]);
+            return false;
+        }
+    }
+
+    /**
+     * Supprime définitivement un extrait de la base.
+     * La clé étrangère question_extrait_id_fk (ON DELETE SET NULL) détache ses questions,
+     * le trigger trig_before_delete_extrait refuse la suppression d'un extrait actif.
+     *
+     * @param int $idExtrait Identifiant de l'extrait.
+     * @return int|false Nombre de questions détachées, false en cas d'erreur.
+     *
+     * @author Raphael Bierlaire
+     */
+    public function deleteExtraitById(int $idExtrait): int|false
+    {
+        try {
+            $nbDetachees = $this->db->table('question')
+                ->where('id_extrait', $idExtrait)
+                ->countAllResults();
+
+            if (! $this->delete($idExtrait)) {
+                return false;
+            }
+
+            return $nbDetachees;
+
+        } catch (DatabaseException $e) {
             log_message('error', "Erreur de suppression d'un extrait : {exception}", ['exception' => $e]);
             return false;
         }
     }
 
     /**
-     * Réactive un extrait supprimé (désactivé).
+     * Réactive un extrait désactivé.
      *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return bool True si la réactivation a réussi, false sinon.

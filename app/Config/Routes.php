@@ -47,6 +47,9 @@ $routes->get('quiz-tracabilite/erreurs', 'QuizController::erreurs');
 $routes->get('quiz-tracabilite/erreurs/jouer', 'QuizController::rejouerErreurs');
 $routes->get('quiz-tracabilite/erreurs/jouer/(:num)', 'QuizController::rejouerErreurs/$1');
 $routes->post('quiz-tracabilite/erreurs/repondre', 'QuizController::repondreErreur');
+// Quiz aléatoire : choix du thème et du nombre de questions, puis partie et correction
+$routes->get('quiz-tracabilite/aleatoire', 'QuizController::aleatoire');
+$routes->match(['GET', 'POST'], 'quiz-tracabilite/aleatoire/jouer', 'QuizController::jouerAleatoire');
 $routes->get('quiz-tracabilite/(:num)', 'QuizController::index/$1');
 $routes->match(['GET', 'POST'], 'quiz-tracabilite/(:num)/(:num)', 'QuizController::jouerQuiz/$1/$2');
 
@@ -66,42 +69,51 @@ $routes->group('communautaire', static function ($routes) {
 
 $routes->match(['GET', 'POST'], '/vote', 'VoteController::index');
 $routes->match(['GET', 'POST'], '/signaler', 'SignalementController::ajouterSignalement');
-$routes->match(['GET', 'POST'], '/ajoutLien', 'LienUtileController::insert');
+$routes->match(['GET', 'POST'], '/ajoutLien', 'LienUtileController::ajouterLienUtile');
+
+// Faux espace administrateur (piège)
+$routes->match(['GET', 'POST'], 'admin', 'PiegeAdminController::index');
+$routes->get('admin/deconnexion', 'PiegeAdminController::deconnexion');
+$routes->match(['GET', 'POST'], 'admin/(:any)', 'PiegeAdminController::index');
 
 // Gestion de l'espace administrateur'
 $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mots', 'admin\AdminMotController::index');
-    $routes->match(['GET', 'POST'], 'mots/ajouter', 'admin\AdminMotController::addMotCle');
-    $routes->match(['GET', 'POST'], 'mots/update/(:num)', 'admin\AdminMotController::updateMotCle/$1');
-    $routes->match(['GET', 'POST'], 'mots/suppMot', 'admin\AdminMotController::suppMotCle');
-    $routes->post('mots/switchStatutMotCle', 'admin\AdminMotController::switchStatutMotCle');
+    $routes->match(['GET', 'POST'], 'mots/ajouter', 'admin\AdminMotController::ajouterMotCle');
+    $routes->match(['GET', 'POST'], 'mots/update/(:num)', 'admin\AdminMotController::modifierMotCle/$1');
+    $routes->match(['GET', 'POST'], 'mots/suppMot', 'admin\AdminMotController::supprimerMotCle');
+    $routes->post('mots/switchStatutMotCle', 'admin\AdminMotController::changerStatutMotCle');
     $routes->match(['GET', 'POST'], 'mots/validations', 'admin\AdminMotController::afficherValidations');
-    $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::decisionMotCle/$1');
+    $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::deciderMotCle/$1');
 
     // Espace Traçabilité : un contrôleur par section (le parent commun est AdminController)
     $routes->match(['GET', 'POST'], 'theme', 'admin\AdminQuestionController::index');
-    $routes->match(['GET', 'POST'], 'theme/questions/ajouter', 'admin\AdminQuestionController::questionAjouter');
-    $routes->match(['GET', 'POST'], 'theme/questions/modifier/(:num)', 'admin\AdminQuestionController::questionAjouter/$1');
-    $routes->match(['GET', 'POST'], 'theme/questions/supprimer/(:num)', 'admin\AdminQuestionController::questionSupprimer/$1');
-    $routes->post('theme/questions/reactiver/(:num)', 'admin\AdminQuestionController::questionReactiver/$1');
+    $routes->match(['GET', 'POST'], 'theme/questions/ajouter', 'admin\AdminQuestionController::ajouterQuestion');
+    $routes->match(['GET', 'POST'], 'theme/questions/modifier/(:num)', 'admin\AdminQuestionController::ajouterQuestion/$1');
+    $routes->post('theme/questions/desactiver/(:num)', 'admin\AdminQuestionController::desactiverQuestion/$1');
+    $routes->post('theme/questions/supprimer/(:num)', 'admin\AdminQuestionController::supprimerQuestion/$1');
+    $routes->post('theme/questions/reactiver/(:num)', 'admin\AdminQuestionController::reactiverQuestion/$1');
 
     $routes->match(['GET', 'POST'], 'theme/quiz', 'admin\AdminQuizController::index', ['as' => 'quizList']);
-    $routes->match(['GET', 'POST'], 'theme/quiz/ajouter', 'admin\AdminQuizController::quizAjouter');
-    $routes->match(['GET', 'POST'], 'theme/quiz/modifier/(:num)', 'admin\AdminQuizController::quizAjouter/$1');
-    $routes->match(['GET', 'POST'], 'theme/quiz/supprimer/(:num)', 'admin\AdminQuizController::quizSupprimer/$1');
-    $routes->post('theme/quiz/reactiver/(:num)', 'admin\AdminQuizController::quizReactiver/$1');
+    $routes->match(['GET', 'POST'], 'theme/quiz/ajouter', 'admin\AdminQuizController::ajouterQuiz');
+    $routes->match(['GET', 'POST'], 'theme/quiz/modifier/(:num)', 'admin\AdminQuizController::ajouterQuiz/$1');
+    $routes->post('theme/quiz/desactiver/(:num)', 'admin\AdminQuizController::desactiverQuiz/$1');
+    $routes->post('theme/quiz/supprimer/(:num)', 'admin\AdminQuizController::supprimerQuiz/$1');
+    $routes->post('theme/quiz/reactiver/(:num)', 'admin\AdminQuizController::reactiverQuiz/$1');
 
     $routes->match(['GET', 'POST'], 'theme/lecons', 'admin\AdminLeconController::index');
-    $routes->match(['GET', 'POST'], 'theme/lecons/ajouter', 'admin\AdminLeconController::leconAjouter');
-    $routes->match(['GET', 'POST'], 'theme/lecons/modifier/(:num)', 'admin\AdminLeconController::leconAjouter/$1');
-    $routes->match(['GET', 'POST'], 'theme/lecons/supprimer/(:num)', 'admin\AdminLeconController::leconSupprimer/$1');
-    $routes->post('theme/lecons/reactiver/(:num)', 'admin\AdminLeconController::leconReactiver/$1');
+    $routes->match(['GET', 'POST'], 'theme/lecons/ajouter', 'admin\AdminLeconController::ajouterLecon');
+    $routes->match(['GET', 'POST'], 'theme/lecons/modifier/(:num)', 'admin\AdminLeconController::ajouterLecon/$1');
+    $routes->post('theme/lecons/desactiver/(:num)', 'admin\AdminLeconController::desactiverLecon/$1');
+    $routes->post('theme/lecons/supprimer/(:num)', 'admin\AdminLeconController::supprimerLecon/$1');
+    $routes->post('theme/lecons/reactiver/(:num)', 'admin\AdminLeconController::reactiverLecon/$1');
 
     $routes->match(['GET', 'POST'], 'theme/extrait', 'admin\AdminExtraitController::index');
-    $routes->match(['GET', 'POST'], 'theme/extrait/ajouter', 'admin\AdminExtraitController::extraitAjouter');
-    $routes->match(['GET', 'POST'], 'theme/extrait/modifier/(:num)', 'admin\AdminExtraitController::extraitAjouter/$1');
-    $routes->match(['GET', 'POST'], 'theme/extrait/supprimer/(:num)', 'admin\AdminExtraitController::extraitSupprimer/$1');
-    $routes->post('theme/extrait/reactiver/(:num)', 'admin\AdminExtraitController::extraitReactiver/$1');
+    $routes->match(['GET', 'POST'], 'theme/extrait/ajouter', 'admin\AdminExtraitController::ajouterExtrait');
+    $routes->match(['GET', 'POST'], 'theme/extrait/modifier/(:num)', 'admin\AdminExtraitController::ajouterExtrait/$1');
+    $routes->post('theme/extrait/desactiver/(:num)', 'admin\AdminExtraitController::desactiverExtrait/$1');
+    $routes->post('theme/extrait/supprimer/(:num)', 'admin\AdminExtraitController::supprimerExtrait/$1');
+    $routes->post('theme/extrait/reactiver/(:num)', 'admin\AdminExtraitController::reactiverExtrait/$1');
 
 
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
@@ -137,6 +149,7 @@ $routes->group('floribondant', static function ($routes) {
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)', 'admin\owasp\AdminContenuOwaspController::enregistrerContreMesure/$1/$2/$3');
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)/supprimer', 'admin\owasp\AdminContenuOwaspController::supprimerContreMesure/$1/$2/$3');
     $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
+    $routes->post('utilisateurs/supprimer', 'admin\AdminUtilisateurController::supprimerUtilisateur');
 });
 
 $routes->group('top10', static function ($routes) {

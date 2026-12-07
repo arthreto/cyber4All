@@ -72,7 +72,7 @@ class GlossaireController extends BaseController
 
         $perPage = 20;
         $glossaire = $this->glossaire_model
-            ->getGlossairePaginate($perPage, $recherche);
+            ->getGlossairePaginated($perPage, $recherche);
 
         $glossaireAlpha = $this->grouperParLettre($glossaire);
 
@@ -91,7 +91,7 @@ class GlossaireController extends BaseController
             'themeList' => $this->theme_model->getAllThemes(),
         ];
 
-        $data = array_merge($data, $this->setDataGlossaire());
+        $data = array_merge($data, $this->preparerDonneesGlossaire());
 
         return view('header', $data)
             . view('notice')
@@ -124,7 +124,7 @@ class GlossaireController extends BaseController
     public function afficherCategorie(int $idCat)
     {
 
-        $glossaire = $this->glossaire_model->getGlossaireCategorie($idCat); // Glossaire de la catégorie
+        $glossaire = $this->glossaire_model->getGlossaireByCategorieId($idCat); // Glossaire de la catégorie
 
         // Groupement alphabétique
         $glossaireAlpha = $this->grouperParLettre($glossaire);
@@ -139,7 +139,7 @@ class GlossaireController extends BaseController
             'contenu' => 'categorie',
 
         ];
-        $data = array_merge($data, $this->setDataGlossaire());  // Permet de fusionner les $data
+        $data = array_merge($data, $this->preparerDonneesGlossaire());  // Permet de fusionner les $data
 
         return view('header', $data)
             . view('notice')
@@ -186,7 +186,7 @@ class GlossaireController extends BaseController
     {
         $data = [
             'mot' => $this->motCle_model->getMotCleById($idMot),
-            'categoriesMot' => $this->categorie_model->getCategoriesMotcle($idMot),
+            'categoriesMot' => $this->categorie_model->getCategoriesByMotId($idMot),
             'images' => $this->image_model->getImagesByMotId($idMot),
             'from' => base_url('glossaire'),
             'themeList' => $this->theme_model->getAllThemes(),
@@ -196,9 +196,9 @@ class GlossaireController extends BaseController
         if ($this->utilisateur) {
             $data['tab_id_mots'] = $this->vote_model->getIdMotCleVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
             $data['nb_votes'] = $this->vote_model->getNbVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
-            $data = array_merge($data, $this->setDataGlossaire()); // Permet de fusionner les $data
+            $data = array_merge($data, $this->preparerDonneesGlossaire()); // Permet de fusionner les $data
             // ids des mots déjà signalés par l'utilisateur
-            $data['motsSignales'] = $this->signalement_model->getSignalementIdsUtilisateur($this->utilisateur->id);
+            $data['motsSignales'] = $this->signalement_model->getSignalementIdsByUtilisateurId($this->utilisateur->id);
         }
 
         $data['categories'] = $this->categorie_model->getAllCategories();
@@ -243,13 +243,13 @@ class GlossaireController extends BaseController
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    private function setDataGlossaire(): array
+    private function preparerDonneesGlossaire(): array
     {
         // Vérification de la session et du role de l'utilisateur
         if ($this->utilisateur) {
             $data['tab_id_mots'] = $this->vote_model->getIdMotCleVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
             $data['nb_votes'] = $this->vote_model->getNbVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
-            $data['motsSignales'] = $this->signalement_model->getSignalementIdsUtilisateur($this->utilisateur->id);
+            $data['motsSignales'] = $this->signalement_model->getSignalementIdsByUtilisateurId($this->utilisateur->id);
         }
 
         return $data ?? [];

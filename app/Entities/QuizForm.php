@@ -5,7 +5,6 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- * Classe QuizForm
  * Représente le formulaire d'ajout / de modification d'un quiz
  *
  * @author Arthur
@@ -15,12 +14,12 @@ use CodeIgniter\Entity\Entity;
 class QuizForm extends Entity
 {
     protected $attributes = [
-        'modifier'    => 0,    // id du quiz en modification, 0 en ajout
+        'modifier'    => 0,
         'id_theme'    => null,
         'titre'       => '',
         'description' => '',
-        'nb_questions' => 10,   // nombre exact de questions du quiz (entre 5 et 20), 10 par défaut
+        'nb_questions' => 10,
         'actif'       => '1',
-        'questions'   => [],   // ids des questions rattachées au quiz
+        'questions'   => [],
     ];
 }

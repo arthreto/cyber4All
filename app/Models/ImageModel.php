@@ -63,18 +63,18 @@ class ImageModel extends Model
     /**
      * Récupère toutes les images d'un mot
      */
-    public function getImagesByMotId(int $motId): array
+    public function getImagesByMotId(int $idMot): array
     {
-        return $this->where('mot_id', $motId)->findAll();
+        return $this->where('mot_id', $idMot)->findAll();
     }
 
     /**
      * Supprime les images d'un mot
      */
-    public function deleteImagesByMotId(int $motId): bool
+    public function deleteImagesByMotId(int $idMot): bool
     {
         try {
-            return $this->where('mot_id', $motId)->delete();
+            return $this->where('mot_id', $idMot)->delete();
         } catch (DatabaseException $e) {
             log_message('error', '[ImageModel] Delete failed: {exception}', ['exception' => $e]);
             return false;

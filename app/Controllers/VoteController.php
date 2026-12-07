@@ -51,15 +51,15 @@ class VoteController extends BaseController
 
         //récupère l'id si suppréssion de vote demandé
         $suppVote = $this->request->getPost('suppVote');  // Le bouton
-        $id_suppVote = (int)$this->request->getPost('id_vote');  // L'ID du vote
+        $id_suppVote = get_int('id_vote');  // L'ID du vote
 
         //récupère si une demande de vote a été faite et l'id du mot
         $voter = $this->request->getPost('voter');
-        $id_mot_vote = (int)$this->request->getPost('id_mot_vote');
+        $idMotVote = get_int('id_mot_vote');
 
         // Traitement des actions du vote
         if ($this->utilisateur !== null) {
-            $nb_votes = $this->vote_model->getNbVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
+            $nbVotes = $this->vote_model->getNbVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
 
             // Gère la suppression d'un vote
             if (!empty($suppVote)) {
@@ -74,12 +74,12 @@ class VoteController extends BaseController
                 // Gère l'ajout d'un vote
             } elseif (!empty($voter)) {
                 $dataVote = [
-                    'id_mot_cle' => $id_mot_vote,
+                    'id_mot_cle' => $idMotVote,
                     'id_utilisateur' => $this->utilisateur->id
                 ];
                 $vote = new Vote($dataVote);
                 $result = false;
-                if ($nb_votes < NB_VOTES_MAX) {
+                if ($nbVotes < NB_VOTES_MAX) {
                     $result = $this->vote_model->insertVote($vote);
                 }
                 $this->session->setFlashdata('notice', [

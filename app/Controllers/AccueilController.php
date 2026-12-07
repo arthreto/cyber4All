@@ -44,6 +44,10 @@ class AccueilController extends BaseController
         if ($utilisateur && in_array($utilisateur->role, ['contributeur', 'admin'], true)) {
             $this->utilisateur = $utilisateur;
         }
+
+        if ($utilisateur && $utilisateur->role === 'admin') {
+            throw PageNotFoundException::forPageNotFound('Accès refusé');
+        }
     }
 
     /**
@@ -65,14 +69,13 @@ class AccueilController extends BaseController
             'themeList' => $this->theme_model->getAllThemes(),
         ];
 
-        log_message('error',json_encode($data['themeList']));
 
         return view('header', $data)
             . view('notice')
             . view('recherche')
-            . view('home/carrousel_mots')
+            . view('home/carrouselMots')
             . view('home/topMots')
-            . view('home/lien_utile')
+            . view('home/lienUtile')
             . view('footer');
     }
 }

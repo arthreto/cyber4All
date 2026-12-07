@@ -15,8 +15,8 @@ if(session()->has('utilisateur')):
 <section>
     <div class="container container--center">
         <div class="dashboard">
-            <?= view('communautaire/communautaire_votes',$data)?>
-            <?= view('communautaire/votes_contributeur',$data)?>
+            <?= view('communautaire/communautaireVotes',$data)?>
+            <?= view('communautaire/votesContributeur',$data)?>
             <?= view('communautaire/classement'); ?>
             <div id="fonctionnalites">
                 <?php $attributes = [

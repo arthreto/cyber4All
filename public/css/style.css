@@ -34,6 +34,17 @@
 @import "groupe_c_css/admin.css";
 @import "groupe_c_css/quiz.css";
 
+/* Légende placée avant chaque formulaire qui a des champs « * » */
+.legende-obligatoire {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.legende-obligatoire span {
+    color: #dc2626; /* même rouge que l'astérisque des libellés */
+    font-weight: 700;
+}
 
 /* ========== VARIABLES CSS GLOBALES - cyber4all ========== */
 

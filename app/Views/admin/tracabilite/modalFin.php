@@ -1,7 +1,6 @@
 <?php
 /**
- * ADMINISTRATION - Espace compréhension SIO
- * Fin d'une page affichée dans un modal (voir modalDebut.php)
+ * Fin d'une page affichée dans un modal
  *
  * @author Arthur
  */

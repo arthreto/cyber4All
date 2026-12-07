@@ -17,7 +17,7 @@ $utilisateur = session()->get("utilisateur");
                     Désolé, aucun terme ne correspond à votre recherche.
                 </p>
                 <a href="<?= base_url('glossaire') ?>" class="btn-retour">
-                    <i class="fa-solid fa-arrow-left"></i> Retour au glossaire
+                    Retour au glossaire
                 </a>
             </div>
 
@@ -41,14 +41,14 @@ $utilisateur = session()->get("utilisateur");
                     <?php if(isset($utilisateur) && $utilisateur->role === "contributeur"): ?>
                         <!-- Bouton de vote (si contributeur) -->
                         <div class="mot-seul-vote">
-                            <?= view('vote/form_vote', [
+                            <?= view('vote/formVote', [
                                 'mot' => $mot,
                                 'tab_id_mots' => $tab_id_mots ?? [],
                                 'nb_votes' => $nb_votes ?? 0,
                                 'from' => $from ?? base_url('glossaire')
                             ]); ?>
                             <!-- Bouton de signalement (si contributeur) -->
-                            <?= view('signalement/bouton_signalement', [
+                            <?= view('signalement/boutonSignalement', [
                                     'mot' => $mot,
                                     'from' => $from ?? base_url('glossaire')
                             ]); ?>
@@ -149,7 +149,6 @@ $utilisateur = session()->get("utilisateur");
                 <!-- Pied de page avec boutons d'action -->
                 <footer class="mot-seul-footer">
                     <a href="<?= base_url('glossaire') ?>" class="btn-tertiaire">
-                        <i class="fa-solid fa-arrow-left"></i>
                         Retour au glossaire
                     </a>
 
@@ -168,7 +167,7 @@ $utilisateur = session()->get("utilisateur");
     <?php endif; ?>
 </main>
 <?php if(isset($utilisateur) && $utilisateur->role === "contributeur"):
-    echo view('signalement/modal_signalement', ['mot'=>$mot]);
+    echo view('signalement/modalSignalement', ['mot'=>$mot]);
 endif; ?>
 <script>
     function copyToClipboard() {

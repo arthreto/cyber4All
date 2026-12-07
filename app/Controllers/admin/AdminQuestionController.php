@@ -21,7 +21,7 @@ class AdminQuestionController extends AdminController
 {
     protected QuizModel $quiz_model;
     protected QuestionModel $question_model;
-    protected QuizQuestionModel $quiz_question_model;
+    protected QuizQuestionModel $quizQuestion_model;
     protected ExtraitModel $extrait_model;
 
     public function __construct()
@@ -30,7 +30,7 @@ class AdminQuestionController extends AdminController
 
         $this->quiz_model = new QuizModel();
         $this->question_model = new QuestionModel();
-        $this->quiz_question_model = new QuizQuestionModel();
+        $this->quizQuestion_model = new QuizQuestionModel();
         $this->extrait_model = new ExtraitModel();
     }
 
@@ -49,11 +49,11 @@ class AdminQuestionController extends AdminController
             'libelle'       => ['entete' => 'Énoncé', 'phrase' => 'par énoncé', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
             'quiz'          => ['entete' => 'Quiz'],
             'bonne_reponse' => ['entete' => 'Réponse', 'phrase' => 'par bonne réponse', 'asc' => 'Faux d\'abord', 'desc' => 'Vrai d\'abord'],
-            'actif'         => ['entete' => 'Active'], // non triable : les inactives sont toujours à la fin
+            'actif'         => ['entete' => 'Active'],
             'date_modif'    => ['entete' => 'Dernière modification', 'phrase' => 'par date de modification', 'asc' => 'de la plus ancienne à la plus récente', 'desc' => 'de la plus récente à la plus ancienne'],
         ];
 
-        $themeSelect = (int) ($this->request->getGet('id_theme') ?? -1);
+        $themeSelect = get_int('id_theme', -1);
 
         $tri = $this->request->getGet('tri');
         if (! in_array($tri, ['libelle', 'bonne_reponse', 'date_modif'], true)) {
@@ -66,7 +66,7 @@ class AdminQuestionController extends AdminController
         }
 
         if ($themeSelect > 0) {
-            $questions = $this->question_model->getQuestionsDuTheme($themeSelect);
+            $questions = $this->question_model->getQuestionsByTheme($themeSelect);
         } else {
             $questions = $this->question_model->getAllQuestions();
         }
@@ -87,7 +87,7 @@ class AdminQuestionController extends AdminController
 
                 $resultat = $collator->compare($valeurA, $valeurB);
 
-                // Ordre décroissant donc on inverse le résultat
+                // Ordre décroissant
                 if ($ordre === 'desc') {
                     $resultat = -$resultat;
                 }
@@ -96,14 +96,14 @@ class AdminQuestionController extends AdminController
             });
         }
 
-        // Question qui vient d'être ajoutée ou modifiée, en premier ; les questions inactives à la fin
+        // Dernière question enregistrée en premier, inactives à la fin
         $idNouveau = (int) ($this->session->getFlashdata('id_nouveau') ?? 0);
         $questions = $this->ordonnerListe($questions, $idNouveau);
         $parPage = 20;
         $totalQuestions = count($questions);
         $nbPages = max(1, (int) ceil($totalQuestions / $parPage));
 
-        $page = (int) ($this->request->getGet('page') ?? 1);
+        $page = get_int('page', 1);
         if ($page < 1) {
             $page = 1;
         }
@@ -125,11 +125,11 @@ class AdminQuestionController extends AdminController
 
         $questionList = array_slice($questions, ($page - 1) * $parPage, $parPage);
 
-        // Questions inactives de la page : raison qui empêche la réactivation (null = réactivable)
+        // Raisons de non-réactivation des questions inactives
         $raisonsReactivation = [];
         foreach ($questionList as $question) {
             if ((int) ($question['actif'] ?? 1) !== 1) {
-                $raisonsReactivation[(int) $question['id']] = $this->raisonNonReactivable((int) $question['id']);
+                $raisonsReactivation[(int) $question['id']] = $this->raisonNonReactivable($question);
             }
         }
 
@@ -155,16 +155,16 @@ class AdminQuestionController extends AdminController
     }
 
     /**
-     * Suppression d'une question et de ses liaisons avec les quiz.
+     * Désactivation d'une question : elle n'est plus proposée, ses liaisons avec les quiz sont gardées.
      *
-     * @param int $idQuestion Identifiant de la question à supprimer
-     * @return RedirectResponse Retour à la liste des questions, avec un message
+     * @param int $idQuestion Identifiant de la question à désactiver
+     * @return RedirectResponse Retour à la liste des questions
      *
      * @author Arthur
      */
-    public function questionSupprimer(int $idQuestion)
+    public function desactiverQuestion(int $idQuestion)
     {
-        // Suppression uniquement par le formulaire (POST + jeton CSRF) : un simple lien ne doit rien supprimer
+        // Désactivation uniquement en POST
         if (! $this->request->is('post')) {
             return redirect()->to(base_url('floribondant/theme'));
         }
@@ -176,101 +176,116 @@ class AdminQuestionController extends AdminController
                 ->with('error', 'Cette question n\'existe pas.');
         }
 
+        // Quiz actifs de la question, avant sa désactivation
+        $quizActifsAvant = $this->quizQuestion_model->getIdsQuizActifsByIds(
+            $this->quizQuestion_model->getIdsQuizByQuestion($idQuestion)
+        );
+
         // Les liaisons avec les quiz sont gardées pour une réactivation
+        // (le trigger trig_after_update_question désactive les quiz devenus incomplets)
         if (! $this->question_model->updateQuestion(['actif' => 0], $idQuestion)) {
             return redirect()->to(base_url('floribondant/theme'))
-                ->with('error', "La question n'a pas pu être supprimée. Veuillez réessayer.");
+                ->with('error', "La question n'a pas pu être désactivée. Veuillez réessayer.");
         }
 
-        // Les quiz de cette question qui n'ont plus assez de questions actives passent inactifs
-        $quizDesactives = $this->quiz_question_model->desactiverQuizIncomplets(
-            $this->quiz_question_model->getIdsQuizByQuestion($idQuestion)
-        );
+        // Quiz désactivés par la base
+        $quizDesactives = $this->quizQuestion_model->getTitresQuizInactifsByIds($quizActifsAvant);
 
         helper('text');
         $debutLibelle = character_limiter($question['libelle'], 30, '…');
 
-        // Les quiz devenus incomplets sont déjà désactivés ci-dessus : le message les cite
         return redirect()->to(base_url('floribondant/theme'))
-            ->with('success', 'Question « ' . $debutLibelle . ' » supprimée : elle est désactivée et rangée à la fin de la liste.'
+            ->with('success', 'Question « ' . $debutLibelle . ' » désactivée : elle est rangée à la fin de la liste.'
                 . $this->messageQuizDesactives($quizDesactives));
     }
 
     /**
-     * Réactivation d'une question supprimée (désactivée), seulement si elle est valide.
-     * Ses quiz ne sont pas réactivés automatiquement : ils se réactivent depuis la liste des quiz.
+     * Suppression définitive d'une question désactivée.
      *
-     * @param int $idQuestion Identifiant de la question à réactiver
-     * @return RedirectResponse Retour à la liste des questions, avec un message
+     * @param int $idQuestion Identifiant de la question à supprimer
+     * @return RedirectResponse Retour à la liste des questions
      *
      * @author Raphael Bierlaire
      */
-    public function questionReactiver(int $idQuestion)
+    public function supprimerQuestion(int $idQuestion)
     {
-        $raison = $this->raisonNonReactivable($idQuestion);
+        // Suppression uniquement en POST
+        if (! $this->request->is('post')) {
+            return redirect()->to(base_url('floribondant/theme'));
+        }
 
-        if ($raison !== null) {
+        $question = $this->question_model->find($idQuestion);
+
+        if ($question === null) {
             return redirect()->to(base_url('floribondant/theme'))
-                ->with('error', 'La question ne peut pas être réactivée : ' . $raison);
+                ->with('error', 'Cette question n\'existe pas.');
+        }
+
+        // Seule une question désactivée peut être supprimée
+        if ((int) ($question['actif'] ?? 1) === 1) {
+            return redirect()->to(base_url('floribondant/theme'))
+                ->with('error', 'Désactivez la question avant de la supprimer définitivement.');
+        }
+
+        if (! $this->question_model->deleteQuestionById($idQuestion)) {
+            return redirect()->to(base_url('floribondant/theme'))
+                ->with('error', "La question n'a pas pu être supprimée. Veuillez réessayer.");
+        }
+
+        if (! empty($question['image'])) {
+            $this->supprimerImageInutilisee((string) $question['image']);
+        }
+
+        helper('text');
+        $debutLibelle = character_limiter($question['libelle'], 30, '…');
+
+        return redirect()->to(base_url('floribondant/theme'))
+            ->with('success', 'Question « ' . $debutLibelle . ' » supprimée définitivement.');
+    }
+
+    /**
+     * Réactivation d'une question désactivée : la base refuse une question dont l'extrait est désactivé.
+     *
+     * @param int $idQuestion Identifiant de la question à réactiver
+     * @return RedirectResponse Retour à la liste des questions
+     *
+     * @author Raphael Bierlaire
+     */
+    public function reactiverQuestion(int $idQuestion)
+    {
+        if ($this->question_model->find($idQuestion) === null) {
+            return redirect()->to(base_url('floribondant/theme'))
+                ->with('error', 'Cette question n\'existe pas.');
         }
 
         if (! $this->question_model->updateQuestion(['actif' => 1], $idQuestion)) {
             return redirect()->to(base_url('floribondant/theme'))
-                ->with('error', "La question n'a pas pu être réactivée. Veuillez réessayer.");
+                ->with('error', $this->erreurBase("La question n'a pas pu être réactivée. Veuillez réessayer.")['enregistrement']);
         }
 
         return redirect()->to(base_url('floribondant/theme'))
-            ->with('id_nouveau', $idQuestion) // affichée en premier dans la liste
+            ->with('id_nouveau', $idQuestion)
             ->with('success', 'Question réactivée : elle est de nouveau proposée dans ses quiz actifs.');
     }
 
     /**
-     * Vérifie qu'une question inactive peut être réactivée (mêmes règles que le formulaire).
+     * Raison qui empêche de réactiver une question inactive (affichée sur le bouton « Réactiver »).
      *
-     * @param int  $idQuestion              Identifiant de la question
-     * @param bool $ignorerExtraitInactif   true : un extrait supprimé n'est pas une raison
-     *                                      (formulaire de la question, où il est déjà signalé par un badge « Inactif »)
-     * @return string|null Raison du refus, ou null si la question peut être réactivée.
+     * @param array $question Question de la liste
+     * @return string|null Raison du refus, ou null
      *
      * @author Raphael Bierlaire
      */
-    private function raisonNonReactivable(int $idQuestion, bool $ignorerExtraitInactif = false): ?string
+    private function raisonNonReactivable(array $question): ?string
     {
-        $question = $this->question_model->find($idQuestion);
-
-        if ($question === null) {
-            return "cette question n'existe pas.";
-        }
-        if ((int) ($question['actif'] ?? 1) === 1) {
-            return 'elle est déjà active.';
-        }
-        if ($this->theme_model->find((int) $question['id_theme']) === null) {
-            return "son thème n'existe plus : modifiez-la pour en choisir un autre.";
+        if (empty($question['id_extrait'])) {
+            return null;
         }
 
-        $longueurLibelle = mb_strlen((string) $question['libelle']);
-        if ($longueurLibelle < 3 || $longueurLibelle > 1000) {
-            return 'son énoncé doit contenir entre 3 et 1000 caractères : modifiez-la.';
-        }
+        $extrait = $this->extrait_model->find((int) $question['id_extrait']);
 
-        $longueurExplication = mb_strlen((string) $question['explication']);
-        if ($longueurExplication < 3 || $longueurExplication > 5000) {
-            return 'son explication doit contenir entre 3 et 5000 caractères : modifiez-la.';
-        }
-
-        if (! in_array((string) $question['bonne_reponse'], ['0', '1'], true)) {
-            return "sa bonne réponse n'est ni Vrai ni Faux : modifiez-la.";
-        }
-
-        if (! empty($question['id_extrait'])) {
-            $extrait = $this->extrait_model->find((int) $question['id_extrait']);
-
-            if ($extrait === null) {
-                return "son extrait n'existe plus : modifiez-la.";
-            }
-            if (! $ignorerExtraitInactif && (int) ($extrait['actif'] ?? 1) !== 1) {
-                return "son extrait « " . $extrait['titre'] . " » est supprimé : réactivez l'extrait, ou modifiez la question pour en changer.";
-            }
+        if ($extrait !== null && (int) $extrait['actif'] !== 1) {
+            return "son extrait « " . $extrait['titre'] . " » est désactivé : réactivez l'extrait, ou modifiez la question pour en changer.";
         }
 
         return null;
@@ -279,8 +294,8 @@ class AdminQuestionController extends AdminController
     /**
      * Phrase à ajouter au message de succès quand des quiz ont été désactivés.
      *
-     * @param array $titres Titres des quiz désactivés.
-     * @return string Phrase (vide si aucun quiz désactivé).
+     * @param array $titres Titres des quiz désactivés
+     * @return string Phrase, ou chaîne vide
      *
      * @author Raphael Bierlaire
      */
@@ -290,7 +305,7 @@ class AdminQuestionController extends AdminController
             return '';
         }
 
-        $noms = implode(', ', array_map(fn (string $titre): string => '« ' . $titre . ' »', $titres));
+        $noms = '« ' . implode(' », « ', $titres) . ' »';
 
         return count($titres) > 1
             ? ' Ces quiz n\'ont plus assez de questions et sont désactivés : ' . $noms . '.'
@@ -298,18 +313,23 @@ class AdminQuestionController extends AdminController
     }
 
     /**
-     * Ajout ou modification d'une question, avec son thème, son extrait facultatif et ses quiz.
-     * @param int|null $idQuestionModif Identifiant de la question à modifier, null pour un ajout.
+     * Ajout ou modification d'une question.
+     *
+     * @param int|null $idQuestionModif Question à modifier, null pour un ajout
      * @return mixed
      *
      * @author Arthur
      */
-    public function questionAjouter(?int $idQuestionModif = null)
+    public function ajouterQuestion(?int $idQuestionModif = null)
     {
         // Par modal ?
         $modal = $this->request->getGet('modal') === '1';
 
-        // Modification d'une question qui n'existe pas : page introuvable (comme les leçons, quiz et extraits)
+        // Modal ouvert depuis un quiz : la question prend le thème du quiz et n'est créée que pour ce quiz
+        $idThemeModal = $modal ? (int) $this->request->getGet('id_theme') : 0;
+        $titreQuizModal = $modal ? trim((string) $this->request->getGet('quiz_titre')) : '';
+
+        // Question introuvable
         if ($idQuestionModif !== null && $this->question_model->find($idQuestionModif) === null) {
             throw PageNotFoundException::forPageNotFound('Question introuvable');
         }
@@ -329,16 +349,6 @@ class AdminQuestionController extends AdminController
         if ($form === null) {
             $form = new QuestionForm();
 
-            // Modal
-            if ($modal && $idQuestionModif === null) {
-                $idThemeQuiz = (int) ($this->request->getGet('id_theme') ?? 0);
-                if ($idThemeQuiz > 0) {
-                    $form->id_theme = $idThemeQuiz;
-                }
-
-                // Le quiz n'est pas pré-coché : la question revient cochée dans le formulaire du quiz,
-                // et c'est l'enregistrement du quiz qui la rattache (il vérifie le nombre exact de questions)
-            }
 
             if ($idQuestionModif !== null) {
                 $question = $this->question_model->find($idQuestionModif);
@@ -353,14 +363,14 @@ class AdminQuestionController extends AdminController
                         $form->extrait_mode = 'aucun';
                     }
 
-                    $form->quiz = $this->quiz_question_model->getIdsQuizByQuestion($idQuestionModif);
+                    $form->quiz = $this->quizQuestion_model->getIdsQuizByQuestion($idQuestionModif);
                 }
             }
         }
 
         $errors = [];
         $themeList = $this->theme_model->getAllThemes();
-        // Extraits proposés : les actifs, plus l'extrait actuel de la question même s'il est supprimé (désactivé)
+        // Extraits actifs et extrait actuel de la question
         $idExtraitActuel = null;
         if (! empty($form->modifier)) {
             $questionActuelle = $this->question_model->find((int) $form->modifier);
@@ -376,7 +386,18 @@ class AdminQuestionController extends AdminController
             $form->fill($post);
 
             $form->quiz = array_values((array) ($this->request->getPost('quiz') ?? []));
+        }
 
+        // Modal : thème du quiz imposé, et aucun autre quiz (la question est
+        // ajoutée au quiz en cours, puis liée à l'enregistrement du quiz)
+        if ($modal && $idQuestionModif === null) {
+            if ($idThemeModal > 0) {
+                $form->id_theme = $idThemeModal;
+            }
+            $form->quiz = [];
+        }
+
+        if ($this->request->is('post')) {
             $erreurImage = $this->gererImage($form);
             if ($erreurImage !== null) {
                 $errors['image'] = $erreurImage;
@@ -384,13 +405,12 @@ class AdminQuestionController extends AdminController
 
             $action = (string) $this->request->getPost('action');
 
-            // Les extraits se modifient et se suppriment dans l'onglet « Extrait » (AdminExtraitController)
             if ($action === 'enregistrer') {
-                $idTheme = (int) ($this->request->getPost('id_theme') ?? 0);
+                $idTheme = (int) $form->id_theme;
                 $typeTheme = '';
                 foreach ($themeList as $theme) {
                     if ((int) $theme->id === $idTheme) {
-                        $typeTheme = $this->typeExtraitDuTheme($theme->nom);
+                        $typeTheme = $theme->nom;
                     }
                 }
                 $idsExtraitsTheme = [];
@@ -401,24 +421,25 @@ class AdminQuestionController extends AdminController
                 }
 
                 $formData = [
-                    'id_theme'        => $this->request->getPost('id_theme') ?? '',
+                    'id_theme'        => (string) ($form->id_theme ?? ''),
                     'libelle'         => $this->request->getPost('libelle') ?? '',
                     'image'           => (string) ($form->image ?? ''),
                     'extrait_mode'    => $form->extrait_mode ?? 'aucun',
                     'id_extrait'      => $form->id_extrait ?? '',
                     'extrait_titre'   => $form->extrait_titre ?? '',
-                    'extrait_type'    => $typeTheme, // un nouvel extrait prend le type du thème
+                    'extrait_type'    => $typeTheme,
                     'extrait_contenu' => $form->extrait_contenu ?? '',
                     'bonne_reponse'   => $this->request->getPost('bonne_reponse'),
                     'explication'     => $this->request->getPost('explication') ?? '',
                     'actif'           => $this->request->getPost('actif') ?? '0',
                 ];
 
+                $idsThemes = array_column($themeList, 'id');
+
                 $rules = [
-                    // in_list : seulement un thème qui existe (une valeur modifiée à la main est refusée)
                     'id_theme' => [
                         'label' => 'Thème',
-                        'rules' => 'required|in_list[' . implode(',', array_map(fn ($theme) => (int) $theme->id, $themeList)) . ']',
+                        'rules' => 'required|in_list[' . implode(',', $idsThemes) . ']',
                         'errors' => [
                             'required' => 'Veuillez choisir un thème.',
                             'in_list' => "Le thème choisi n'existe pas.",
@@ -480,10 +501,10 @@ class AdminQuestionController extends AdminController
                 } elseif ($formData['extrait_mode'] === 'nouveau') {
                     $rules['extrait_titre'] = [
                         'label' => 'Titre de l’extrait',
-                        'rules' => 'required|max_length[100]',
+                        'rules' => 'required|max_length[50]',
                         'errors' => [
                             'required' => 'Veuillez renseigner le titre de l’extrait.',
-                            'max_length' => 'Le titre de l’extrait ne peut pas dépasser 100 caractères.',
+                            'max_length' => 'Le titre de l’extrait ne peut pas dépasser 50 caractères.',
                         ],
                     ];
                     $rules['extrait_type'] = [
@@ -504,70 +525,26 @@ class AdminQuestionController extends AdminController
                     ];
                 }
 
-                // array_merge : on garde l'erreur éventuelle de l'image
                 if (! $this->validateData($formData, $rules)) {
                     $errors = array_merge($errors, $this->validator->getErrors());
                 }
 
-                // Deux questions ne peuvent pas avoir le même énoncé (questions supprimées comprises)
-                if (! isset($errors['libelle'])
-                    && $this->nomDejaPris($this->question_model, 'libelle', (string) $formData['libelle'], empty($form->modifier) ? null : (int) $form->modifier)) {
-                    $errors['libelle'] = 'Une question possède déjà le même énoncé.';
-                }
-
-                // Nouvel extrait créé avec la question : même règle que dans l'onglet « Extrait »
-                if ($formData['extrait_mode'] === 'nouveau'
-                    && ! isset($errors['extrait_titre'])
-                    && $this->nomDejaPris($this->extrait_model, 'titre', (string) $formData['extrait_titre'])) {
-                    $errors['extrait_titre'] = 'Un extrait possède déjà le même titre.';
-                }
-
-                // Question active avec un extrait supprimé (désactivé) : refusée,
-                // une question qui utilise un extrait supprimé doit rester inactive
-                if ((string) $formData['actif'] === '1'
-                    && $formData['extrait_mode'] === 'existant'
-                    && ! isset($errors['id_extrait'])) {
-                    foreach ($extraitList as $extrait) {
-                        if ((int) $extrait['id'] === (int) $formData['id_extrait'] && (int) ($extrait['actif'] ?? 1) !== 1) {
-                            $errors['id_extrait'] = 'L’extrait choisi est supprimé : choisissez-en un autre, réactivez-le, ou décochez « Question active ».';
-                        }
-                    }
-                }
-
-                // Les quiz cochés doivent tous être du thème de la question
-                if ($idTheme > 0) {
-                    $idsQuizTheme = [];
-                    foreach (array_column($this->quiz_model->getAllQuizCategoryById($idTheme), 'id') as $idQuiz) {
-                        $idsQuizTheme[] = (string) $idQuiz;
-                    }
-
-                    foreach ($form->quiz as $idQuiz) {
-                        if (! in_array((string) $idQuiz, $idsQuizTheme, true)) {
-                            $errors['quiz'] = 'Un des quiz cochés n’appartient pas au thème de la question.';
-                        }
-                    }
-                }
-
-                // Quiz complet : on refuse d'y ajouter la question (un quiz a exactement nb_questions questions)
-                if (! isset($errors['quiz'])) {
-                    $quizComplets = $this->quiz_question_model->getQuizComplets(
-                        empty($form->modifier) ? null : (int) $form->modifier,
-                        $form->quiz
-                    );
-
-                    if ($quizComplets === null) {
-                        $errors['quiz'] = 'Impossible de vérifier le nombre de questions des quiz. Veuillez réessayer.';
-                    } elseif ($quizComplets !== []) {
-                        $noms = array_map(fn (array $q): string
-                            => '« ' . $q['titre'] . ' » (' . $q['nb_actuel'] . ' / ' . $q['nb_questions'] . ')', $quizComplets);
-                        $errors['quiz'] = (count($noms) > 1 ? 'Ces quiz sont complets' : 'Ce quiz est complet')
-                            . ' : ' . implode(', ', $noms) . '. Retirez d’abord une question depuis le formulaire du quiz.';
-                    }
-                }
-
+                // Énoncé et titre d'extrait uniques, extrait actif, thème et places des quiz : vérifiés par la base
                 if (empty($errors)) {
                     $estModification = ! empty($form->modifier);
 
+                    // Image de la question avant l'enregistrement (supprimée du disque si elle est remplacée ou retirée)
+                    $imageAvant = $estModification
+                        ? (string) ($this->question_model->find((int) $form->modifier)['image'] ?? '')
+                        : '';
+
+                    // Quiz de la question avant l'enregistrement
+                    $quizAvant = $estModification
+                        ? $this->quizQuestion_model->getIdsQuizByQuestion((int) $form->modifier)
+                        : [];
+
+                    // Quiz actifs avant l'enregistrement : la base désactive ceux qui deviennent incomplets
+                    $quizActifsAvant = $this->quizQuestion_model->getIdsQuizActifsByIds($quizAvant);
 
                     $db = \Config\Database::connect('tracabilite');
                     $db->transBegin();
@@ -577,7 +554,7 @@ class AdminQuestionController extends AdminController
                     if ($formData['extrait_mode'] === 'existant') {
                         $idExtrait = (int) $formData['id_extrait'];
                     } elseif ($formData['extrait_mode'] === 'nouveau') {
-                        $idExtrait = $this->extrait_model->creerExtrait([
+                        $idExtrait = $this->extrait_model->insertExtrait([
                             'titre'   => $formData['extrait_titre'],
                             'type'    => $formData['extrait_type'],
                             'contenu' => $formData['extrait_contenu'],
@@ -586,32 +563,32 @@ class AdminQuestionController extends AdminController
 
                     $idQuestion = false;
 
-                    // Quiz de la question avant l'enregistrement : ceux qu'elle quitte peuvent devenir incomplets
-                    $quizAvant = $estModification
-                        ? $this->quiz_question_model->getIdsQuizByQuestion((int) $form->modifier)
-                        : [];
-
                     if ($idExtrait !== false) {
                         $formData['id_extrait'] = $idExtrait;
 
                         if ($estModification) {
-                            if ($this->question_model->updateQuestion($formData, (int) $form->modifier)) {
+                            // Retire d'abord la question des quiz décochés : la base refuse
+                            // un changement de thème tant qu'elle est dans des quiz de l'ancien thème
+                            if ($this->quizQuestion_model->updateLiaisons((int) $form->modifier, array_intersect($quizAvant, $form->quiz))
+                                && $this->question_model->updateQuestion($formData, (int) $form->modifier)) {
                                 $idQuestion = (int) $form->modifier;
                             }
                         } else {
-                            $idQuestion = $this->question_model->creerQuestion($formData);
+                            $idQuestion = $this->question_model->insertQuestion($formData);
                         }
                     }
 
                     if ($idQuestion !== false
-                        && $this->quiz_question_model->updateLiaisons($idQuestion, $form->quiz)) {
+                        && $this->quizQuestion_model->updateLiaisons($idQuestion, $form->quiz)) {
                         $db->transCommit();
-                        $this->session->remove('questionForm'); // l'image envoyée est maintenant celle de la question
+                        $this->session->remove('questionForm');
 
-                        // Question retirée d'un quiz ou rendue inactive : ses quiz incomplets passent inactifs
-                        $quizDesactives = $this->quiz_question_model->desactiverQuizIncomplets(
-                            array_merge($quizAvant, $form->quiz)
-                        );
+                        if ($imageAvant !== '' && $imageAvant !== $formData['image']) {
+                            $this->supprimerImageInutilisee($imageAvant);
+                        }
+
+                        // Quiz désactivés par la base (devenus incomplets)
+                        $quizDesactives = $this->quizQuestion_model->getTitresQuizInactifsByIds($quizActifsAvant);
 
 
                         if ($modal) {
@@ -629,15 +606,19 @@ class AdminQuestionController extends AdminController
                         }
 
                         return redirect()->to(base_url('floribondant/theme'))
-                            ->with('id_nouveau', $idQuestion) // affichée en premier dans la liste
+                            ->with('id_nouveau', $idQuestion)
                             ->with('success', ($estModification
                                 ? 'Question modifiée avec succès !'
                                 : 'Question créée avec succès !')
                                 . $this->messageQuizDesactives($quizDesactives));
                     }
 
+                    // Message du refus de la base, lu avant le rollback qui l'efface
+                    $errors = $this->erreurBase(
+                        "La question n'a pas pu être enregistrée. Veuillez réessayer.",
+                        ['uq_question_libelle' => 'libelle', 'uq_extrait_titre' => 'extrait_titre', 'question_theme_id_fk' => 'id_theme']
+                    );
                     $db->transRollback();
-                    $errors['enregistrement'] = "La question n'a pas pu être enregistrée. Veuillez réessayer.";
                 }
             }
 
@@ -645,12 +626,12 @@ class AdminQuestionController extends AdminController
         }
 
 
-        $themeChoisi = (int) ($form->id_theme ?? 0);
-        $idExtraitChoisi = (string) ($form->id_extrait ?? '');
+        $themeChoisi = $form->id_theme ?? 0;
+        $idExtraitChoisi = $form->id_extrait ?? '';
 
         $quizCoches = [];
-        foreach ((array) ($form->quiz ?? []) as $idQuiz) {
-            $quizCoches[] = (string) $idQuiz;
+        foreach ($form->quiz ?? [] as $idQuiz) {
+            $quizCoches[] = $idQuiz;
         }
 
         // Extraits triés par titre
@@ -670,16 +651,16 @@ class AdminQuestionController extends AdminController
             ];
 
 
-            foreach ($this->quiz_model->getAllQuizCategoryById((int) $theme->id) as $quiz) {
+            foreach ($this->quiz_model->getAllQuizByTheme((int) $theme->id) as $quiz) {
                 $bloc['quiz'][] = [
-                    'id'    => (int) $quiz->id,
+                    'id'    => $quiz->id,
                     'titre' => $quiz->titre,
-                    'coche' => in_array((string) $quiz->id, $quizCoches, true),
-                    'actif' => (int) ($quiz->actif ?? 1) === 1, // badge « Inactif » sinon
+                    'coche' => in_array($quiz->id, $quizCoches, true),
+                    'actif' => $quiz->actif === 1,
                 ];
             }
 
-            $typeTheme = $this->typeExtraitDuTheme($theme->nom);
+            $typeTheme = $theme->nom;
 
             foreach ($extraitList as $extrait) {
                 if ($extrait['type'] !== $typeTheme) {
@@ -690,34 +671,25 @@ class AdminQuestionController extends AdminController
                 $debut = mb_strimwidth(trim($debut), 0, 160, '…');
 
                 $bloc['extraits'][] = [
-                    'id'      => (int) $extrait['id'],
+                    'id'      => $extrait['id'],
                     'titre'   => $extrait['titre'],
                     'contenu' => $extrait['contenu'],
                     'debut'   => $debut,
-                    'choisi'  => (string) $extrait['id'] === $idExtraitChoisi,
-                    'actif'   => (int) ($extrait['actif'] ?? 1) === 1, // badge « Inactif » sinon
+                    'choisi'  => $extrait['id'] === $idExtraitChoisi,
+                    'actif'   => $extrait['actif'],
                 ];
             }
 
             $blocsThemes[] = $bloc;
         }
 
-        // Question inactive en base : ce qui l'empêche d'être activée (hors extrait supprimé,
-        // signalé par un badge « Inactif » sur l'extrait)
-        $raisonActivation = null;
-        if (! empty($form->modifier)) {
-            $questionEnBase = $this->question_model->find((int) $form->modifier);
-            if ($questionEnBase !== null && (int) ($questionEnBase['actif'] ?? 1) !== 1) {
-                $raisonActivation = $this->raisonNonReactivable((int) $form->modifier, true);
-            }
-        }
-
         $data = [
             'form'         => $form,
-            'raisonActivation' => $raisonActivation,
             'blocsThemes'  => $blocsThemes,
             'errors'       => $errors,
             'modal'        => $modal,
+            'idThemeModal' => $idThemeModal,
+            'titreQuizModal' => $titreQuizModal,
         ];
 
         if ($modal) {
@@ -733,16 +705,10 @@ class AdminQuestionController extends AdminController
     }
 
     /**
-     * Image de la question : case « Retirer l'image », ou fichier choisi (champ fichier_image).
-     * Le fichier est vérifié avec les règles de fichier de CodeIgniter, puis déplacé
-     * dans public/images/questions/ sous un nom aléatoire (deux fichiers du même nom ne s'écrasent pas).
-     * La question ne garde que ce nom (colonne image).
+     * Envoi ou retrait de l'image de la question.
      *
-     * Une image envoyée pendant la saisie puis remplacée ou retirée avant l'enregistrement
-     * est supprimée du dossier. L'image déjà enregistrée avec la question n'est jamais supprimée ici.
-     *
-     * @param QuestionForm $form Formulaire en cours (image et image_envoyee mis à jour).
-     * @return string|null Message d'erreur à afficher, ou null.
+     * @param QuestionForm $form Formulaire en cours
+     * @return string|null Message d'erreur, ou null
      *
      * @author Arthur
      */
@@ -750,9 +716,9 @@ class AdminQuestionController extends AdminController
     {
         $dossier = FCPATH . 'images/questions/';
 
-        // Retire l'image envoyée pendant cette saisie (pas celle déjà enregistrée avec la question)
+        // Supprime l'image envoyée pendant la saisie
         $oublierImageEnvoyee = function () use ($form, $dossier): void {
-            $envoyee = (string) ($form->image_envoyee ?? '');
+            $envoyee = $form->image_envoyee ?? '';
             if ($envoyee !== '' && is_file($dossier . $envoyee)) {
                 unlink($dossier . $envoyee);
             }
@@ -764,14 +730,13 @@ class AdminQuestionController extends AdminController
             $form->image = '';
         }
 
-        // getFile() renvoie null si le champ n'existe pas. UPLOAD_ERR_NO_FILE : aucun fichier choisi.
+        // Aucun fichier choisi
         $fichier = $this->request->getFile('fichier_image');
         if ($fichier === null || $fichier->getError() === UPLOAD_ERR_NO_FILE) {
             return null;
         }
 
-        // Règles de fichier de CodeIgniter. Instance non partagée (false) : le validateur
-        // du contrôleur ($this->validator) reste libre pour les autres champs.
+        // Validation du fichier
         $validation = service('validation', null, false);
         $validation->setRules([
             'fichier_image' => [
@@ -797,7 +762,7 @@ class AdminQuestionController extends AdminController
             return $validation->getError('fichier_image');
         }
 
-        // Nom aléatoire avec la bonne extension (getRandomName), puis déplacement
+        // Enregistrement sous un nom aléatoire
         $nom = $fichier->getRandomName();
         if (! $fichier->move($dossier, $nom) || ! $fichier->hasMoved()) {
             return 'L’image n’a pas pu être enregistrée. Veuillez réessayer.';
@@ -811,21 +776,27 @@ class AdminQuestionController extends AdminController
     }
 
     /**
-     * Type des extraits d'un thème : le nom du thème en minuscules et au singulier.
+     * Supprime du disque une image qui n'est plus utilisée par aucune question.
      *
-     * @param string $nomTheme Nom du thème
-     * @return string
-     *
-     * @author Arthur
+     * @param string $image Nom du fichier dans public/images/questions/
+     * @return void
      */
-    private function typeExtraitDuTheme(string $nomTheme): string
+    private function supprimerImageInutilisee(string $image): void
     {
-        $type = mb_strtolower(trim($nomTheme));
+        $image = basename($image);
+        $chemin = FCPATH . 'images/questions/' . $image;
 
-        if (str_ends_with($type, 's')) {
-            $type = mb_substr($type, 0, -1);
+        if ($image === '' || ! is_file($chemin)) {
+            return;
         }
 
-        return $type;
+        // Une autre question peut encore l'utiliser
+        if ($this->question_model->where('image', $image)->countAllResults() > 0) {
+            return;
+        }
+
+        if (! unlink($chemin)) {
+            log_message('warning', 'Image de question non supprimée : ' . $image);
+        }
     }
 }

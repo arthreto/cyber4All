@@ -11,8 +11,7 @@ use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
- * Ce controller permet l'affichage des quiz Vrai / Faux
- * de l'Espace compréhension SIO (partie publique, utilisateurs connectés).
+ * Ce controller permet l'affichage des quiz Vrai / Faux de l'Espace compréhension SIO
  *
  * @since 2.0.0
  * @package Cyber4all
@@ -22,6 +21,15 @@ class QuizController extends BaseController
 {
     /** Nombre maximum de questions dans une révision des erreurs */
     private const MAX_QUESTIONS_REVISION = 20;
+
+    /** Nombres de questions proposés pour le quiz aléatoire */
+    private const CHOIX_NB_ALEATOIRE = [5, 10, 15, 20];
+
+    /** Nombre de questions du quiz aléatoire par défaut */
+    private const NB_ALEATOIRE_DEFAUT = 10;
+
+    /** Valeur du choix de thème « Aléatoire » */
+    private const THEME_ALEATOIRE = 'aleatoire';
 
     protected ThemeModel $theme_model;
     protected QuizModel $quiz_model;
@@ -37,11 +45,11 @@ class QuizController extends BaseController
     }
 
     /**
-     * @param int $themeId Identifiant du thème
+     * @param int $idTheme Identifiant du thème
      * @param int $quizNum Numéro du Quiz par rapport au thème
      * @return string|RedirectResponse
      */
-    public function jouerQuiz(int $themeId, int $quizNum): string|RedirectResponse
+    public function jouerQuiz(int $idTheme, int $quizNum): string|RedirectResponse
     {
         $idUtilisateur = $this->idUtilisateur();
 
@@ -53,25 +61,41 @@ class QuizController extends BaseController
         $themeNom = null;
 
         foreach ($themeList as $theme) {
-            if ($theme->id == $themeId) {
+            if ($theme->id == $idTheme) {
                 $themeNom = $theme->nom;
                 break;
             }
         }
 
-        $quizInfo = $this->quiz_model->getQuizByPosition($themeId, $quizNum);
+        $quizInfo = $this->quiz_model->getQuizByPosition($idTheme, $quizNum);
 
-        // Numéro de quiz inexistant, ou quiz supprimé (désactivé) : page introuvable.
-        // Le quiz désactivé garde sa position : les quiz suivants gardent leur adresse.
+        // Quiz inexistant ou désactivé
         if ($quizInfo === null || (int) ($quizInfo->actif ?? 1) !== 1) {
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $questionQuizList = $this->question_model->getQuestionFromQuiz($quizInfo->id);
+        $cleResultat = 'quiz/' . $idTheme . '/' . $quizNum;
+        $urlQuiz = site_url('quiz-tracabilite/' . $idTheme . '/' . $quizNum);
+
+        if ($this->request->is('post')) {
+            $questionQuizList = $this->question_model->getQuestionsByQuiz($quizInfo->id);
+            $correction = $this->corriger($questionQuizList, (array) ($this->request->getPost('reponses') ?? []));
+            $this->reponse_model->updateResultats($idUtilisateur, $correction['resultats']);
+
+            // Bouton « Retravailler mes erreurs » du résultat
+            $nbErreursTheme = $this->reponse_model->getNbErreursByTheme($idUtilisateur)[$idTheme] ?? 0;
+            $this->memoriserResultat($cleResultat, $questionQuizList, $correction, $nbErreursTheme);
+
+            // Post/Redirect/Get : rafraîchir la page de résultat ne renvoie pas le formulaire
+            return redirect()->to($urlQuiz . '?resultat=1');
+        }
+
+        $resultat = $this->resultatMemorise($cleResultat);
+        $questionQuizList = $resultat['questions'] ?? $this->question_model->getQuestionsByQuiz($quizInfo->id);
 
         $data = [
             'themeList'  => $themeList,
-            'themeId'    => $themeId,
+            'themeId'    => $idTheme,
             'themeNom' => $themeNom,
             'quizNum'    => $quizNum,
             'quizData'  => $quizInfo,
@@ -79,14 +103,10 @@ class QuizController extends BaseController
             'nbQuestions' => count($questionQuizList),
         ];
 
-        if ($this->request->is('post')) {
-            $correction = $this->corriger($questionQuizList, (array) ($this->request->getPost('reponses') ?? []));
-            $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
-
-            $data = array_merge($data, $correction, [
+        if ($resultat !== null) {
+            $data = array_merge($data, $resultat['correction'], [
                 'corrige'        => 1,
-                // Bouton « Retravailler mes erreurs » du résultat
-                'nbErreursTheme' => $this->reponse_model->compterParTheme($idUtilisateur)[$themeId] ?? 0,
+                'nbErreursTheme' => $resultat['nbErreursTheme'],
             ]);
         }
 
@@ -99,7 +119,7 @@ class QuizController extends BaseController
     /**
      * Page de sélection des quiz
      *
-     * @param int|null $idTheme Identifiant du thème affiché.
+     * @param int|null $idTheme Identifiant du thème affiché
      * @return string|RedirectResponse
      */
     public function index(?int $idTheme = null): string|RedirectResponse
@@ -116,7 +136,7 @@ class QuizController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        // Sans thème dans l'URL : premier thème de la liste
+        // Premier thème par défaut
         $themeActif = $themeList[0];
 
         if ($idTheme !== null) {
@@ -137,16 +157,150 @@ class QuizController extends BaseController
         $data = [
             'themeList'  => $themeList,
             'themeActif' => $themeActif,
-            'nbErreurs'  => array_sum($this->reponse_model->compterParTheme($idUtilisateur)),
-            // Quiz actifs du thème affiché (sans thème dans l'URL : le premier thème)
+            'nbErreurs'  => array_sum($this->reponse_model->getNbErreursByTheme($idUtilisateur)),
             'quizList' => $this->quizActifsAvecPosition((int) $themeActif->id),
-            // Lien « Revoir les leçons » seulement si le thème a une leçon active (sinon 404)
+            // Lien « Revoir les leçons »
             'aDesLecons' => in_array((int) $themeActif->id, model(\App\Models\LeconModel::class)->getIdsThemesAvecLecon(), true),
         ];
 
         return view('header', $data)
             . view('notice')
             . view('quiz/selectionQuiz', $data)
+            . view('footer');
+    }
+
+    /**
+     * Onglet « Aléatoire » : choix du thème (ou tous les thèmes) et du nombre de questions.
+     *
+     * @return string|RedirectResponse
+     */
+    public function aleatoire(): string|RedirectResponse
+    {
+        $idUtilisateur = $this->idUtilisateur();
+
+        if ($idUtilisateur === null) {
+            return redirect()->to(base_url('connexion'));
+        }
+
+        $data = [
+            'themeList'      => $this->theme_model->getAllThemes(),
+            'nbErreurs'      => array_sum($this->reponse_model->getNbErreursByTheme($idUtilisateur)),
+            'nbParTheme'     => $this->question_model->getNbQuestionsJouablesByTheme(),
+            'choixNb'        => self::CHOIX_NB_ALEATOIRE,
+            'nbDefaut'       => self::NB_ALEATOIRE_DEFAUT,
+            'themeAleatoire' => self::THEME_ALEATOIRE,
+        ];
+
+        return view('header', $data)
+            . view('notice')
+            . view('quiz/aleatoire', $data)
+            . view('footer');
+    }
+
+    /**
+     * Quiz aléatoire : tirage des questions, puis correction.
+     *
+     * @return string|RedirectResponse
+     */
+    public function jouerAleatoire(): string|RedirectResponse
+    {
+        $idUtilisateur = $this->idUtilisateur();
+
+        if ($idUtilisateur === null) {
+            return redirect()->to(base_url('connexion'));
+        }
+
+        $themeList = $this->theme_model->getAllThemes();
+        $choixTheme = (string) ($this->request->getVar('theme') ?? self::THEME_ALEATOIRE);
+        $idTheme = null;
+        $themeNom = 'Aléatoire (tous les thèmes)';
+
+        if ($choixTheme !== self::THEME_ALEATOIRE) {
+            foreach ($themeList as $theme) {
+                if ((string) $theme->id === $choixTheme) {
+                    $idTheme = (int) $theme->id;
+                    $themeNom = $theme->nom;
+                    break;
+                }
+            }
+
+            if ($idTheme === null) {
+                return redirect()->to(base_url('quiz-tracabilite/aleatoire'));
+            }
+        }
+
+        $nb = get_int('nb');
+
+        if (! in_array($nb, self::CHOIX_NB_ALEATOIRE, true)) {
+            $nb = self::NB_ALEATOIRE_DEFAUT;
+        }
+
+        $estPost = $this->request->is('post');
+        $parametres = ['theme' => $choixTheme, 'nb' => (string) $nb];
+        $resultat = $estPost ? null : $this->resultatMemorise('aleatoire');
+
+        if ($estPost) {
+            $ids = array_slice((array) ($this->request->getPost('questions') ?? []), 0, max(self::CHOIX_NB_ALEATOIRE));
+            $questions = $this->question_model->getQuestionsJouablesByIds($ids);
+        } elseif ($resultat !== null) {
+            $questions = $resultat['questions'];
+        } else {
+            $questions = $this->question_model->getQuestionsAleatoires($idTheme, $nb);
+        }
+
+        if ($questions === []) {
+            session()->setFlashdata('notice', [
+                'type'    => 'warning',
+                'titre'   => 'Aucune question disponible',
+                'details' => 'Ce thème ne contient pas encore de question. Choisissez-en un autre.',
+            ]);
+
+            return redirect()->to(base_url('quiz-tracabilite/aleatoire'));
+        }
+
+        if ($estPost) {
+            $correction = $this->corriger($questions, (array) ($this->request->getPost('reponses') ?? []));
+            $this->reponse_model->updateResultats($idUtilisateur, $correction['resultats']);
+
+            $compteurs = $this->reponse_model->getNbErreursByTheme($idUtilisateur);
+            $nbErreursTheme = $idTheme !== null ? ($compteurs[$idTheme] ?? 0) : array_sum($compteurs);
+            $this->memoriserResultat('aleatoire', $questions, $correction, $nbErreursTheme);
+
+            // Post/Redirect/Get : rafraîchir la page de résultat ne renvoie pas le formulaire
+            return redirect()->to(site_url('quiz-tracabilite/aleatoire/jouer') . '?' . http_build_query($parametres + ['resultat' => 1]));
+        }
+
+        // Nouveau tirage avec les mêmes choix
+        $urlNouveauTirage = site_url('quiz-tracabilite/aleatoire/jouer') . '?' . http_build_query($parametres);
+
+        $data = [
+            'themeList'        => $themeList,
+            'themeNom'         => $themeNom,
+            'quizData'         => (object) ['titre' => 'Quiz aléatoire'],
+            'questionQuizList' => $questions,
+            'nbQuestions'      => count($questions),
+            // Adaptations de la vue quiz/quiz.php
+            'urlAction'        => site_url('quiz-tracabilite/aleatoire/jouer'),
+            'champsCaches'     => $parametres,
+            'envoyerOrdre'     => true,
+            'afficherTheme'    => $idTheme === null,
+            'urlRetour'        => base_url('quiz-tracabilite/aleatoire'),
+            'libelleRetour'    => '← Retour au quiz aléatoire',
+            'urlRecommencer'   => $urlNouveauTirage,
+            'libelleRecommencer' => 'Nouveau tirage',
+            'urlErreurs'       => base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . $idTheme : '')),
+        ];
+
+        if ($resultat !== null) {
+            $data = array_merge($data, $resultat['correction'], [
+                'corrige'        => 1,
+                'nbErreursTheme' => $resultat['nbErreursTheme'],
+            ]);
+        }
+
+        return view('header', $data)
+            . view('notice')
+            . view('quiz/quiz', $data)
             . view('footer');
     }
 
@@ -188,8 +342,7 @@ class QuizController extends BaseController
     }
 
     /**
-     * Retravailler ses erreurs (toutes, ou celles d'un thème) : chaque question
-     * est validée seule, avec sa correction immédiate (voir repondreErreur()).
+     * Retravailler ses erreurs, toutes ou celles d'un thème.
      *
      * @param int|null $idTheme Thème des erreurs à retravailler, null pour toutes
      * @return string|RedirectResponse
@@ -202,7 +355,7 @@ class QuizController extends BaseController
             return redirect()->to(base_url('connexion'));
         }
 
-        // « Tout retravailler » (sans thème) : questions tirées au hasard parmi toutes les erreurs
+        // Erreurs à retravailler
         $questions = $this->reponse_model->getErreurs($idUtilisateur, $idTheme, self::MAX_QUESTIONS_REVISION, $idTheme === null);
 
         if ($questions === []) {
@@ -226,11 +379,7 @@ class QuizController extends BaseController
     }
 
     /**
-     * Valide la réponse à UNE question de la liste d'erreurs.
-     * Bonne réponse : la question sort de la liste. Mauvaise : elle y reste (date mise à jour).
-     *
-     * Appel JavaScript (fetch) : réponse JSON avec la correction et le nouveau jeton CSRF.
-     * Sans JavaScript : notification puis retour à la révision.
+     * Valide la réponse à une question de la liste d'erreurs.
      *
      * @return ResponseInterface|RedirectResponse
      */
@@ -245,13 +394,13 @@ class QuizController extends BaseController
                 : redirect()->to(base_url('connexion'));
         }
 
-        $idQuestion = (int) $this->request->getPost('id_question');
+        $idQuestion = get_int('id_question');
         $reponse = (string) $this->request->getPost('reponse');
-        $idTheme = (int) $this->request->getPost('id_theme');
+        $idTheme = get_int('id_theme');
         $urlRetour = base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme > 0 ? '/' . $idTheme : ''));
 
         // La question doit faire partie des erreurs de l'utilisateur
-        $question = $this->reponse_model->getQuestionsParIds($idUtilisateur, [$idQuestion])[0] ?? null;
+        $question = $this->reponse_model->getQuestionsByIds($idUtilisateur, [$idQuestion])[0] ?? null;
 
         if ($question === null || ! in_array($reponse, ['0', '1'], true)) {
             return $estAjax
@@ -260,7 +409,7 @@ class QuizController extends BaseController
         }
 
         $estJuste = $reponse === (string) $question['bonne_reponse'];
-        $enregistre = $this->reponse_model->enregistrerResultats($idUtilisateur, [$idQuestion => $estJuste]);
+        $enregistre = $this->reponse_model->updateResultats($idUtilisateur, [$idQuestion => $estJuste]);
 
         if ($estAjax) {
             return $this->response->setJSON([
@@ -288,10 +437,13 @@ class QuizController extends BaseController
     /**
      * Corrige les réponses envoyées pour une liste de questions.
      *
-     * @param array $questions Questions affichées (avec id_question et bonne_reponse)
-     * @param array $reponses  Réponses envoyées [numéro de question (1..n) => '0' | '1']
-     * @return array reponsesUtilisateur, resultatParQuestion ('Vrai' | 'Faux'), bonneReponseResultat,
-     *               resultats [id_question => bool]
+     * Chaque réponse est lue par l'identifiant de sa question (reponses[idQuestion]) : une question
+     * retirée entre l'affichage et l'envoi (supprimée, identifiant falsifié) ne décale pas les autres.
+     * La correction reste rangée par position, pour l'affichage.
+     *
+     * @param array $questions Questions affichées
+     * @param array $reponses  Réponses envoyées, par identifiant de question
+     * @return array Correction
      */
     private function corriger(array $questions, array $reponses): array
     {
@@ -304,7 +456,14 @@ class QuizController extends BaseController
         $num = 1;
 
         foreach ($questions as $question) {
-            $reponseUtilisateur = $reponses[$num] ?? null;
+            $idQuestion = (int) $question['id_question'];
+            $reponseUtilisateur = $reponses[$idQuestion] ?? null;
+
+            // Valeur falsifiée (tableau…) : comptée comme sans réponse
+            if (! is_scalar($reponseUtilisateur)) {
+                $reponseUtilisateur = null;
+            }
+
             $estJuste = $reponseUtilisateur !== null && (string) $reponseUtilisateur === (string) $question['bonne_reponse'];
 
             $correction['reponsesUtilisateur'][$num] = $reponseUtilisateur;
@@ -314,14 +473,50 @@ class QuizController extends BaseController
                 $correction['bonneReponseResultat']++;
             }
 
-            if (isset($question['id_question'])) {
-                $correction['resultats'][(int) $question['id_question']] = $estJuste;
-            }
+            $correction['resultats'][$idQuestion] = $estJuste;
 
             $num++;
         }
 
         return $correction;
+    }
+
+    /**
+     * Garde en session le résultat d'un quiz, affiché après la redirection (Post/Redirect/Get).
+     *
+     * @param string $cle            Quiz concerné
+     * @param array  $questions      Questions corrigées
+     * @param array  $correction     Correction
+     * @param int    $nbErreursTheme Nombre d'erreurs à retravailler
+     * @return void
+     */
+    private function memoriserResultat(string $cle, array $questions, array $correction, int $nbErreursTheme): void
+    {
+        unset($correction['resultats']);
+
+        session()->set('resultatQuiz', [
+            'cle'            => $cle,
+            'questions'      => $questions,
+            'correction'     => $correction,
+            'nbErreursTheme' => $nbErreursTheme,
+        ]);
+    }
+
+    /**
+     * Résultat gardé en session, si l'URL le demande (?resultat=1) et qu'il concerne ce quiz.
+     *
+     * @param string $cle Quiz concerné
+     * @return array|null Résultat, null pour une nouvelle partie
+     */
+    private function resultatMemorise(string $cle): ?array
+    {
+        if ($this->request->getGet('resultat') === null) {
+            return null;
+        }
+
+        $resultat = session()->get('resultatQuiz');
+
+        return is_array($resultat) && ($resultat['cle'] ?? null) === $cle ? $resultat : null;
     }
 
     /**
@@ -337,19 +532,18 @@ class QuizController extends BaseController
     }
 
     /**
-     * Quiz actifs d'un thème, avec leur position dans l'adresse (quiz/idTheme/position).
-     * La position compte aussi les quiz désactivés : elle ne change pas quand un quiz est supprimé.
+     * Quiz actifs d'un thème, avec leur position.
      *
      * @param int $idTheme Identifiant du thème
-     * @return array Liste de ['quiz' => Quiz, 'position' => int, 'nbQuestions' => int]
+     * @return array Liste des quiz
      */
     private function quizActifsAvecPosition(int $idTheme): array
     {
         $liste = [];
         $position = 1;
-        $compteurs = $this->quiz_model->getNbQuestionsActivesParQuiz($idTheme);
+        $compteurs = $this->quiz_model->getNbQuestionsActivesByQuiz($idTheme);
 
-        foreach ($this->quiz_model->getAllQuizCategoryById($idTheme) as $quiz) {
+        foreach ($this->quiz_model->getAllQuizByTheme($idTheme) as $quiz) {
             if ((int) ($quiz->actif ?? 1) === 1) {
                 $liste[] = [
                     'quiz'        => $quiz,

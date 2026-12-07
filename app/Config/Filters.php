@@ -73,7 +73,8 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-             'csrf',
+            // Pas de jeton sur le piège /admin, pour que les outils d'attaque automatiques y entrent aussi
+            'csrf' => ['except' => ['admin', 'admin/*']],
             // 'invalidchars',
         ],
         'after' => [

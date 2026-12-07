@@ -93,7 +93,7 @@ class SignalementController extends BaseController
             $signalement = new Signalement($signalementData);
 
             // Insérer le signalement
-            $result = $this->signalement_model->signalerMotCle($signalement);
+            $result = $this->signalement_model->insertSignalement($signalement);
 
             // Gestion des résultats
             switch ($result) {
@@ -150,7 +150,7 @@ class SignalementController extends BaseController
 
         //récupère les données
         $dataForm = [
-            'id_signalement' => (int)$this->request->getPost('idSignalement')
+            'id_signalement' => get_int('idSignalement')
         ];
 
         //contrôle de validation des règles sur les données
@@ -162,7 +162,7 @@ class SignalementController extends BaseController
                 throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('$sgnalement introuvable');
             }
             // Faire le switch du statut
-            $result = $this->signalement_model->supprimerSignalement($signalement->id_signalement);
+            $result = $this->signalement_model->deleteSignalementById($signalement->id_signalement);
 
             // Gestion des résultats
             if ($result) {

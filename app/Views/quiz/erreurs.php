@@ -1,11 +1,6 @@
 <?php
 /**
- * Onglet « Mes erreurs » - Espace compréhension SIO
- *
- * Variables :
- * - $themeList       : thèmes (onglets)
- * - $erreursParTheme : [id_theme => ['id', 'nom', 'questions' => [...]]]
- * - $nbErreurs       : nombre total de questions ratées
+ * Onglet « Mes erreurs »
  */
 ?>
 <div class="quiz-page">
@@ -38,7 +33,7 @@
             </div>
             <?php if ($nbErreurs > 0): ?>
                 <a href="<?= site_url('quiz-tracabilite/erreurs/jouer') ?>" class="quiz-bouton">
-                    Tout retravailler (<?= $nbErreurs ?>) <span aria-hidden="true">→</span>
+                    Tout retravailler (<?= $nbErreurs ?>)
                 </a>
             <?php endif; ?>
         </div>
@@ -47,7 +42,7 @@
             <div class="quiz-erreurs__vide">
                 <p class="quiz-erreurs__vide-titre">Aucune erreur à revoir</p>
                 <p>Toutes vos réponses sont justes pour l'instant. Continuez avec un nouveau quiz.</p>
-                <a href="<?= site_url('quiz-tracabilite') ?>" class="quiz-page__lecon">Voir les quiz <span aria-hidden="true">→</span></a>
+                <a href="<?= site_url('quiz-tracabilite') ?>" class="quiz-page__lecon">Voir les quiz</a>
             </div>
         <?php else: ?>
             <div class="quiz-erreurs__themes">
@@ -62,7 +57,7 @@
                             </div>
                             <?= anchor(
                                 base_url('quiz-tracabilite/erreurs/jouer/' . (int) $theme['id']),
-                                'Retravailler ce thème <span aria-hidden="true">→</span>',
+                                'Retravailler ce thème',
                                 [
                                     'class'      => 'quiz-carte__btn quiz-erreurs__btn',
                                     'aria-label' => 'Retravailler les ' . $nb . ' erreurs du thème ' . $theme['nom'],

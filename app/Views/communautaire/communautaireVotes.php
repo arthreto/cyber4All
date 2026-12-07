@@ -20,7 +20,7 @@ if(session()->has('utilisateur')):
                                 <?php session();
                                 if(isset($utilisateur) && ($utilisateur->role === "contributeur")): ?>
                                         <!-- Formulaire de vote -->
-                                        <?= view('vote/form_vote', [
+                                        <?= view('vote/formVote', [
                                                 'mot' => $mot,
                                                 'tab_id_mots' => $tab_id_mots ?? [],
                                                 'nb_votes' => $nb_votes,

@@ -1,25 +1,13 @@
 <?php
 /**
- * ADMINISTRATION - Espace Traçabilité
  * Formulaire d'ajout / de modification d'un extrait
- *
- * Données préparées par le contrôleur (AdminExtraitController::extraitAjouter) :
- * - $form         : modifier (id de l'extrait en modification, vide en ajout), titre, type, contenu
- * - $typesExtrait : types possibles [clé => libellé] (ExtraitModel::TYPES)
- * - $questions    : questions qui utilisent l'extrait (tableaux : id, libelle, actif), vide en ajout
- * - $errors       : erreurs de validation [champ => message]
- *
- * Le type est le nom du thème au singulier : l'extrait n'est proposé qu'aux questions de ce thème.
- *
- * Attention : form_label et form_fieldset n'échappent pas les libellés, d'où les esc().
- * Styles : sio/adminSio.css, formMot.css
  *
  * @author Arthur
  */
 
 $errors = $errors ?? [];
 
-// Mode du formulaire : en modification, l'id de l'extrait est dans l'URL
+// Mode du formulaire (ajout ou modification)
 $estModification = ! empty($form->modifier);
 if ($estModification) {
     $actionFormulaire = 'floribondant/theme/extrait/modifier/' . (int) $form->modifier;
@@ -31,11 +19,11 @@ if ($estModification) {
 $label = ['class' => 'glossary-form__label'];
 $labelRequis = ['class' => 'glossary-form__label glossary-form__label--required'];
 
-// Classe d'un champ, avec en plus la classe d'erreur si le champ est en erreur
+// Classe d'un champ, avec la classe d'erreur si besoin
 $classeChamp = fn (string $classe, string $champ): string
     => $classe . (isset($errors[$champ]) ? ' sio-admin__input--erreur' : '');
 
-// Message d'erreur à afficher sous un champ (texte vide s'il n'y a pas d'erreur)
+// Message d'erreur sous un champ
 $erreurChamp = fn (string $champ): string
     => isset($errors[$champ]) ? '<p class="sio-admin__erreur">' . esc($errors[$champ]) . '</p>' : '';
 
@@ -45,20 +33,21 @@ $nbQuestions = count($questions);
 
     <div class="glossary-form">
 
-        <!-- Titre de la page et lien de retour sur la même ligne -->
+        <!-- Titre et lien de retour -->
         <div class="sio-admin__entete-form">
             <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier l\'extrait' : 'Nouvel extrait' ?></h2>
-            <?= anchor('floribondant/theme/extrait', '← Retour aux extraits', ['class' => 'sio-admin__retour']) ?>
+            <?= anchor('floribondant/theme/extrait', 'Retour aux extraits', ['class' => 'sio-admin__retour']) ?>
         </div>
 
         <?php if (! empty($errors)): ?>
-            <!-- Récapitulatif des erreurs (ul() n'échappe pas les éléments : esc() sur tout le tableau) -->
+            <!-- Récapitulatif des erreurs -->
             <div class="sio-admin__erreur-globale" role="alert">
                 <strong>L'extrait n'a pas été enregistré. Corrigez le(s) point(s) suivant(s) :</strong>
                 <?= ul(esc($errors), ['class' => 'sio-admin__erreur-liste']) ?>
             </div>
         <?php endif; ?>
 
+        <p class="legende-obligatoire">Les champs marqués d'un <span>*</span> sont obligatoires</p>
         <?= form_open($actionFormulaire, ['class' => 'glossary-form__form']) ?>
 
         <?= form_fieldset('<span class="glossary-form__label">Extrait</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
@@ -70,7 +59,7 @@ $nbQuestions = count($questions);
                     'name'        => 'titre',
                     'id'          => 'champ-titre',
                     'value'       => $form->titre ?? '',
-                    'maxlength'   => '100',
+                    'maxlength'   => '50',
                     'placeholder' => 'JWT signé en HS256',
                     'class'       => $classeChamp('glossary-form__input', 'titre'),
                     'required'    => true,
@@ -78,7 +67,7 @@ $nbQuestions = count($questions);
                 <?= $erreurChamp('titre') ?>
             </div>
 
-            <!-- Type : un bouton radio par type -->
+            <!-- Type -->
             <?= form_fieldset('<span class="glossary-form__label glossary-form__label--required">Type</span>', ['class' => 'sio-admin__fieldset']) ?>
                 <div class="sio-admin__radios sio-admin__radios--cartes<?= isset($errors['type']) ? ' sio-admin__radios--erreur' : '' ?>">
                     <?php foreach ($typesExtrait as $type => $libelle): ?>
@@ -99,7 +88,7 @@ $nbQuestions = count($questions);
                 <?= $erreurChamp('type') ?>
             <?= form_fieldset_close() ?>
 
-            <!-- Contenu : affiché tel quel au-dessus de l'énoncé de la question -->
+            <!-- Contenu -->
             <div class="glossary-form__field">
                 <?= form_label('Contenu', 'champ-contenu', $labelRequis) ?>
                 <?= form_textarea([
@@ -119,7 +108,7 @@ $nbQuestions = count($questions);
         <?= form_fieldset_close() ?>
 
         <?php if ($estModification): ?>
-            <!-- Questions qui utilisent l'extrait : une modification les concerne toutes -->
+            <!-- Questions qui utilisent l'extrait -->
             <?= form_fieldset('<span class="glossary-form__label">Questions qui utilisent cet extrait</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
                 <?php if ($nbQuestions === 0): ?>
                     <p class="glossary-form__help">Aucune question n'utilise cet extrait pour l'instant.</p>
@@ -129,7 +118,7 @@ $nbQuestions = count($questions);
                         les modifications s'appliquent à toutes.
                     </p>
                     <?php
-                    // ul() n'échappe pas : un lien par question, énoncé échappé
+                    // Un lien par question
                     $liensQuestions = [];
                     foreach ($questions as $question) {
                         $texte = esc(mb_strimwidth((string) $question['libelle'], 0, 120, '…'));
@@ -144,10 +133,9 @@ $nbQuestions = count($questions);
             <?= form_fieldset_close() ?>
         <?php endif; ?>
 
-        <!-- Barre d'enregistrement : toujours visible en bas de l'écran -->
+        <!-- Barre d'enregistrement -->
         <div class="sio-admin__barre">
             <?= anchor('floribondant/theme/extrait', 'Annuler', ['class' => 'sio-admin__btn-secondaire']) ?>
-            <!-- form_button() et non form_submit() : le contrôleur attend action = "enregistrer" -->
             <?= form_button([
                 'type'    => 'submit',
                 'name'    => 'action',

@@ -86,6 +86,41 @@ class UtilisateurModel extends Model
     }
 
     /**
+     * Contenus rattachés à un utilisateur qui empêchent sa suppression
+     * (la base refuse la suppression, ou l'auteur affiché disparaîtrait).
+     * Ses votes, ses demandes de mots et ses erreurs de quiz sont supprimés avec lui.
+     *
+     * @param int $id Identifiant de l'utilisateur
+     * @return array<string, int> Nombre d'éléments par libellé (seulement ceux > 0)
+     */
+    public function getContenusBloquantSuppression(int $id): array
+    {
+        $comptages = [
+            'mot(s) du glossaire écrit(s)'      => ['default', 'mot_cle', ['id_auteur']],
+            'mot(s) archivé(s)'                 => ['default', 'mot_cle_archive', ['id_auteur', 'id_admin']],
+            'signalement(s)'                    => ['default', 'mot_cle_signalement', ['id_utilisateur']],
+            'demande(s) de mot traitée(s)'      => ['default', 'mot_cle_validation', ['id_admin']],
+            'leçon(s) écrite(s) ou modifiée(s)' => ['tracabilite', 'lecon', ['id_auteur', 'id_auteur_modif']],
+        ];
+
+        $resultat = [];
+
+        foreach ($comptages as $libelle => [$groupe, $table, $colonnes]) {
+            $builder = \Config\Database::connect($groupe)->table($table)->groupStart();
+            foreach ($colonnes as $colonne) {
+                $builder->orWhere($colonne, $id);
+            }
+            $nombre = $builder->groupEnd()->countAllResults();
+
+            if ($nombre > 0) {
+                $resultat[$libelle] = $nombre;
+            }
+        }
+
+        return $resultat;
+    }
+
+    /**
      * Met à jour les informations d'un utilisateur existant dans la table `utilisateurs`.
      *
      * Cette méthode prend un objet `Utilisateur` et un tableau `$data` contenant
@@ -107,12 +142,12 @@ class UtilisateurModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function updateUtilisateurByID(array $data, Utilisateur $utilisateur): bool
+    public function updateUtilisateurById(array $data, Utilisateur $utilisateur): bool
     {
         try {
             return $this->update($utilisateur->id, $data);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur updateUtilisateurByID : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur updateUtilisateurById : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -156,13 +191,13 @@ class UtilisateurModel extends Model
      * @since 1.0.0
      * @author Benjamin
      */
-    public function getUtilisateurParPseudo(string $pseudo): Utilisateur|false
+    public function getUtilisateurByPseudo(string $pseudo): Utilisateur|false
     {
         try {
             $result = $this->where('pseudo', $pseudo)->first();
             return $result instanceof Utilisateur ? $result : false;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getUtilisateurParPseudo : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur getUtilisateurByPseudo : {exception}", ['exception' => $e]);
             return false;
         }
     }

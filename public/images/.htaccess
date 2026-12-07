@@ -1,0 +1,4 @@
+# Aucun script ne doit être servi ni exécuté depuis le dossier des images
+<FilesMatch "\.(php\d?|phtml|phar)$">
+    Require all denied
+</FilesMatch>

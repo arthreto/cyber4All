@@ -25,26 +25,17 @@ class ThemeModel extends Model
     /**
      * Récupère tout les thèmes de la base de données triées par ordre alphabétique.
      *
-     * Cette méthode effectue une requête sur la table `theme` et retourne
-     * tout les thèmes sous forme d'un tableau d'objets `Theme`, triées
-     * par le champ `nomTheme` en ordre croissant. En cas d'erreur (ex. problème de
-     * connexion ou de requête), un message d'erreur est logué et un tableau vide
-     * est retourné.
-     *
-     * @return Theme[] Tableau d'objets `Theme` représentant tous les thèmes.
+     * @return Theme[] Liste des thèmes.
      *
      * @since 1.0.0
      * @author Arthur
      */
     public function getAllThemes(): array
     {
-        log_message('error','contact');
-        // Requête ordonnée par le champ mot en DESC
         try {
-            log_message('error',count($this->findAll()));
             return $this->orderBy('nom', 'DESC')->findAll();
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getAllCategories : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur getAllThemes : {exception}", ['exception' => $e]);
             return [];
         }
     }

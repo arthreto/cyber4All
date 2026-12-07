@@ -25,20 +25,13 @@ class QuizModel extends Model
     /**
      * Récupère tout les quiz de la base de données triées par ordre alphabétique.
      *
-     * Cette méthode effectue une requête sur la table `quiz` et retourne
-     * tout les thèmes sous forme d'un tableau d'objets `Quiz`, triées
-     * par le champ `titre` en ordre croissant. En cas d'erreur (ex. problème de
-     * connexion ou de requête), un message d'erreur est logué et un tableau vide
-     * est retourné.
-     *
-     * @return Categorie[] Tableau d'objets `Quiz` représentant toutes les catégories.
+     * @return Quiz[] Liste des quiz.
      *
      * @since 1.0.0
      * @author Arthur
      */
-    public function getAllQuizCategory(): array
+    public function getAllQuiz(): array
     {
-        // Requête ordonnée par le champ mot en ASC
         try {
             return $this->orderBy('titre', 'ASC')->findAll();
         } catch (DatabaseException $e) {
@@ -53,11 +46,10 @@ class QuizModel extends Model
      * Récupère les quiz d'un thème.
      *
      * @param int  $id              Identifiant du thème
-     * @param bool $actifsSeulement true pour la page publique (quiz actifs seulement),
-     *                              false pour l'administration (tous les quiz)
-     * @return array Liste des quiz, vide en cas d'erreur
+     * @param bool $actifsSeulement true pour les quiz actifs seulement
+     * @return array Liste des quiz
      */
-    public function getAllQuizCategoryById(int $id, bool $actifsSeulement = false): array
+    public function getAllQuizByTheme(int $id, bool $actifsSeulement = false): array
     {
         try {
             $this->where('id_theme', $id);
@@ -74,13 +66,12 @@ class QuizModel extends Model
     }
 
     /**
-     * Nombre de questions actives de chaque quiz d'un thème (celles réellement jouées,
-     * même filtre que QuestionModel::getQuestionFromQuiz()).
+     * Nombre de questions actives de chaque quiz d'un thème.
      *
      * @param int $idTheme Identifiant du thème
-     * @return array Tableau [id_quiz => nombre de questions], vide en cas d'erreur
+     * @return array Nombre de questions par quiz
      */
-    public function getNbQuestionsActivesParQuiz(int $idTheme): array
+    public function getNbQuestionsActivesByQuiz(int $idTheme): array
     {
         try {
             $lignes = $this->db->table($this->table)
@@ -121,21 +112,18 @@ class QuizModel extends Model
     /**
      * Récupère un quiz selon sa position dans une catégorie.
      *
-     * @param int $themeId Identifiant du thème
+     * @param int $idTheme Identifiant du thème
      * @param int $position Position du quiz dans la catégorie
-     * La position compte tous les quiz du thème, actifs ou non (par id) : désactiver un quiz
-     * ne décale pas les suivants, l'adresse d'un quiz reste la même. Un quiz désactivé
-     * est renvoyé quand même : c'est l'appelant qui affiche alors une page introuvable.
      *
-     * @return object|null Quiz correspondant ou null si inexistant
+     * @return object|null Quiz correspondant ou null
      */
-    public function getQuizByPosition(int $themeId, int $position)
+    public function getQuizByPosition(int $idTheme, int $position)
     {
         if ($position < 1) {
             return null;
         }
 
-        return $this->where('id_theme', $themeId)
+        return $this->where('id_theme', $idTheme)
             ->orderBy('id', 'ASC')
             ->findAll()[$position - 1] ?? null;
     }
@@ -146,7 +134,7 @@ class QuizModel extends Model
      * @param array $donnees Données du quiz
      * @return int|false Identifiant du quiz créé, false en cas d'échec.
      */
-    public function creerQuiz(array $donnees): int|false
+    public function insertQuiz(array $donnees): int|false
     {
         try {
             $idQuiz = $this->db->table($this->table)->insert($this->filtrerColonnes($donnees))
@@ -164,7 +152,7 @@ class QuizModel extends Model
     /**
      * Modifie un quiz.
      *
-     * @param array $donnees Données du quiz (id_theme, titre, description, actif).
+     * @param array $donnees Données du quiz.
      * @param int $idQuiz Identifiant du quiz.
      * @return bool True si la modification réussit, false sinon.
      */
@@ -182,17 +170,16 @@ class QuizModel extends Model
     }
 
     /**
-     * Récupère les quiz pour la page d'administration, avec le nom du thème
-     * et le nombre de questions rattachées. Triés par thème puis par titre.
+     * Récupère les quiz de l'administration, avec leur thème et leur nombre de questions.
      *
      * @param int|null $idTheme Filtre sur un thème, null ou -1 pour tous les quiz.
-     * @return array Liste des quiz (tableaux), vide en cas d'erreur.
+     * @return array Liste des quiz.
      */
     public function getQuizAdmin(?int $idTheme = null): array
     {
         try {
             $builder = $this->db->table($this->table)
-                // nb_prevu : nombre de questions fixé pour le quiz ; nb_questions : questions actives réellement liées
+                // nb_prevu : questions prévues, nb_questions : questions actives liées
                 ->select('quiz.*, quiz.nb_questions AS nb_prevu, theme.nom AS theme_nom, COUNT(question.id) AS nb_questions')
                 ->join('theme', 'theme.id = quiz.id_theme', 'left')
                 ->join('quiz_question', 'quiz_question.id_quiz = quiz.id', 'left')
@@ -210,6 +197,25 @@ class QuizModel extends Model
         } catch (DatabaseException $e) {
             log_message('error', "Erreur de récupération des quiz (admin) : {exception}", ['exception' => $e]);
             return [];
+        }
+    }
+
+    /**
+     * Supprime définitivement un quiz de la base.
+     *
+     * @param int $idQuiz Identifiant du quiz.
+     * @return bool True si la suppression a réussi, false sinon.
+     *
+     * @author Raphael Bierlaire
+     */
+    public function deleteQuizById(int $idQuiz): bool
+    {
+        try {
+            return (bool) $this->delete($idQuiz);
+
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de suppression d'un quiz : {exception}", ['exception' => $e]);
+            return false;
         }
     }
 }

@@ -1,7 +1,5 @@
 /**
- * Révision des erreurs : une question à la fois, validée seule avec sa correction immédiate.
- * Sans JavaScript, chaque formulaire est envoyé normalement (QuizController::repondreErreur).
- * Vue : app/Views/quiz/revision.php
+ * Révision des erreurs, une question à la fois
  */
 document.addEventListener('DOMContentLoaded', () => {
     const page = document.querySelector('[data-quiz-revision]');
@@ -13,25 +11,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrfNom = page.dataset.csrfNom;
     const progression = page.querySelector('[data-revision-progression]');
     const courante = page.querySelector('[data-revision-courante]');
-    const retireesTexte = page.querySelector('[data-revision-retirees]');
+    const bonnesTexte = page.querySelector('[data-revision-bonnes]');
+    const mauvaisesTexte = page.querySelector('[data-revision-mauvaises]');
     const barre = page.querySelector('[data-revision-barre]');
     const bilan = page.querySelector('[data-revision-bilan]');
-    const bilanTexte = page.querySelector('[data-revision-bilan-texte]');
 
     let index = 0;
-    let traitees = 0;
-    let retirees = 0;
+    let bonnes = 0;
+    let mauvaises = 0;
 
     page.classList.add('quiz-revision--js');
     progression.hidden = false;
 
     const pluriel = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+    const traitees = () => bonnes + mauvaises;
 
     function majProgression() {
         courante.textContent = Math.min(index + 1, questions.length);
-        retireesTexte.textContent = retirees;
-        barre.setAttribute('aria-valuenow', traitees);
-        barre.style.setProperty('--quiz-progression', (traitees / questions.length) * 100 + '%');
+        bonnesTexte.textContent = pluriel(bonnes, 'juste');
+        mauvaisesTexte.textContent = pluriel(mauvaises, 'fausse');
+        barre.setAttribute('aria-valuenow', traitees());
+        barre.style.setProperty('--quiz-progression', (traitees() / questions.length) * 100 + '%');
     }
 
     function afficher(i, defiler = true) {
@@ -48,15 +48,30 @@ document.addEventListener('DOMContentLoaded', () => {
     function afficherBilan() {
         questions.forEach((q) => { q.hidden = true; });
         progression.hidden = true;
-        const restantes = questions.length - retirees;
-        bilanTexte.textContent = pluriel(retirees, 'question') + ' retirée' + (retirees > 1 ? 's' : '')
-            + ' de votre liste, ' + restantes + ' encore à revoir.';
+
+        const total = traitees();
+        bilan.querySelector('[data-bilan-bonnes]').textContent = bonnes;
+        bilan.querySelector('[data-bilan-total]').textContent = total;
+        let message;
+        if (mauvaises === 0) {
+            message = 'Sans faute : toutes ces questions sont retirées de « Mes erreurs ».';
+        } else if (bonnes === 0) {
+            message = 'Ces notions demandent encore un peu de travail : relisez les explications et réessayez.';
+        } else {
+            message = 'Bon travail : les questions justes sont retirées de « Mes erreurs », les autres y restent.';
+        }
+        bilan.querySelector('[data-bilan-message]').textContent = message;
+        bilan.classList.toggle('quiz-bilan--parfait', mauvaises === 0);
+
+        bilan.querySelector('[data-bilan-rejouer]').hidden = mauvaises === 0;
+
         bilan.hidden = false;
         bilan.setAttribute('tabindex', '-1');
-        bilan.focus();
+        bilan.focus({ preventScroll: true });
+        bilan.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Jeton CSRF régénéré à chaque envoi : on met à jour tous les formulaires
+    // Met à jour le jeton CSRF de tous les formulaires
     function majCsrf(jeton) {
         if (!jeton || !csrfNom) return;
         page.querySelectorAll('input[name="' + csrfNom + '"]').forEach((input) => { input.value = jeton; });
@@ -74,8 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         form.querySelector('[data-revision-icone]').textContent = juste ? '✓' : '✗';
         form.querySelector('[data-revision-titre]').textContent = juste
-            ? 'Bonne réponse : la question est retirée de votre liste'
-            : 'Mauvaise réponse : la question reste dans votre liste';
+            ? 'Bonne réponse : la question est retirée de « Mes erreurs »'
+            : 'Mauvaise réponse : la question reste dans « Mes erreurs »';
         form.querySelector('[data-revision-detail]').textContent =
             'Votre réponse : ' + (reponse === '1' ? 'Vrai' : 'Faux')
             + ' · Réponse attendue : ' + (donnees.bonneReponse === '1' ? 'Vrai' : 'Faux');
@@ -131,8 +146,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(donnees.erreur || 'Erreur');
                 }
 
-                traitees++;
-                if (donnees.juste) retirees++;
+                if (donnees.juste) {
+                    bonnes++;
+                } else {
+                    mauvaises++;
+                }
                 majProgression();
                 afficherCorrection(form, donnees, choix.value);
             } catch (erreur) {

@@ -8,7 +8,6 @@ use App\Models\UtilisateurModel;
 use App\Models\ThemeModel;
 use CodeIgniter\Config\Services;
 use App\Entities\Utilisateur;
-use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Session\Session;
 
@@ -35,11 +34,9 @@ class CompteController extends BaseController
         $this->motCleValidation_model = new MotCleValidationModel();
         $this->theme_model = new ThemeModel();
 
+        // Personne de connecté : index() redirige vers la page de connexion
         if ($utilisateur && in_array($utilisateur->role, ['contributeur', 'admin'], true)) {
             $this->utilisateur = $utilisateur;
-
-        } else {
-            throw PageNotFoundException::forPageNotFound('Accès refusé');
         }
     }
 
@@ -48,6 +45,11 @@ class CompteController extends BaseController
      */
     public function index(): string|RedirectResponse
     {
+        // Accès refusé : redirection vers la connexion (comme les quiz)
+        if ($this->utilisateur === null) {
+            return redirect()->to(base_url('connexion'));
+        }
+
         // Formulaire « Modifier mes informations » : traitement puis redirection (Post/Redirect/Get),
         // le message est affiché sur la page rechargée
         if ($this->request->is('post')) {
@@ -58,9 +60,9 @@ class CompteController extends BaseController
 
         $data = [
             'motsContributeur' => $this->motCleValidation_model
-                ->getMotCleValidationContributeurPaginate($this->utilisateur->id),
+                ->getMotCleValidationPaginatedByContributeurId($this->utilisateur->id),
             'motsContributeurAttente' => $this->motCleValidation_model
-                ->getMotCleValidationContributeurAttentePaginate($this->utilisateur->id),
+                ->getMotCleValidationAttentePaginatedByContributeurId($this->utilisateur->id),
             'pager' => $this->motCleValidation_model->pager,
             'themeList' => $this->theme_model->getAllThemes(),
         ];
@@ -123,7 +125,7 @@ class CompteController extends BaseController
             return;
         }
 
-        if (! $this->utilisateur_model->updateUtilisateurByID(['pseudo' => $nouvPseudo, 'email' => $nouvEmail], $utilisateur)) {
+        if (! $this->utilisateur_model->updateUtilisateurById(['pseudo' => $nouvPseudo, 'email' => $nouvEmail], $utilisateur)) {
             $this->session->setFlashdata('notice', [
                 'type'    => 'error',
                 'titre'   => 'Échec de la modification de compte',

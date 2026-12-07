@@ -39,23 +39,23 @@ class MotCleModel extends Model
 
     /**
      * updateMotCle permet de modifier un mot dans la table MotCle
-     * @param MotCle $MotCle Nouveau MotCle
+     * @param MotCle $motCle Nouveau MotCle
      * @return bool|int vraie si modification réussie -1 si le mot existe déjà étant écrit par l'auteur
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function updateMotCle(MotCle $MotCle): bool|int
+    public function updateMotCle(MotCle $motCle): bool|int
     {
         try {
             $data = [
-                'mot' => $MotCle->mot,
-                'definition' => $MotCle->definition,
-                'definition_complete' => $MotCle->definition_complete,
+                'mot' => $motCle->mot,
+                'definition' => $motCle->definition,
+                'definition_complete' => $motCle->definition_complete,
 
             ];
-            return $this->update($MotCle->id, $data);
+            return $this->update($motCle->id, $data);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur updateMotCleByID : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur updateMotCle : {exception}", ['exception' => $e]);
             if ($e->getCode() === 1062) {
                 // Contrainte UNIQUE violée
                 return -1;
@@ -282,14 +282,14 @@ class MotCleModel extends Model
      * @param int $idMotCle
      * @return int
      */
-    public function getNbSignalementsMot(int $idMotCle): int
+    public function getNbSignalementsByMotId(int $idMotCle): int
     {
         try {
             return (int)$this->db->table('mot_cle_signalement')
                 ->where('id_mot_cle', $idMotCle)
                 ->countAllResults();
         } catch (DatabaseException $e) {
-            log_message('error', 'Erreur lors de getNbSignalementsMot : {exception}', ['exception' => $e]);
+            log_message('error', 'Erreur lors de getNbSignalementsByMotId : {exception}', ['exception' => $e]);
             return 0;
         }
     }

@@ -1,19 +1,12 @@
 <?php
 /**
- * Révision des erreurs - Espace compréhension SIO
- * Chaque question se valide seule, avec sa correction immédiate (public/js/quiz-revision.js).
- * Sans JavaScript : toutes les questions sont affichées, chacune avec son formulaire.
- *
- * Variables :
- * - $questions : questions ratées (ReponseModel::getErreurs())
- * - $idTheme   : thème filtré, null pour tous
- * - $sousTitre : texte sous le titre
+ * Révision des erreurs
  */
 $nbQuestions = count($questions);
 ?>
 <div class="quiz-page quiz-revision" data-quiz-revision data-csrf-nom="<?= esc(csrf_token(), 'attr') ?>">
 
-    <?= anchor(base_url('quiz-tracabilite/erreurs'), '← Retour à mes erreurs', ['class' => 'quiz-page__retour']) ?>
+    <?= anchor(base_url('quiz-tracabilite/erreurs'), 'Retour à mes erreurs', ['class' => 'quiz-page__retour']) ?>
 
     <header class="quiz-page__entete">
         <h1 class="quiz-page__titre">Retravailler mes erreurs</h1>
@@ -21,10 +14,18 @@ $nbQuestions = count($questions);
     </header>
 
     <div class="quiz-revision__progression" data-revision-progression hidden>
-        <p class="quiz-revision__compteur">
-            Question <span data-revision-courante>1</span> / <?= $nbQuestions ?>
-            · <span data-revision-retirees>0</span> retirée(s) de la liste
-        </p>
+        <div class="quiz-revision__compteur">
+            <span>Question <span data-revision-courante>1</span> / <?= $nbQuestions ?></span>
+            <!-- Nombre de réponses justes / fausses -->
+            <span class="quiz-revision__score">
+                <span class="quiz-revision__pastille quiz-revision__pastille--bonne">
+                    <span aria-hidden="true">✓</span> <span data-revision-bonnes>0 juste</span>
+                </span>
+                <span class="quiz-revision__pastille quiz-revision__pastille--mauvaise">
+                    <span aria-hidden="true">✗</span> <span data-revision-mauvaises>0 fausse</span>
+                </span>
+            </span>
+        </div>
         <div class="quiz-nav__barre" role="progressbar" aria-label="Questions traitées"
              aria-valuemin="0" aria-valuemax="<?= $nbQuestions ?>" aria-valuenow="0" data-revision-barre>
             <span class="quiz-nav__barre-remplie"></span>
@@ -81,7 +82,7 @@ $nbQuestions = count($questions);
                     </div>
                 </fieldset>
 
-                <!-- Correction affichée par quiz-revision.js après validation -->
+                <!-- Correction -->
                 <div class="quiz-correction" data-revision-correction aria-live="polite" hidden>
                     <p class="quiz-correction__resume">
                         <span aria-hidden="true" data-revision-icone></span>
@@ -98,20 +99,30 @@ $nbQuestions = count($questions);
                 <div class="quiz-revision__pied">
                     <button type="submit" class="quiz-bouton quiz-bouton--valider" data-revision-valider>Valider ma réponse</button>
                     <button type="button" class="quiz-bouton" data-revision-suivant hidden>
-                        <?= $num < $nbQuestions ? 'Question suivante <span aria-hidden="true">→</span>' : 'Voir le bilan <span aria-hidden="true">→</span>' ?>
+                        <?= $num < $nbQuestions ? 'Question suivante' : 'Voir le bilan' ?>
                     </button>
                 </div>
             <?= form_close() ?>
         <?php endforeach; ?>
     </div>
 
-    <!-- Bilan affiché après la dernière question -->
-    <section class="quiz-resultat quiz-revision__bilan" data-revision-bilan aria-live="polite" hidden>
-        <div class="quiz-resultat__texte">
-            <p class="quiz-resultat__score">Révision terminée</p>
-            <p data-revision-bilan-texte></p>
+    <!-- Bilan après la dernière question -->
+    <section class="quiz-bilan" data-revision-bilan aria-labelledby="bilan-titre" hidden>
+        <div class="quiz-bilan__entete">
+            <p class="quiz-bilan__surtitre">Révision terminée</p>
+            <h2 id="bilan-titre" class="quiz-bilan__score">
+                <span data-bilan-bonnes>0</span> / <span data-bilan-total><?= $nbQuestions ?></span>
+                <span class="quiz-bilan__score-texte">réponses justes</span>
+            </h2>
+            <p class="quiz-bilan__message" data-bilan-message></p>
         </div>
-        <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-resultat__action">Retour à mes erreurs <span aria-hidden="true">→</span></a>
+
+        <div class="quiz-bilan__actions">
+            <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-bouton--secondaire">Retour à mes erreurs</a>
+            <!-- Relance la révision -->
+            <a href="<?= site_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . (int) $idTheme : '')) ?>"
+               class="quiz-bouton" data-bilan-rejouer hidden>Retravailler les erreurs restantes</a>
+        </div>
     </section>
 </div>
 <script src="<?= base_url('/js/quiz-revision.js') . '?v=' . filemtime(FCPATH . 'js/quiz-revision.js') ?>" defer></script>

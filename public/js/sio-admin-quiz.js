@@ -1,6 +1,5 @@
 /**
- * Formulaire d'un quiz (formQuiz.php) : recherche dans les questions et récapitulatif des changements.
- * Sans JavaScript, le formulaire fonctionne quand même (le champ de recherche reste masqué).
+ * Recherche et récapitulatif du formulaire d'un quiz
  *
  * @author Arthur
  */
@@ -15,15 +14,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Texte en minuscules et sans accents : "evenement" trouve "événement"
+    // Texte en minuscules et sans accents
     const simplifier = (texte) => texte.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-    // Questions présentes dans le quiz à l'ouverture de la page
+    // Questions du quiz à l'ouverture de la page
     const auDepart = new Set([...document.querySelectorAll('.sio-admin__groupe--quiz input[name="questions[]"]')].map((c) => c.value));
 
-    // ---------- Recherche ----------
+    // Recherche
     recherche.closest('.sio-admin__recherche').hidden = false;
-    let groupesOuverts = null; // groupes ouverts avant la recherche, rouverts quand on l'efface
+    // Groupes ouverts avant la recherche, rouverts quand on l'efface
+    let groupesOuverts = null;
 
     recherche.addEventListener('input', () => {
         const mot = simplifier(recherche.value.trim());
@@ -63,14 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Entrée dans la recherche ne doit pas envoyer le formulaire
+    // Entrée n'envoie pas le formulaire
     recherche.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
         }
     });
 
-    // ---------- Récapitulatif ----------
+    // Récapitulatif
     const mettreAJourRecap = () => {
         const cochees = new Set([...cases].filter((c) => c.checked).map((c) => c.value));
         const ajoutees = [...cochees].filter((id) => !auDepart.has(id)).length;
@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cases.forEach((caseQuestion) => {
         caseQuestion.addEventListener('change', () => {
-            // Une même question peut apparaître dans plusieurs thèmes : toutes ses cases suivent
+            // Coche la question dans tous ses thèmes
             cases.forEach((autre) => {
                 if (autre.value === caseQuestion.value) {
                     autre.checked = caseQuestion.checked;

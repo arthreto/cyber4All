@@ -1,14 +1,10 @@
 <?php
 /**
- * Barre des onglets de l'espace quiz : un onglet par thème + « Mes erreurs ».
- *
- * Variables :
- * - $themeList   : thèmes (objets avec id et nom)
- * - $ongletActif : id du thème affiché, ou 'erreurs'
- * - $nbErreurs   : nombre de questions ratées par l'utilisateur
+ * Barre des onglets de l'espace quiz
  */
 $nbErreurs = (int) ($nbErreurs ?? 0);
 $erreursActif = $ongletActif === 'erreurs';
+$aleatoireActif = $ongletActif === 'aleatoire';
 ?>
 <nav class="quiz-onglets" aria-label="Thèmes des quiz">
     <?php foreach ($themeList as $theme): ?>
@@ -17,6 +13,10 @@ $erreursActif = $ongletActif === 'erreurs';
            class="quiz-onglets__lien<?= $estActif ? ' quiz-onglets__lien--actif' : '' ?>"
            <?= $estActif ? 'aria-current="page"' : '' ?>><?= esc($theme->nom) ?></a>
     <?php endforeach; ?>
+
+    <a href="<?= site_url('quiz-tracabilite/aleatoire') ?>"
+       class="quiz-onglets__lien quiz-onglets__lien--aleatoire<?= $aleatoireActif ? ' quiz-onglets__lien--actif' : '' ?>"
+       <?= $aleatoireActif ? 'aria-current="page"' : '' ?>>Aléatoire</a>
 
     <a href="<?= site_url('quiz-tracabilite/erreurs') ?>"
        class="quiz-onglets__lien quiz-onglets__lien--erreurs<?= $erreursActif ? ' quiz-onglets__lien--actif' : '' ?>"

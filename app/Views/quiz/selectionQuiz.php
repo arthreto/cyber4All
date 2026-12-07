@@ -31,7 +31,7 @@
         <div class="quiz-liste__entete">
             <h2 id="quiz-liste-titre" class="quiz-liste__titre">Quiz du thème <?= esc($themeActif->nom) ?></h2>
             <?php if ($aDesLecons ?? true): ?>
-                <a href="<?= site_url('theme/' . $themeActif->id) ?>" class="quiz-page__lecon">Revoir les leçons <span aria-hidden="true">→</span></a>
+                <a href="<?= site_url('theme/' . $themeActif->id) ?>" class="quiz-page__lecon">Revoir les leçons</a>
             <?php endif; ?>
         </div>
 
@@ -65,7 +65,7 @@
                         <?php if ($nb > 0): ?>
                             <?= anchor(
                                 base_url('/quiz-tracabilite/' . $themeActif->id . '/' . $element['position']),
-                                'Commencer <span aria-hidden="true">→</span>',
+                                'Commencer',
                                 [
                                     'class'      => 'quiz-carte__btn',
                                     'aria-label' => 'Commencer le quiz ' . $quiz->titre . ', ' . $nb . ' question' . ($nb > 1 ? 's' : ''),

@@ -71,7 +71,7 @@ class GlossaireModel extends Model
         }
     }
 
-    public function getGlossaireCategorie(int $idCat): array
+    public function getGlossaireByCategorieId(int $idCat): array
     {
         try {
             // Récupère les mots
@@ -132,7 +132,7 @@ class GlossaireModel extends Model
             ->orderBy('mot_cle.mot COLLATE utf8mb4_unicode_ci', '', false)
             ->findAll();
     }
-    public function getGlossaireMot(int $idMot): array
+    public function getGlossaireByMotId(int $idMot): array
     {
         try {
             // Récupère le mot avec son id
@@ -174,7 +174,7 @@ class GlossaireModel extends Model
         }
     }
 
-    public function getGlossairePaginate(int $perPage = 20, string $recherche = ''): array
+    public function getGlossairePaginated(int $perPage = 20, string $recherche = ''): array
     {
         try {
             // Récupère les mots

@@ -5,8 +5,7 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 
 /**
- *Cette classe représente la redirection vers un lien externe
- * sous forme de tuile
+ *Cette classe représente la redirection vers un lien externe sous forme de tuile
  *
  * @author Benjamin Lorieul
  * @since 1.0.0
@@ -18,10 +17,10 @@ class LienUtile extends Entity
     * Valeurs par défaut des attributs
     */
     protected $attributes = [
-        'id'            => null, // Identifiant unique du lien
-        'titre'         => null, // Titre du lien
-        'description'   => null, // description du lien
-        'lien'          => null // URL du lien
+        'id'            => null,
+        'titre'         => null,
+        'description'   => null,
+        'lien'          => null
     ];
 
     /**
@@ -42,13 +41,21 @@ class LienUtile extends Entity
      * @since 1.0.0
      */
     public function afficherLienUtile(LienUtile $lienUtile):string{
+        // Uniquement des liens http(s)
+        $lien = (string) $this->lien;
+        $schema = strtolower((string) parse_url($lien, PHP_URL_SCHEME));
+        $href = in_array($schema, ['http', 'https'], true) ? esc($lien, 'attr') : '#';
+        $titre = esc((string) $this->titre);
+        $titreAttr = esc((string) $this->titre, 'attr');
+        $description = esc((string) $this->description);
+
         $tuiles=("
         <div class='tuiles-wrapper'>
-            <a href ='{$this->lien}' class='tuile-container'
-            target='_blank' title='{$this->titre} - nouvelle fenêtre'>
+            <a href='{$href}' class='tuile-container'
+            target='_blank' rel='noopener noreferrer' title='{$titreAttr} - nouvelle fenêtre'>
                 <div class='tuile-title'>
-                    <h2>{$this->titre}</h2>
-                    <p>{$this->description}</p>
+                    <h2>{$titre}</h2>
+                    <p>{$description}</p>
                 </div>
                 <i class='fa-solid fa-up-right-from-square'></i>
             </a>
