@@ -26,15 +26,25 @@
 ////        ]
 ////) ?>
 
-<?= anchor(base_url('adminIngeSocial'), 'Espace admin') ?>
 
 <div class="conteneur">
+<!--    Gestion de la connexion pas encore mise en place.-->
+<!--    Bouton sera à faire disparaitre si utilisateur pas co en admin.-->
+    <?= anchor(
+            base_url('adminIngeSocial'),
+            'Espace admin',
+            [
+                    'class' => 'btn-connexion btn-quiz'
+            ]
+    ) ?>
+
+
     <?= anchor(
             base_url('quizIngeSociale'),
             'Test',
             [
-                    'title'=>"Tester vos connaissances sur les différents types d'ingénierie sociale",
-                    'class'=>"btn-connexion btn-quiz"
+                    'title' => "Tester vos connaissances sur les différents types d'ingénierie sociale",
+                    'class' => "btn-connexion btn-quiz"
             ]
     ) ?>
 
@@ -42,8 +52,8 @@
             base_url('coursIngeSociale'),
             'Explications',
             [
-                    'title'=>"Comprendre ce qu'est l'ingénierie sociale et ses différents types",
-                    'class'=>"btn-connexion btn-quiz"
+                    'title' => "Comprendre ce qu'est l'ingénierie sociale et ses différents types",
+                    'class' => "btn-connexion btn-quiz"
             ]
     ) ?>
 </div>
