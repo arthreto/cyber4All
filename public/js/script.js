@@ -70,3 +70,19 @@ function fermerModal(idModal) {
    JAVASCRIPT POUR quiz
    ========================================== */
 
+
+// Menu hamburger : ouvre et ferme la navigation sur petit écran
+(function() {
+    const bouton = document.getElementById('menu-hamburger');
+    const navigation = document.getElementById('header-navigation');
+    if (!bouton || !navigation) {
+        return;
+    }
+
+    bouton.setAttribute('aria-expanded', 'false');
+    bouton.addEventListener('click', function() {
+        const ouvert = navigation.classList.toggle('active');
+        bouton.classList.toggle('active', ouvert);
+        bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    });
+})();

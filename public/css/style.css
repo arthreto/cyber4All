@@ -81,14 +81,12 @@ dialog{
     margin: auto;
 }
 /* Animation pour le header fixe */
-@media (min-width: 769px) {
-    body {
-        padding-top: 80px; /* Compense le header fixe */
-    }
+body {
+    padding-top: 70px; /* Compense le header fixe */
 }
-@media (max-width: 769px) {
+@media (max-width: 480px) {
     body {
-        padding-top: 160px; /* Compense le header fixe */
+        padding-top: 110px; /* Header sur deux lignes */
     }
 }
 

@@ -62,13 +62,13 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                     ) ?>
 
                 </div>
+            <?php endif; ?>
             <!-- Bouton hamburger pour mobile -->
             <button class="menu-hamburger" id="menu-hamburger" aria-label="Menu de navigation">
                 <span class="menu-hamburger__ligne"></span>
                 <span class="menu-hamburger__ligne"></span>
                 <span class="menu-hamburger__ligne"></span>
             </button>
-            <?php endif; ?>
 
             <nav class="header__navigation" id="header-navigation" role="navigation" aria-label="Navigation principale">
                 <ul class="menu-nav">
