@@ -23,3 +23,6 @@ composer.lock
 .DS_Store
 Thumbs.db
 desktop.ini
+/.phpdoc
+/.phpdoc
+/docs
