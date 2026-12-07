@@ -174,7 +174,7 @@ class GlossaireController extends BaseController
             'categories' => $this->categorie_model->getAllCategories(),
             'contenu'    => 'categorie',
         ];
-        $data = array_merge($data, $this->setDataGlossaire());
+        $data = array_merge($data, $this->preparerDonneesGlossaire());
 
         return view('header', $data)
             . view('notice')

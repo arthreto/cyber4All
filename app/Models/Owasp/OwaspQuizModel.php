@@ -57,6 +57,12 @@ class OwaspQuizModel extends Model
         return $this->db->table('proposition')->orderBy('id_prop')->get()->getResultArray();
     }
 
+    /** Une proposition par son id, null si elle n'existe pas. */
+    public function proposition(int $id): ?array
+    {
+        return $this->db->table('proposition')->where('id_prop', $id)->get()->getRowArray();
+    }
+
     /** Recherche une proposition.
      * @param int $id l'id de la proposition
      * @param bool $question indique si la recherche est pour une question ou une proposition

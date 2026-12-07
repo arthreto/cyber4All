@@ -255,7 +255,7 @@ class CommunautaireController extends BaseController
         $data['motCle'] = $motCle;
         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
         $data['categoriesOptions'] = $this->optionsCategories();
-        $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
+        $categories = $this->categorie_model->getCategoriesByMotId($motCle->id);
         $data['nbSignalements'] = $this->motCle_model->getNbSignalementsByMotId($idMotCle);
 
 
@@ -332,7 +332,7 @@ class CommunautaireController extends BaseController
                 if ($hasChanges) {
                     $data['motCle'] = $this->motCle_model->getMotCleById($idMotCle);
                     $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-                    $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
+                    $categories = $this->categorie_model->getCategoriesByMotId($motCle->id);
                     $data['categoriesSelect'] = array_column($categories, 'id');
 
                     $this->session->setFlashdata('notice', [
