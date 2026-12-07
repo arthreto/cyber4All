@@ -43,14 +43,7 @@ endif;
 
 
                <?= img($logo_cyber4all) ?>
-                <?= anchor(
-                        base_url(),
-                        '<h1 class="header__titre">ADMINISTRATION</h1>',
-                        [
-                                'title'=>"Retour à l'accueil du site cyber4all",
-                                'class'=>"header__lien-marque"
-                        ]
-                ) ?>
+                <h1 class="header__titre">ADMINISTRATION</h1>
 
             </div>
             <?php else:?>
