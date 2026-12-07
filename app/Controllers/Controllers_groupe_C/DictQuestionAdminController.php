@@ -50,7 +50,7 @@ class DictQuestionAdminController extends DictAdminBaseController
     ];
 
     /**
-     * AFFICHE la page des questions (route GET /floribondant/questions)
+     * AFFICHE la page des questions (route GET /floribondant/Questions)
      */
     public function GroupeC_Questions(): string
     {
@@ -85,7 +85,7 @@ class DictQuestionAdminController extends DictAdminBaseController
     {
         // Une question vide est refusée : on revient au formulaire de création
         if (! $this->validate(self::REGLES_AJOUT)) {
-            return redirect()->to(site_url('floribondant/questions') . '?creer=1');
+            return redirect()->to(site_url('floribondant/Questions') . '?creer=1');
         }
 
         $explication = trim((string) $this->request->getPost('explication'));
