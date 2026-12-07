@@ -52,18 +52,21 @@ class VoteModel extends Model
     }
 
     /**
-     * Supprime un vote par son identifiant.
+     * Supprime un vote par son identifiant, seulement s'il appartient à l'utilisateur.
      *
      * @param int $id L'identifiant du vote à supprimer.
-     * @return bool `true` si la suppression a réussi, `false` sinon.
+     * @param int $idUtilisateur L'identifiant de l'utilisateur qui demande la suppression.
+     * @return bool `true` si un vote a été supprimé, `false` sinon (vote inexistant ou d'un autre utilisateur).
      *
      * @since 1.0.0
      * @author Benjamin Lorieul
      */
-    public function deleteVoteById(int $id): bool
+    public function deleteVoteById(int $id, int $idUtilisateur): bool
     {
         try {
-            return $this->delete($id);
+            $this->where('id_utilisateur', $idUtilisateur)->delete($id);
+
+            return $this->db->affectedRows() > 0;
         } catch (DatabaseException $e) {
             log_message('error', "Erreur deleteVoteById : {exception}", ['exception' => $e]);
             return false;

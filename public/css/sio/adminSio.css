@@ -617,20 +617,10 @@
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
 }
-/* Titre coupé par « … » s'il est trop long (titre complet dans l'infobulle) */
+/* Titre trop long : mis à la ligne, comme l'énoncé des questions (même un mot sans espace) */
 .mots-table__titre {
-    display: inline-block;
-    max-width: 18rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: bottom;
+    overflow-wrap: anywhere;
     font-weight: 600;
-}
-
-/* Soulignement au survol remonté : sinon il est caché par la coupure */
-.mots-table__titre::after {
-    bottom: 0;
 }
 
 /* "par arthur" sous la date de modification */

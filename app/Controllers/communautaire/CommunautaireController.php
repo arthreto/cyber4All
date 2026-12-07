@@ -262,6 +262,7 @@ class CommunautaireController extends BaseController
         // Pré-cochage des catégories déjà liées
         $data['categoriesSelect'] = array_column($categories, 'id');
         $data['actionContributeur'] = 'communautaire/mots/update/';
+        $data['themeList'] = $this->theme_model->getAllThemes(); // menu du header
         if ($this->request->getPost('actionMot') === 'Modifier') {
 
             $nouvMot = $this->request->getPost('nouvMot');

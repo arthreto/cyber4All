@@ -198,34 +198,34 @@ class AdminMotController extends BaseController
 
                 if (is_numeric($idMotCle = $this->motCle_model->insertMotCle($nouvMot))) {
 
-                    // Gestion des catégories
+                    // Gestion des catégories (aucune catégorie : rien à lier)
                     $categoriesIdsToAdd = $this->request->getPost('nouvCategories') ?? [];
+                    $categoriesAdded = true;
 
                     if (!empty($categoriesIdsToAdd)) {
                         $categoriesAdded = $this->motCleCategorie_model->insertCategoriesMotCle($categoriesIdsToAdd, $idMotCle);
                     }
 
-                    // Gestion de l'image
-                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : false;
+                    // Gestion de l'image (aucune image : rien à enregistrer)
+                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : true;
 
                     // Résultat
-                    if ((empty($categoriesAdded) || $categoriesAdded) && $imageAdded) {
+                    if ($categoriesAdded && $imageAdded) {
                         $this->session->setFlashdata('notice', [
                             'type' => 'success',
                             'titre' => "Ajout du mot réussi",
-//                            'details' => ($imageAdded ? "L'image a bien été ajoutée. " : "Aucune image associée au mot")
-//                            . ($categoriesAdded ? "Les catégories ont bien été liés. " : "Aucune catégories associées au mot"),
                         ]);
-                        return redirect()->to(base_url('floribondant/mots/update/' . (int)$idMotCle));
-
                     } else {
                         $this->session->setFlashdata('notice', [
-                            'type' => (!$categoriesAdded || !$imageAdded) ? 'success' : 'ok',
-                            'titre' => "Ajout du mot réussi",
-//                            'details' => $imageAdded ? "L'image a bien été ajoutée. " : ("Aucune image associée au mot. "
-//                            . $categoriesAdded ? "Les catégories ont bien été liés. " : "Aucune catégories associées au mot. "),
+                            'type' => 'warning',
+                            'titre' => "Ajout du mot réussi, cependant",
+                            'details' => (!$categoriesAdded ? "Les catégories n'ont pas pu être liées. " : '')
+                                . (!$imageAdded ? "L'image n'a pas pu être enregistrée." : ''),
                         ]);
                     }
+
+                    // Redirection après enregistrement (PRG) : un rafraîchissement ne renvoie pas le formulaire
+                    return redirect()->to(base_url('floribondant/mots/update/' . (int)$idMotCle));
                 } else {
                     $this->session->setFlashdata('notice', [
                         'type' => 'error',
@@ -366,17 +366,9 @@ class AdminMotController extends BaseController
 
                 // Résultat
                 if ($hasChanges) {
-                    $data['motCle'] = $this->motCle_model->getMotCleById($idMotCle);
-                    $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-                    $categories = $this->categorie_model->getCategoriesByMotId($motCle->id);
-                    $data['categoriesSelect'] = array_column($categories, 'id');
-
                     $this->session->setFlashdata('notice', [
                         'type' => 'success',
                         'titre' => "Le mot '{$motCle->mot}' a été modifié",
-//                        'details' => ($imageAdded ? "L'image a été ajoutée. " : "Aucune image modifiée. ")
-//                            . ($categoriesAdded ? "Les catégories ont été mises à jour. " : "Aucune modification de catégorie. ")
-//                            . ($hasChanges && $motUpdated ? "Le mot a été mis à jour." : "")
                     ]);
                 } else {
                     $this->session->setFlashdata('notice', [
@@ -385,6 +377,9 @@ class AdminMotController extends BaseController
                         'details' => "Vous n'avez apporté aucune modification au mot."
                     ]);
                 }
+
+                // Redirection après enregistrement (PRG) : un rafraîchissement ne renvoie pas le formulaire
+                return redirect()->to(base_url('floribondant/mots/update/' . (int) $idMotCle));
             } else {
                 $this->session->setFlashdata('notice', [
                     'type' => 'error',
@@ -480,8 +475,9 @@ class AdminMotController extends BaseController
                     $categoriesIdsToAdd = array_diff($postedCategories, $existingCategories);
                     $categoriesIdsToRemove = array_diff($existingCategories, $postedCategories);
 
-                    $categoriesAdded = false;
-                    $categoriesDeleted = false;
+                    // Rien à lier ou à retirer : considéré comme réussi
+                    $categoriesAdded = true;
+                    $categoriesDeleted = true;
 
                     if (!empty($categoriesIdsToAdd)) {
                         $categoriesAdded = $this->motCleCategorie_model->insertCategoriesMotCle($categoriesIdsToAdd, $idMotCle);
@@ -491,42 +487,35 @@ class AdminMotController extends BaseController
                         $categoriesDeleted = $this->motCleCategorie_model->deleteCategoriesMotCle($categoriesIdsToRemove, $idMotCle);
                     }
 
-                    // Gestion de l'image
-                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : false;
-                    $details = '';
-                    $details .= $imageAdded ? "L'image a été ajoutée. " : "Aucune image ajoutée. ";
-                    $details .= $categoriesAdded ? "Les catégories ont été liées. " : "Aucune catégorie liée. ";
+                    // Gestion de l'image (aucune image : rien à enregistrer)
+                    $imageAdded = $hasImage ? $this->traiterUploadImage($idMotCle) : true;
+
                     // Prise de décision (valider ou refuser)
                     $decision = $this->motCleValidation_model->prendreLaDecision($idMotCle, $actionMot);
-                    var_dump($decision);
-                    // Résultat
-                    if ($decision && $categoriesAdded && $categoriesDeleted && $imageAdded) {
-                        // Mise à jour de la vue
-                        $data['motCle'] = $this->motCle_model->getMotCleById($idMotCle);
-                        $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-                        $categories = $this->categorie_model->getCategoriesByMotId($motCle->id);
-                        $data['categoriesSelect'] = array_column($categories, 'id');
+                    $libelleDecision = $actionMot === 'valider' ? 'validée' : 'refusée';
 
+                    // Résultat : le message indique la décision réellement prise
+                    if (!$decision) {
+                        $this->session->setFlashdata('notice', [
+                            'type' => 'error',
+                            'titre' => "Décision du mot échouée",
+                            'details' => "La demande n'a été ni validée ni refusée.",
+                        ]);
+                    } elseif ($categoriesAdded && $categoriesDeleted && $imageAdded) {
                         $this->session->setFlashdata('notice', [
                             'type' => 'success',
-                            'titre' => "Le mot à correctement été validé",
-                            'details' => $details
+                            'titre' => "La demande du mot '{$motCle->mot}' a été {$libelleDecision}",
                         ]);
-                        return redirect()->back();
-
                     } else {
-
-                        $this->session->setFlashdata('updateMotCle', 'warning');
-                        $this->session->setFlashdata('updateCategories', ($categoriesAdded && $categoriesDeleted) ? 'ok' : 'error');
-                        $this->session->setFlashdata('updateImage', $imageAdded ? 'ok' : 'error');
-                        $this->session->setFlashdata('decision', $decision ? 'ok' : 'error');
                         $this->session->setFlashdata('notice', [
                             'type' => 'warning',
-                            'titre' => "Le mot à correctement été validé, cependant",
-                            'details' => $details,
+                            'titre' => "La demande du mot '{$motCle->mot}' a été {$libelleDecision}, cependant",
+                            'details' => (!($categoriesAdded && $categoriesDeleted) ? "Les catégories n'ont pas pu être mises à jour. " : '')
+                                . (!$imageAdded ? "L'image n'a pas pu être enregistrée." : ''),
                         ]);
-                        return redirect()->to(base_url('floribondant/mots/validations'));
                     }
+
+                    return redirect()->to(base_url('floribondant/mots/validations'));
 
                 } else {
                     $this->session->setFlashdata('notice', [

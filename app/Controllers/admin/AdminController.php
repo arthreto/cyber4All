@@ -42,13 +42,15 @@ abstract class AdminController extends BaseController
      * Messages des contraintes UNIQUE et des clés étrangères de la base de traçabilité.
      */
     private const MESSAGES_CONTRAINTES = [
-        'uq_quiz_titre'        => 'Un quiz possède déjà le même titre.',
-        'uq_extrait_titre'     => 'Un extrait possède déjà le même titre.',
-        'uq_lecon_titre'       => 'Une leçon possède déjà le même titre.',
-        'uq_question_libelle'  => 'Une question possède déjà le même énoncé.',
-        'quiz_theme_id_fk'     => "Le thème choisi n'existe pas.",
-        'lecon_theme_id_fk'    => "Le thème choisi n'existe pas.",
-        'question_theme_id_fk' => "Le thème choisi n'existe pas.",
+        'uq_quiz_titre'                => 'Un quiz possède déjà le même titre.',
+        'uq_extrait_titre'             => 'Un extrait possède déjà le même titre.',
+        'uq_lecon_titre'               => 'Une leçon possède déjà le même titre.',
+        'uq_question_libelle'          => 'Une question possède déjà le même énoncé.',
+        'quiz_theme_id_fk'             => "Le thème choisi n'existe pas.",
+        'lecon_theme_id_fk'            => "Le thème choisi n'existe pas.",
+        'question_theme_id_fk'         => "Le thème choisi n'existe pas.",
+        'quiz_question_question_id_fk' => "Une des questions cochées n'existe pas ou a été supprimée.",
+        'quiz_question_quiz_id_fk'     => "Ce quiz n'existe pas ou a été supprimé.",
     ];
 
     /**
