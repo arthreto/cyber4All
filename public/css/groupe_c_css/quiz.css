@@ -727,6 +727,40 @@ main:has(.carte-correction) .progression-ligne {
     }
 }
 
+/* ----- téléphone : rien ne doit dépasser en largeur (pas de défilement horizontal) ----- */
+@media (max-width: 600px) {
+    /* accueil du quiz : le titre et l'image ne se partagent plus la ligne, chacun prend toute la largeur */
+    .presentation,
+    .image_dict {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
+
+    .presentation {
+        padding: 16px 20px 0;
+    }
+
+    /* le titre peut passer à la ligne et devient plus petit (h1 = 2em par défaut, soit 60px) */
+    .titre_quiz {
+        white-space: normal;
+        overflow-wrap: break-word;   /* coupe un mot seulement s'il ne tient pas seul sur la ligne */
+    }
+
+    .titre_quiz h1 {
+        font-size: 1.1em;
+    }
+
+    /* les 4 cartes D/I/C/T passent sur une seule colonne */
+    .cartes {
+        grid-template-columns: 1fr;
+    }
+
+    /* une carte peut rétrécir sous la largeur de son contenu */
+    .cartes > * {
+        min-width: 0;
+    }
+}
+
 /* ----- desktop : la page d'accueil tient sur un écran, le footer demande un scroll ----- */
 @media (min-width: 801px) {
 

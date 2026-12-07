@@ -16,11 +16,6 @@
 @import 'base/colors.css';
 @import 'admin/tableMots.css';
 
-@import 'quiz/finishQuiz.css';
-@import 'quiz/quiz.css';
-@import 'quiz/questionsQuiz.css';
-@import 'quiz/reviserQuiz.css';
-
 @import 'lienUtile.css';
 @import 'communautaire.css';
 @import 'signalement.css';
