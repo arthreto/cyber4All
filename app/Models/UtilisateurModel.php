@@ -55,7 +55,7 @@ class UtilisateurModel extends Model
         try {
             return $this->insert($data);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur insertUtilisateur : " . $e->getMessage());
+            log_message('error', "Erreur insertUtilisateur : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -80,9 +80,44 @@ class UtilisateurModel extends Model
         try {
             return $this->delete($id);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur deleteUtilisateurById : " . $e->getMessage());
+            log_message('error', "Erreur deleteUtilisateurById : {exception}", ['exception' => $e]);
             return false;
         }
+    }
+
+    /**
+     * Contenus rattachés à un utilisateur qui empêchent sa suppression
+     * (la base refuse la suppression, ou l'auteur affiché disparaîtrait).
+     * Ses votes, ses demandes de mots et ses erreurs de quiz sont supprimés avec lui.
+     *
+     * @param int $id Identifiant de l'utilisateur
+     * @return array<string, int> Nombre d'éléments par libellé (seulement ceux > 0)
+     */
+    public function getContenusBloquantSuppression(int $id): array
+    {
+        $comptages = [
+            'mot(s) du glossaire écrit(s)'      => ['default', 'mot_cle', ['id_auteur']],
+            'mot(s) archivé(s)'                 => ['default', 'mot_cle_archive', ['id_auteur', 'id_admin']],
+            'signalement(s)'                    => ['default', 'mot_cle_signalement', ['id_utilisateur']],
+            'demande(s) de mot traitée(s)'      => ['default', 'mot_cle_validation', ['id_admin']],
+            'leçon(s) écrite(s) ou modifiée(s)' => ['tracabilite', 'lecon', ['id_auteur', 'id_auteur_modif']],
+        ];
+
+        $resultat = [];
+
+        foreach ($comptages as $libelle => [$groupe, $table, $colonnes]) {
+            $builder = \Config\Database::connect($groupe)->table($table)->groupStart();
+            foreach ($colonnes as $colonne) {
+                $builder->orWhere($colonne, $id);
+            }
+            $nombre = $builder->groupEnd()->countAllResults();
+
+            if ($nombre > 0) {
+                $resultat[$libelle] = $nombre;
+            }
+        }
+
+        return $resultat;
     }
 
     /**
@@ -112,7 +147,7 @@ class UtilisateurModel extends Model
         try {
             return $this->update($utilisateur->id, $data);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur updateUtilisateurByID : " . $e->getMessage());
+            log_message('error', "Erreur updateUtilisateurByID : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -137,7 +172,7 @@ class UtilisateurModel extends Model
         try {
             return $this->find($id);
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getUtilisateurById : " . $e->getMessage());
+            log_message('error', "Erreur getUtilisateurById : {exception}", ['exception' => $e]);
             return null;
         }
     }
@@ -162,7 +197,7 @@ class UtilisateurModel extends Model
             $result = $this->where('pseudo', $pseudo)->first();
             return $result instanceof Utilisateur ? $result : false;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getUtilisateurParPseudo : " . $e->getMessage());
+            log_message('error', "Erreur getUtilisateurParPseudo : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -205,7 +240,7 @@ class UtilisateurModel extends Model
             log_message('error', "Erreur connexion : pseudo ou mot de passe incorrect pour '{$pseudo}'");
             return null;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur verifierUtilisateur : " . $e->getMessage());
+            log_message('error', "Erreur verifierUtilisateur : {exception}", ['exception' => $e]);
             return null;
         }
     }
@@ -225,7 +260,7 @@ class UtilisateurModel extends Model
         try {
             return $this->where('email', $email)->countAllResults() > 0;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur adresseEmailExiste : " . $e->getMessage());
+            log_message('error', "Erreur adresseEmailExiste : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -244,7 +279,7 @@ class UtilisateurModel extends Model
         try {
             return $this->where('pseudo', $pseudo)->countAllResults() > 0;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur pseudoExiste : " . $e->getMessage());
+            log_message('error', "Erreur pseudoExiste : {exception}", ['exception' => $e]);
             return false;
         }
     }
@@ -277,7 +312,7 @@ class UtilisateurModel extends Model
 
             return $users;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getClassementVotes : " . $e->getMessage());
+            log_message('error', "Erreur getClassementVotes : {exception}", ['exception' => $e]);
             return [];
         }
     }
@@ -323,7 +358,7 @@ class UtilisateurModel extends Model
                 ->paginate($perPage); // paginer par le nombre de mot à afficher
 
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getUtilisateursPaginatedOrderBy : " . $e->getMessage());
+            log_message('error', "Erreur getUtilisateursPaginatedOrderBy : {exception}", ['exception' => $e]);
             return [];
         }
     }
@@ -400,7 +435,7 @@ class UtilisateurModel extends Model
                 ->find();
             return isset($row['anciennete']) ? (int)$row['anciennete'] : 0;
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur getAncieneteUtilisateur : " . $e->getMessage());
+            log_message('error', "Erreur getAncieneteUtilisateur : {exception}", ['exception' => $e]);
             return 0;
         }
     }

@@ -112,8 +112,10 @@ class DictConceptAdminController extends DictAdminBaseController
      */
     public function GroupeC_Modifier(): RedirectResponse
     {
+
         // Données invalides (id absent ou incorrect) : retour à la page sans message
         if (! $this->validate(self::REGLES_ID_MOT)) {
+            log_message('error', print_r($this->validator->getErrors(), true));
             return redirect()->to(site_url('floribondant/DICT'));
         }
 
@@ -130,12 +132,14 @@ class DictConceptAdminController extends DictAdminBaseController
         if ((new ConceptCyberModel())->modifierCases($idMot, $valeurs)) {
 
             $mot = (new MotCleModel())->find($idMot);
+            log_message('info', print_r($mot, true));
 
             return redirect()->to(site_url('floribondant/DICT'))
                     ->with('succes', 'Le terme « ' . $mot['mot'] . ' » a bien été modifié.');
         }
 
         // Échec : on redirige SANS message de succès, donc pas de pop-up
+        log_message('error', print_r($this->validator->getErrors(), true));
         return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot);
     }
 
