@@ -124,6 +124,13 @@ class DictConceptAdminController extends DictAdminBaseController
 
         $idMot = (int) $this->request->getPost('id_mot_cle'); // champ caché du formulaire
 
+        // Le terme doit exister ET être classé (id modifié à la main, terme supprimé entre-temps...)
+        $mot = (new MotCleModel())->find($idMot);
+        if ($mot === null || ! (new ConceptCyberModel())->estClasse($idMot)) {
+            log_message('error', 'DICT modifier : terme {id} introuvable ou non classé', ['id' => $idMot]);
+            return redirect()->to(site_url('floribondant/DICT'));
+        }
+
         // Une case cochée est envoyée ("1"), une case décochée n'est PAS envoyée : on la traduit en 0
         $valeurs = [];
         foreach (array_keys(self::CATEGORIES) as $colonne) {
@@ -134,7 +141,6 @@ class DictConceptAdminController extends DictAdminBaseController
         // puis recalcule les bonnes réponses des questions liées. Renvoie true si tout a réussi.
         if ((new ConceptCyberModel())->modifierCases($idMot, $valeurs)) {
 
-            $mot = (new MotCleModel())->find($idMot);
             log_message('info', 'DICT modifier : terme {id} « {mot} » modifié', [
                 'id'  => $idMot,
                 'mot' => $mot['mot'],
