@@ -34,6 +34,24 @@ class ThemeModel extends Model
         }
         return $result;
     }
+    public function getThemesAvecQuestions()
+    {
+        $result = false;
+
+        $db = db_connect('default2');
+
+        $query = $db->table('theme')
+            ->select('id,titre,libelle')
+            ->join('classification_card ', 'id_theme = id')
+            ->groupBy('id')
+            ->get();
+
+        if ($query->getNumRows() > 0) {
+            $result = $query->getResult();
+        }
+
+        return $result;
+    }
     function getClassificationCard($idTheme)
     {
         $result = false;

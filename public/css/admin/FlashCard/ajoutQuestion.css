@@ -1,0 +1,667 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   FORMULAIRE QUESTION
+========================================================= */
+
+.form-question {
+    --bleu: #4facfe;
+    --violet: #6c63ff;
+    --rose: #c471ed;
+    --texte: #1e293b;
+    --secondaire: #64748b;
+    --bordure: #e2e8f0;
+
+    width: calc(100% - 40px);
+    max-width: 1050px;
+    margin: 55px auto;
+    padding: 38px;
+
+    color: var(--texte);
+    background: #ffffff;
+
+    border: 1px solid var(--bordure);
+    border-radius: 25px;
+
+    box-shadow: 0 15px 40px rgba(79, 172, 254, .09);
+
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
+}
+
+.form-question *,
+.form-question *::before,
+.form-question *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   EN-TÊTE
+========================================================= */
+
+.form-question__entete {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 22px;
+
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.form-question__numero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 58px;
+    height: 58px;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+            135deg,
+            var(--bleu),
+            var(--violet)
+    );
+
+    border-radius: 17px;
+
+    font-size: 17px;
+    font-weight: 800;
+
+    box-shadow: 0 6px 15px rgba(108, 99, 255, .20);
+}
+
+.form-question__titre {
+    margin: 0 0 8px;
+
+    color: var(--texte);
+
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.form-question__aide {
+    margin: 0;
+
+    color: var(--secondaire);
+
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   SÉPARATEURS
+========================================================= */
+
+.form-question hr {
+    width: 100%;
+    height: 1px;
+
+    margin: 28px 0;
+
+    background: var(--bordure);
+    border: none;
+}
+
+/* =========================================================
+   FORMULAIRE
+========================================================= */
+
+.form-question form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 27px;
+
+    width: 100%;
+    margin: 0;
+}
+
+/* =========================================================
+   CHAMPS
+========================================================= */
+
+.form-question .champ {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
+    border: none;
+}
+
+.form-question .champ label,
+.form-question .champ legend {
+    display: block;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    color: var(--texte);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   SELECT - THÈME ASSOCIÉ
+========================================================= */
+
+.form-question select {
+    display: block;
+
+    width: 100%;
+    min-height: 58px;
+
+    margin: 0;
+    padding: 0 45px 0 18px;
+
+    color: var(--texte);
+    background-color: #fafbff;
+
+    border: 1px solid #dfe5ef;
+    border-radius: 14px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+    outline: none;
+
+    transition: all .2s ease;
+}
+
+.form-question select:hover {
+    border-color: #aaa5ff;
+}
+
+.form-question select:focus {
+    background-color: #ffffff;
+    border-color: var(--violet);
+
+    box-shadow: 0 0 0 4px rgba(108, 99, 255, .12);
+}
+
+/* =========================================================
+   TEXTAREA - QUESTION ET RÉPONSE
+========================================================= */
+
+.form-question textarea {
+    display: block;
+
+    width: 100%;
+    min-height: 145px;
+
+    margin: 0;
+    padding: 17px 19px;
+
+    color: var(--texte);
+    background: #fafbff;
+
+    border: 1px solid #dfe5ef;
+    border-radius: 15px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.7;
+
+    resize: vertical;
+    outline: none;
+
+    transition: all .2s ease;
+}
+
+.form-question textarea::placeholder {
+    color: #a0aabd;
+    font-weight: 400;
+}
+
+.form-question textarea:hover {
+    border-color: #aaa5ff;
+}
+
+.form-question textarea:focus {
+    background: #ffffff;
+    border-color: var(--violet);
+
+    box-shadow: 0 0 0 4px rgba(108, 99, 255, .12);
+}
+
+/* =========================================================
+   LIGNE TEMPS + NOMBRE DE MOTS
+========================================================= */
+
+.form-question .champs-ligne {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+
+    width: 100%;
+}
+
+.form-question .champs-ligne .champ {
+    position: relative;
+}
+
+/* =========================================================
+   INPUTS NUMBER ET TEXT
+========================================================= */
+
+.form-question input[type="number"],
+.form-question input[type="text"] {
+    display: block;
+
+    width: 100%;
+    min-height: 56px;
+
+    margin: 0;
+    padding: 14px 17px;
+
+    color: var(--texte);
+    background: #fafbff;
+
+    border: 1px solid #dfe5ef;
+    border-radius: 14px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+
+    outline: none;
+
+    transition: all .2s ease;
+}
+
+.form-question input::placeholder {
+    color: #a0aabd;
+    font-weight: 400;
+}
+
+.form-question input[type="number"]:hover,
+.form-question input[type="text"]:hover {
+    border-color: #aaa5ff;
+}
+
+.form-question input[type="number"]:focus,
+.form-question input[type="text"]:focus {
+    background: #ffffff;
+    border-color: var(--violet);
+
+    box-shadow: 0 0 0 4px rgba(108, 99, 255, .12);
+}
+
+/* =========================================================
+   INDICATION SECONDES
+========================================================= */
+
+.form-question .champs-ligne .champ > span {
+    color: var(--secondaire);
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* =========================================================
+   MOTS-CLÉS ATTENDUS
+========================================================= */
+
+.form-question fieldset.champ {
+    padding: 22px;
+
+    background: #fafbff;
+
+    border: 1px solid var(--bordure);
+    border-radius: 18px;
+}
+
+.form-question fieldset.champ legend {
+    float: none;
+
+    width: auto;
+    padding: 0 10px;
+
+    color: var(--texte);
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   ZONE DES MOTS-CLÉS
+========================================================= */
+
+#zone-mots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+
+    width: 100%;
+}
+
+/* =========================================================
+   CHAQUE MOT-CLÉ
+========================================================= */
+
+#zone-mots .champ-mot {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    min-width: 0;
+    padding: 17px;
+
+    background: #ffffff;
+
+    border: 1px solid #e8ebf3;
+    border-radius: 14px;
+
+    transition: all .2s ease;
+}
+
+#zone-mots .champ-mot:hover {
+    border-color: #c5c2ff;
+    box-shadow: 0 4px 12px rgba(108, 99, 255, .06);
+}
+
+#zone-mots .champ-mot label {
+    color: var(--secondaire);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#zone-mots .champ-mot input {
+    min-height: 49px;
+    background: #fafbff;
+}
+
+/* =========================================================
+   AIDE MOTS-CLÉS
+========================================================= */
+
+.form-question fieldset .form-question__aide {
+    margin-top: 17px;
+
+    color: var(--secondaire);
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   PIED DU FORMULAIRE
+========================================================= */
+
+.form-question__pied {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+
+    width: 100%;
+    padding-top: 25px;
+
+    border-top: 1px solid var(--bordure);
+}
+
+/* =========================================================
+   BOUTON ANNULER
+========================================================= */
+
+.form-question__pied #btn-annuler {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 125px;
+    min-height: 54px;
+    padding: 0 24px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: all .2s ease;
+}
+
+.form-question__pied #btn-annuler:hover {
+    color: var(--texte);
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+/* =========================================================
+   BOUTON VALIDER
+========================================================= */
+
+.form-question__pied #btn-valider {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 190px;
+    min-height: 54px;
+    padding: 0 27px;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+            115deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+
+    border: none;
+    border-radius: 14px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 16px rgba(108, 99, 255, .22);
+
+    transition: all .2s ease;
+}
+
+.form-question__pied #btn-valider:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 9px 22px rgba(108, 99, 255, .30);
+
+    filter: brightness(1.05);
+}
+
+.form-question__pied #btn-valider:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   TABLETTES
+========================================================= */
+
+@media (max-width: 800px) {
+
+    .form-question {
+        width: calc(100% - 30px);
+        margin: 35px auto;
+        padding: 28px;
+    }
+
+    .form-question__titre {
+        font-size: 22px;
+    }
+
+    .form-question .champs-ligne {
+        gap: 18px;
+    }
+
+    #zone-mots {
+        gap: 13px;
+    }
+}
+
+/* =========================================================
+   MOBILES
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .form-question {
+        width: calc(100% - 24px);
+        margin: 22px auto;
+        padding: 20px 16px;
+
+        border-radius: 19px;
+    }
+
+    .form-question__entete {
+        gap: 13px;
+        margin-bottom: 22px;
+    }
+
+    .form-question__numero {
+        width: 45px;
+        height: 45px;
+
+        border-radius: 13px;
+
+        font-size: 14px;
+    }
+
+    .form-question__titre {
+        margin-bottom: 6px;
+        font-size: 18px;
+    }
+
+    .form-question__aide {
+        font-size: 11px;
+    }
+
+    .form-question hr {
+        margin: 21px 0;
+    }
+
+    .form-question form {
+        gap: 22px;
+    }
+
+    .form-question .champ label,
+    .form-question .champ legend {
+        font-size: 13px;
+    }
+
+    .form-question select,
+    .form-question input[type="number"],
+    .form-question input[type="text"] {
+        min-height: 50px;
+        font-size: 13px;
+    }
+
+    .form-question textarea {
+        min-height: 125px;
+        padding: 14px;
+        font-size: 13px;
+    }
+
+    .form-question .champs-ligne {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .form-question fieldset.champ {
+        padding: 17px 13px;
+    }
+
+    #zone-mots {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #zone-mots .champ-mot {
+        padding: 13px;
+    }
+
+    .form-question__pied {
+        flex-direction: column-reverse;
+        gap: 11px;
+        padding-top: 20px;
+    }
+
+    .form-question__pied #btn-annuler,
+    .form-question__pied #btn-valider {
+        width: 100%;
+        min-height: 50px;
+    }
+}
+
+/* =========================================================
+   PETITS MOBILES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .form-question {
+        padding: 16px 12px;
+    }
+
+    .form-question__titre {
+        font-size: 16px;
+    }
+
+    .form-question__numero {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITÉ
+========================================================= */
+
+.form-question button:focus-visible,
+.form-question a:focus-visible,
+.form-question input:focus-visible,
+.form-question select:focus-visible,
+.form-question textarea:focus-visible {
+    outline: 3px solid rgba(108, 99, 255, .35);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   ANIMATIONS RÉDUITES
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .form-question *,
+    .form-question *::before,
+    .form-question *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

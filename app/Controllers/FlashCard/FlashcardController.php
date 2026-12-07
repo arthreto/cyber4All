@@ -38,6 +38,23 @@ class FlashcardController extends BaseController
             . view('flashcard/selectionTheme',$data)
             . view('footer');
     }
+    public function themes(): string
+    {
+        foreach (array_keys(session()->get() ?? []) as $cle) {
+            if (str_starts_with($cle, 'cartes_vues_')) {
+                session()->remove($cle);
+            }
+        }
+
+        $model_theme = new ThemeModel();
+
+        $data['themes'] = $model_theme->getThemesAvecQuestions();
+        $data['mode'] = session()->get('mode');
+
+        return view('header')
+            . view('flashcard/selectionTheme', $data)
+            . view('footer');
+    }
     // À mettre dans FlashcardController (propriété $helpers déjà déclarée en haut de la classe)
 
     public function retourExercice($idTheme)

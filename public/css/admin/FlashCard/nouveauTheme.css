@@ -1,0 +1,772 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   PAGE CRÉATION D'UN THÈME
+========================================================= */
+
+.adm-ajout {
+    --bleu: #4facfe;
+    --violet: #6c63ff;
+    --rose: #c471ed;
+    --texte: #1e293b;
+    --secondaire: #64748b;
+    --bordure: #e2e8f0;
+
+    width: calc(100% - 40px);
+    max-width: 1050px;
+    margin: 55px auto;
+    padding: 0;
+
+    font-family: 'Inter', sans-serif;
+    color: var(--texte);
+
+    box-sizing: border-box;
+}
+
+.adm-ajout *,
+.adm-ajout *::before,
+.adm-ajout *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   EN-TÊTE
+========================================================= */
+
+.adm-ajout__entete {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 22px;
+
+    width: 100%;
+    min-height: 145px;
+    margin: 0;
+    padding: 30px 38px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--bordure);
+    border-bottom: none;
+    border-radius: 25px 25px 0 0;
+
+    box-shadow: 0 5px 20px rgba(79, 172, 254, .06);
+}
+
+.adm-ajout__entete::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 5px;
+
+    border-radius: 25px 25px 0 0;
+
+    background: linear-gradient(
+            110deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+}
+
+/* =========================================================
+   ICÔNE
+========================================================= */
+
+.adm-ajout__icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 68px;
+    height: 68px;
+
+    background: linear-gradient(
+            135deg,
+            #eaf5ff,
+            #f0efff
+    );
+
+    border: 1px solid #e0e7ff;
+    border-radius: 20px;
+
+    font-size: 30px;
+}
+
+/* =========================================================
+   TITRE
+========================================================= */
+
+.adm-ajout__intitule {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.adm-ajout__etiquette {
+    margin: 0 0 9px;
+
+    color: var(--violet);
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.adm-ajout__titre {
+    margin: 0;
+
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+
+    background: linear-gradient(
+            110deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* =========================================================
+   BOUTON FERMER
+========================================================= */
+
+.adm-ajout__fermer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 48px;
+    height: 48px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    border: 1px solid var(--bordure);
+    border-radius: 15px;
+
+    font-size: 22px;
+    font-weight: 600;
+
+    text-decoration: none !important;
+
+    transition: all .2s ease;
+}
+
+.adm-ajout__fermer:hover {
+    color: #dc2626;
+    background: #fff1f2;
+    border-color: #fecdd3;
+    transform: rotate(90deg);
+}
+
+/* =========================================================
+   FORMULAIRE
+========================================================= */
+
+.adm-ajout__form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 30px;
+
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 38px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--bordure);
+    border-top: 1px solid #edf0f6;
+    border-radius: 0 0 25px 25px;
+
+    box-shadow: 0 15px 35px rgba(79, 172, 254, .09);
+}
+
+/* =========================================================
+   CHAMPS
+========================================================= */
+
+.adm-ajout .adm-champ {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    width: 100%;
+    margin: 0;
+}
+
+.adm-ajout .adm-champ__titre {
+    display: block;
+
+    width: 100%;
+    margin: 0;
+
+    color: var(--texte);
+
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+}
+
+/* =========================================================
+   INPUT ET TEXTAREA
+========================================================= */
+
+.adm-ajout .adm-champ__saisie {
+    display: block;
+
+    width: 100%;
+    min-height: 58px;
+
+    margin: 0;
+    padding: 16px 19px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    color: var(--texte);
+    background: #fafbff;
+
+    border: 1px solid #dfe5ef;
+    border-radius: 15px;
+
+    outline: none;
+
+    transition:
+            border-color .2s ease,
+            box-shadow .2s ease,
+            background .2s ease;
+}
+
+.adm-ajout textarea.adm-champ__saisie {
+    min-height: 170px;
+    resize: vertical;
+}
+
+.adm-ajout .adm-champ__saisie::placeholder {
+    color: #a0aabd;
+    font-weight: 400;
+}
+
+.adm-ajout .adm-champ__saisie:hover {
+    border-color: #aaa5ff;
+}
+
+.adm-ajout .adm-champ__saisie:focus {
+    background: #ffffff;
+    border-color: var(--violet);
+
+    box-shadow: 0 0 0 4px rgba(108, 99, 255, .12);
+}
+
+/* =========================================================
+   CHOIX DES COULEURS
+========================================================= */
+
+.adm-couleurs {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+}
+
+.adm-couleurs legend {
+    display: block;
+
+    width: 100%;
+    margin: 0 0 16px;
+    padding: 0;
+
+    color: var(--texte);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.adm-couleurs__liste {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+
+    width: 100%;
+}
+
+/* =========================================================
+   CARTES DES COULEURS
+========================================================= */
+
+.adm-couleur {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+
+    min-width: 0;
+    min-height: 120px;
+    padding: 17px 10px;
+
+    background: #fafbff;
+
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+
+    cursor: pointer;
+
+    transition: all .2s ease;
+}
+
+.adm-couleur:hover {
+    background: #ffffff;
+    border-color: #aaa5ff;
+
+    transform: translateY(-3px);
+
+    box-shadow: 0 7px 17px rgba(108, 99, 255, .10);
+}
+
+/* =========================================================
+   RADIO
+========================================================= */
+
+.adm-couleur__radio {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* =========================================================
+   PASTILLES
+========================================================= */
+
+.adm-couleur__pastille {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+
+    box-shadow:
+            0 0 0 1px rgba(15, 23, 42, .08),
+            0 3px 8px rgba(15, 23, 42, .10);
+
+    transition: all .2s ease;
+}
+
+.adm-couleur--violet .adm-couleur__pastille {
+    background: linear-gradient(135deg, #8b5cf6, #c084fc);
+}
+
+.adm-couleur--coral .adm-couleur__pastille {
+    background: linear-gradient(135deg, #fb7185, #f97316);
+}
+
+.adm-couleur--green .adm-couleur__pastille {
+    background: linear-gradient(135deg, #34d399, #059669);
+}
+
+.adm-couleur--blue .adm-couleur__pastille {
+    background: linear-gradient(135deg, #38bdf8, #4f46e5);
+}
+
+.adm-couleur--amber .adm-couleur__pastille {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+}
+
+/* =========================================================
+   COCHE
+========================================================= */
+
+.adm-couleur__coche {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffffff;
+
+    font-size: 19px;
+    font-weight: 800;
+
+    opacity: 0;
+    transform: scale(.5);
+
+    transition: all .2s ease;
+}
+
+/* =========================================================
+   COULEUR SÉLECTIONNÉE
+========================================================= */
+
+.adm-couleur:has(.adm-couleur__radio:checked) {
+    background: #f3f1ff;
+    border-color: var(--violet);
+
+    box-shadow: 0 0 0 2px rgba(108, 99, 255, .09);
+}
+
+.adm-couleur:has(.adm-couleur__radio:checked) .adm-couleur__pastille {
+    box-shadow:
+            0 0 0 3px #ffffff,
+            0 0 0 5px var(--violet);
+}
+
+.adm-couleur:has(.adm-couleur__radio:checked) .adm-couleur__coche {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.adm-couleur:has(.adm-couleur__radio:checked) .adm-couleur__nom {
+    color: var(--violet);
+    font-weight: 800;
+}
+
+.adm-couleur:has(.adm-couleur__radio:focus-visible) {
+    outline: 3px solid rgba(108, 99, 255, .35);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   NOM DES COULEURS
+========================================================= */
+
+.adm-couleur__nom {
+    color: var(--secondaire);
+
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+
+    transition: color .2s ease;
+}
+
+/* =========================================================
+   PIED DU FORMULAIRE
+========================================================= */
+
+.adm-ajout__pied {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+
+    width: 100%;
+    margin: 5px 0 0;
+    padding-top: 27px;
+
+    border-top: 1px solid var(--bordure);
+}
+
+/* =========================================================
+   BOUTON ANNULER
+========================================================= */
+
+.adm-ajout__annuler {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 125px;
+    min-height: 55px;
+    padding: 0 25px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    border: 1px solid var(--bordure);
+    border-radius: 15px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none !important;
+
+    transition: all .2s ease;
+}
+
+.adm-ajout__annuler:hover {
+    color: var(--texte);
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+/* =========================================================
+   BOUTON CRÉER
+========================================================= */
+
+.adm-ajout__valider {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 175px;
+    min-height: 55px;
+    padding: 0 28px;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+            115deg,
+            var(--bleu),
+            var(--violet),
+            var(--rose)
+    );
+
+    border: none;
+    border-radius: 15px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 16px rgba(108, 99, 255, .22);
+
+    transition: all .2s ease;
+}
+
+.adm-ajout__valider:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(108, 99, 255, .30);
+    filter: brightness(1.05);
+}
+
+.adm-ajout__valider:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   ALERTES
+========================================================= */
+
+.adm-ajout .alert {
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 16px 19px;
+
+    border-radius: 13px;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.adm-ajout .alert-success {
+    color: #166534;
+    background: #ecfdf3;
+    border: 1px solid #bbf7d0;
+}
+
+.adm-ajout .alert-danger,
+.adm-ajout .alert-error {
+    color: #b42318;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+}
+
+/* =========================================================
+   TABLETTES
+========================================================= */
+
+@media (max-width: 850px) {
+
+    .adm-ajout {
+        width: calc(100% - 30px);
+        max-width: 750px;
+        margin: 35px auto;
+    }
+
+    .adm-ajout__entete {
+        min-height: 125px;
+        padding: 25px;
+    }
+
+    .adm-ajout__form {
+        padding: 30px;
+        gap: 26px;
+    }
+
+    .adm-couleurs__liste {
+        gap: 10px;
+    }
+}
+
+/* =========================================================
+   MOBILES
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .adm-ajout {
+        width: calc(100% - 24px);
+        margin: 22px auto;
+    }
+
+    .adm-ajout__entete {
+        min-height: 100px;
+        gap: 13px;
+        padding: 20px 16px;
+        border-radius: 19px 19px 0 0;
+    }
+
+    .adm-ajout__icone {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        font-size: 23px;
+    }
+
+    .adm-ajout__etiquette {
+        margin-bottom: 6px;
+        font-size: 9px;
+        letter-spacing: 1.5px;
+    }
+
+    .adm-ajout__titre {
+        font-size: 23px;
+        letter-spacing: -.7px;
+    }
+
+    .adm-ajout__fermer {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .adm-ajout__form {
+        gap: 23px;
+        padding: 23px 17px;
+        border-radius: 0 0 19px 19px;
+    }
+
+    .adm-ajout .adm-champ__titre,
+    .adm-couleurs legend {
+        font-size: 13px;
+    }
+
+    .adm-ajout .adm-champ__saisie {
+        min-height: 50px;
+        padding: 13px;
+        font-size: 13px;
+    }
+
+    .adm-ajout textarea.adm-champ__saisie {
+        min-height: 135px;
+    }
+
+    .adm-couleurs__liste {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .adm-couleur {
+        min-height: 95px;
+        padding: 12px 5px;
+        gap: 10px;
+    }
+
+    .adm-couleur__pastille {
+        width: 33px;
+        height: 33px;
+    }
+
+    .adm-couleur__nom {
+        font-size: 10px;
+    }
+
+    .adm-ajout__pied {
+        flex-direction: column-reverse;
+        gap: 11px;
+        padding-top: 20px;
+    }
+
+    .adm-ajout__annuler,
+    .adm-ajout__valider {
+        width: 100%;
+        min-height: 49px;
+    }
+}
+
+/* =========================================================
+   PETITS MOBILES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .adm-ajout__entete {
+        padding: 17px 12px;
+    }
+
+    .adm-ajout__titre {
+        font-size: 20px;
+    }
+
+    .adm-ajout__form {
+        padding: 19px 13px;
+    }
+
+    .adm-couleurs__liste {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITÉ
+========================================================= */
+
+.adm-ajout a:focus-visible,
+.adm-ajout button:focus-visible {
+    outline: 3px solid rgba(108, 99, 255, .4);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   ANIMATIONS RÉDUITES
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .adm-ajout *,
+    .adm-ajout *::before,
+    .adm-ajout *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

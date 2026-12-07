@@ -142,6 +142,16 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                                     ]
                             ) ?>
                         </li>
+                        <li class="menu-nav__item">
+                            <?= anchor(
+                                    base_url('floribondant/flashcard'),
+                                    'FlashCard',
+                                    [
+                                            'title'=>"Se diriger vers l'espace FlashCard",
+                                            'class'=>"menu-nav__lien"
+                                    ]
+                            ) ?>
+                        </li>
                     <?php else: ?>
 
                     <?php

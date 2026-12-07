@@ -165,6 +165,19 @@ $routes->group('floribondant', static function ($routes) {
     $routes->get('menace/create/(:segment)',  'admin\owasp\AdminContenuOwaspController::ajouterMenace/$1');
     $routes->post('menace/create/(:segment)', 'admin\owasp\AdminContenuOwaspController::enregistrerNouvelleMenace/$1');
     $routes->get('owasp/menace/delete/(:num)', 'admin\owasp\AdminContenuOwaspController::supprimerElement/$1');
+
+    // Flashcard : thèmes
+    $routes->get('flashcard', 'admin\AdminFlashcard\AdminFlashcardController::index');
+    $routes->get('flashcard/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::index/$1');
+    $routes->get('flashcard/ajoutTheme', 'admin\AdminFlashcard\AdminFlashcardController::ajoutTheme');
+    $routes->post('flashcard/creer', 'admin\AdminFlashcard\AdminFlashcardController::creer');
+    $routes->post('flashcard/supprimer/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::supprimer/$1');
+
+    // Flashcard : cartes (questions)
+    $routes->get('flashcard/modifieQuestion/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::modifiQuestion/$1');
+    $routes->get('flashcard/ajoutQuestion/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::ajoutQuestion/$1');
+    $routes->post('flashcard/carte/enregistrer', 'admin\AdminFlashcard\AdminFlashcardController::enregistrerCarte');
+    $routes->post('flashcard/carte/supprimer/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::supprimerCarte/$1');
 });
 
 $routes->group('top10', static function ($routes) {
@@ -177,7 +190,7 @@ $routes->group('top10', static function ($routes) {
 //Gestion de l'espace des Flashcard
 $routes->get('/selectionMode', 'FlashCard\FlashcardController::selection');
 $routes->get('choisirMode/(:segment)', 'FlashCard\FlashcardController::choisirMode/$1');
-$routes->get('selectionTheme', 'FlashCard\FlashcardController::theme');
+$routes->get('selectionTheme', 'FlashCard\FlashcardController::themes');
 
 // Mode entraînement
 $routes->match(['get', 'post'], 'apprend/(:num)', 'FlashCard\FlashcardController::apprendre/$1');

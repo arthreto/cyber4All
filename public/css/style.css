@@ -16,6 +16,9 @@
 @import 'base/colors.css';
 @import 'admin/tableMots.css';
 @import 'admin/modifOwasp.css';
+@import 'admin/FlashCard/tabFlashcard.css';
+@import 'admin/FlashCard/nouveauTheme.css';
+@import 'admin/FlashCard/ajoutQuestion.css';
 
 @import "flashcard/selectionMode.css";
 @import "flashcard/selectionTheme.css";
