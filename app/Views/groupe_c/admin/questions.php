@@ -119,7 +119,7 @@ $this->section('contenu');
                                         <?= form_button([
                                                 'type'    => 'submit',
                                                 'class'   => 'bouton bouton-supprimer',
-                                                'onclick' => "return confirm('Suppression de la question\\n\\n" . addslashes($q['question']) . "\\n\\nCette action est définitive. Continuer ?')",
+                                                'onclick' => "return confirm('Suppression de la question\\n\\n" . esc($q['question'], 'js') . "\\n\\nCette action est définitive. Continuer ?')",
                                                 'content' => 'Supprimer',
                                         ]) ?>
                                         <?= form_close() ?>

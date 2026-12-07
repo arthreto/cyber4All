@@ -115,7 +115,10 @@ class DictConceptAdminController extends DictAdminBaseController
 
         // Données invalides (id absent ou incorrect) : retour à la page sans message
         if (! $this->validate(self::REGLES_ID_MOT)) {
-            log_message('error', print_r($this->validator->getErrors(), true));
+            // Logger CI4 : les {cles} du message sont remplacées par les valeurs du tableau de contexte
+            log_message('error', 'DICT modifier : données invalides ({erreurs})', [
+                'erreurs' => implode(' ; ', $this->validator->getErrors()),
+            ]);
             return redirect()->to(site_url('floribondant/DICT'));
         }
 
@@ -132,14 +135,18 @@ class DictConceptAdminController extends DictAdminBaseController
         if ((new ConceptCyberModel())->modifierCases($idMot, $valeurs)) {
 
             $mot = (new MotCleModel())->find($idMot);
-            log_message('info', print_r($mot, true));
+            log_message('info', 'DICT modifier : terme {id} « {mot} » modifié', [
+                'id'  => $idMot,
+                'mot' => $mot['mot'],
+            ]);
 
             return redirect()->to(site_url('floribondant/DICT'))
                     ->with('succes', 'Le terme « ' . $mot['mot'] . ' » a bien été modifié.');
         }
 
         // Échec : on redirige SANS message de succès, donc pas de pop-up
-        log_message('error', print_r($this->validator->getErrors(), true));
+        // Ici la validation a réussi : c'est la transaction qui a échoué (le validateur n'a aucune erreur à afficher)
+        log_message('error', 'DICT modifier : échec de la transaction pour le terme {id}', ['id' => $idMot]);
         return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot);
     }
 
