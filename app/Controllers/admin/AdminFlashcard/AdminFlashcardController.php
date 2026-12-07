@@ -1,7 +1,6 @@
 <?php
 
-namespace App\Controllers\admin;
-
+namespace App\Controllers\admin\AdminFlashcard;
 use App\Controllers\BaseController;
 use App\Models\AdminFlashCard\AdminModel;
 
@@ -67,7 +66,7 @@ class AdminFlashcardController extends BaseController
         $data = compact('themes', 'themesListe', 'rechercheTheme', 'theme', 'cartes', 'carteEdition', 'recherche');
 
         return view('header', $data)
-            . view('admin\tabFlashcard', $data)
+            . view('admin\adminFlashcard\tabFlashcard', $data)
             . view('footer');
     }
 
@@ -76,7 +75,7 @@ class AdminFlashcardController extends BaseController
 
 
         return view('header')
-            . view('admin/ajoutTheme')
+            . view('admin/adminFlashcard/ajoutTheme')
             . view('footer');
     }
     public function ajoutQuestion($idTheme)
@@ -88,7 +87,7 @@ class AdminFlashcardController extends BaseController
         ];
 
         return view('header')
-            . view('admin/ajoutQuestion', $data)
+            . view('admin/adminFlashcard/ajoutQuestion', $data)
             . view('footer');
     }
 
@@ -109,7 +108,7 @@ class AdminFlashcardController extends BaseController
         ];
 
         return view('header')
-            . view('admin/modifieQuestion', $data)
+            . view('admin/adminFlashcard/modifieQuestion', $data)
             . view('footer');
     }
     public function creer()

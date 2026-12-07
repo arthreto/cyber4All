@@ -33,6 +33,11 @@ class AdminModel extends Model
             ->get()
             ->getRow();
     }
+    /** Vrai si le thème existe. */
+    public function themeExiste(int $idTheme): bool
+    {
+        return $this->db->table('theme')->where('id', $idTheme)->countAllResults() > 0;
+    }
 
     /** Crée un thème et retourne son id. */
     public function creerTheme(string $titre, string $libelle): int
