@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cyber4All — Guide utilisateur OWASP</title>
+    <style>
+        @page {
+            size: A4; margin: 20mm 18mm 20mm;
+            @bottom-left { content: "Cyber4All · Guide utilisateur OWASP"; color: #7a7590; font: 8pt Arial, sans-serif; }
+            @bottom-right { content: "Page " counter(page) " / " counter(pages); color: #7a7590; font: 8pt Arial, sans-serif; }
+        }
+        @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+        * { box-sizing: border-box; }
+        html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { margin: 0; color: #24233a; font: 10.5pt/1.55 "Segoe UI", Arial, sans-serif; }
+        a { color: #493789; text-decoration: none; }
+        .cover { height: 297mm; padding: 60mm 24mm 30mm; color: #fff; background: linear-gradient(150deg, #2a1f55 0%, #4b3691 60%, #7054b8 100%); break-after: page; display: flex; flex-direction: column; }
+        .brand { margin: 0 0 30mm; color: #d7cdfb; font-size: 11pt; font-weight: bold; letter-spacing: .14em; text-transform: uppercase; }
+        .cover h1 { margin: 0 0 6mm; font-size: 38pt; line-height: 1.1; }
+        .cover .subtitle { margin: 0; color: #e8e3f7; font-size: 15pt; max-width: 130mm; }
+        .cover .meta { margin-top: auto; padding-top: 5mm; border-top: 1px solid rgba(255,255,255,.35); color: #e8e3f7; font-size: 10pt; }
+        .cover .meta p { margin: 1mm 0; }
+        h2 { margin: 0 0 4mm; padding-bottom: 2mm; color: #38266d; border-bottom: 2px solid #7054b8; font-size: 18pt; break-after: avoid; page-break-before: always; }
+        h2 .num, h3 .num { color: #7054b8; margin-right: 2mm; }
+        h3 { margin: 7mm 0 2mm; color: #493789; font-size: 13pt; break-after: avoid; }
+        p { margin: 2mm 0 3mm; }
+        ul, ol { margin: 2mm 0 4mm; padding-left: 7mm; }
+        li { margin: 1.4mm 0; }
+        section.chapter { break-before: page; }
+        table { width: 100%; margin: 4mm 0 6mm; border-collapse: collapse; font-size: 9.5pt; }
+        th, td { padding: 2.2mm 2.5mm; text-align: left; vertical-align: top; border: 1px solid #d9d3e9; }
+        th { color: #fff; background: #4b3691; }
+        tr:nth-child(even) td { background: #f8f6fc; }
+        tr { break-inside: avoid; }
+        td.c, th.c { text-align: center; }
+        .yes { color: #23794a; font-weight: bold; }
+        .no { color: #a9a5b8; }
+        code { padding: .3mm 1.2mm; color: #392b69; background: #f1eef8; border-radius: 1mm; font: 9pt Consolas, "Courier New", monospace; }
+        .btn { display: inline-block; padding: 0 1.8mm; color: #fff; background: #5a41a6; border-radius: 1.2mm; font-size: 9.5pt; font-weight: 600; white-space: nowrap; }
+        .note, .warning, .tip { margin: 4mm 0; padding: 3mm 4mm; border-left: 4px solid #7054b8; background: #f5f2fb; border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+        .warning { border-left-color: #c2452d; background: #fff2ee; }
+        .tip { border-left-color: #23794a; background: #eef8f2; }
+        .note > strong:first-child, .warning > strong:first-child, .tip > strong:first-child { display: block; margin-bottom: 1mm; }
+        .shot { margin: 4mm 0 5mm; padding: 9mm 5mm; text-align: center; color: #7a7590; border: 1.5px dashed #b3a8d6; border-radius: 2mm; background: #fbfaff; font-size: 9.5pt; break-inside: avoid; }
+        .shot strong { display: block; color: #493789; }
+        .toc { margin: 0; padding: 0; list-style: none; }
+        .toc-section { break-before: page; page-break-before: always; }
+        .toc li { margin: 0; padding: 2.4mm 0; border-bottom: 1px dotted #c9c1e2; font-size: 11.5pt; }
+        .toc ul { list-style: none; padding-left: 9mm; margin: 1mm 0 0; }
+        .toc ul li { border: 0; padding: .8mm 0; font-size: 10pt; color: #5e5a70; }
+        .faq dt { margin-top: 4mm; color: #38266d; font-weight: bold; break-after: avoid; }
+        .faq dd { margin: 1mm 0 0; }
+        .end { margin-top: 10mm; padding-top: 3mm; color: #6d6879; border-top: 1px solid #ddd8e9; font-size: 8.5pt; }
+    </style>
+</head>
+<body>
+<section class="cover">
+    <p class="brand">Cyber4All · Espace OWASP</p>
+    <h1>Guide utilisateur</h1>
+    <p class="subtitle">Consulter les risques OWASP, passer les quiz et administrer le contenu et les questions.</p>
+    <div class="meta">
+        <p><strong>Public :</strong> visiteurs, contributeurs et administrateurs</p>
+        <p><strong>Édition :</strong> 7 décembre 2026</p>
+        <p><strong>Projet :</strong> Cyber4All — partie OWASP Top 10</p>
+    </div>
+</section>
+
+<section class="toc-section">
+    <h2 style="page-break-before: always; break-before: page;">Sommaire</h2>
+    <ol class="toc">
+        <li><a href="#presentation">1. Présentation et rôles</a></li>
+        <li><a href="#consulter">2. Consulter les risques OWASP</a></li>
+        <li><a href="#quiz">3. Passer un quiz (contributeurs)</a></li>
+        <li><a href="#admin">4. Accéder à l’administration OWASP</a></li>
+        <li><a href="#contenu">5. Gérer le contenu</a>
+            <ul><li>5.1 Tops · 5.2 Menaces · 5.3 Contre-mesures</li></ul></li>
+        <li><a href="#adminquiz">6. Gérer les quiz</a>
+            <ul><li>6.1 Liste · 6.2 Questions · 6.3 Réponses · 6.4 Bonnes réponses · 6.5 Suppressions</li></ul></li>
+        <li><a href="#faq">7. Problèmes courants</a></li>
+        <li><a href="#memo">8. Aide-mémoire</a></li>
+    </ol>
+</section>
+
+<section class="chapter" id="presentation">
+    <h2><span class="num">1.</span>Présentation et rôles</h2>
+    <p>L’espace OWASP de Cyber4All présente les classements <strong>OWASP Top 10</strong> (par exemple <strong>API</strong> et <strong>WEB</strong>). Chaque classement, appelé <em>top</em>, contient des <strong>menaces</strong> ; chaque menace est décrite, illustrée par un exemple de code et accompagnée de <strong>contre-mesures</strong>. Des <strong>quiz</strong> permettent de tester ses connaissances.</p>
+    <p>Ce que vous pouvez faire dépend du rôle de votre compte :</p>
+    <table>
+        <thead><tr><th>Action</th><th class="c">Visiteur<br>(non connecté)</th><th class="c">Contributeur</th><th class="c">Administrateur</th></tr></thead>
+        <tbody>
+            <tr><td>Consulter les tops et la liste des menaces</td><td class="c yes">Oui</td><td class="c yes">Oui</td><td class="c yes">Oui</td></tr>
+            <tr><td>Lire la fiche d’une menace et ses contre-mesures</td><td class="c yes">Oui</td><td class="c yes">Oui</td><td class="c yes">Oui</td></tr>
+            <tr><td>Passer un quiz</td><td class="c no">Non</td><td class="c yes">Oui</td><td class="c no">Non</td></tr>
+            <tr><td>Gérer les tops, menaces et contre-mesures</td><td class="c no">Non</td><td class="c no">Non</td><td class="c yes">Oui</td></tr>
+            <tr><td>Gérer les questions et réponses des quiz</td><td class="c no">Non</td><td class="c no">Non</td><td class="c yes">Oui</td></tr>
+        </tbody>
+    </table>
+    <div class="note"><strong>Un administrateur ne peut pas passer le quiz.</strong>Le quiz est réservé aux comptes dont le rôle est exactement <code>contributeur</code>. Pour tester un quiz, un administrateur doit utiliser un compte contributeur.</div>
+    <div class="note"><strong>Page « introuvable » = accès refusé.</strong>Lorsqu’un compte n’a pas le droit d’ouvrir une page (quiz ou administration), le site affiche une page introuvable (erreur 404) plutôt qu’un message d’interdiction.</div>
+</section>
+
+<section class="chapter" id="consulter">
+    <h2><span class="num">2.</span>Consulter les risques OWASP</h2>
+    <p>Cette partie est accessible à tous, sans connexion.</p>
+    <ol>
+        <li>Ouvrez la partie OWASP depuis le menu du site, ou directement l’adresse <code>/top10/api</code> ou <code>/top10/web</code>.</li>
+        <li>La page affiche le <strong>Top 10 des risques de sécurité</strong> du classement choisi : chaque carte porte un rang et le nom d’une menace.</li>
+        <li>Cliquez sur une carte pour ouvrir la <strong>fiche de la menace</strong>.</li>
+        <li>Lisez sa description, son exemple de code éventuel, puis les contre-mesures proposées.</li>
+        <li>Utilisez les liens de la page pour revenir à la liste ou passer à un autre classement.</li>
+    </ol>
+    <div class="shot"><strong>Capture à insérer</strong>Liste des menaces d’un top (page <code>/top10/api</code>)</div>
+    <div class="shot"><strong>Capture à insérer</strong>Fiche d’une menace avec ses contre-mesures</div>
+    <div class="tip"><strong>Bon à savoir</strong>Les cartes actuelles ouvrent une fiche par identifiant de menace, ce qui évite qu’un ajout ne change la cible du lien. L’ordre affiché est toutefois fondé sur les identifiants, pas sur un rang officiel stocké en base.</div>
+</section>
+
+<section class="chapter" id="quiz">
+    <h2><span class="num">3.</span>Passer un quiz (contributeurs)</h2>
+    <h3><span class="num">3.1</span>Ouvrir un quiz</h3>
+    <ol>
+        <li>Connectez-vous avec un compte <strong>contributeur</strong>.</li>
+        <li>Ouvrez un classement OWASP. Sous la liste des menaces, un bloc <strong>Quiz</strong> apparaît : choisissez le quiz souhaité (API ou WEB).</li>
+    </ol>
+    <p>Si le bloc Quiz n’apparaît pas, votre compte n’est pas contributeur ou vous n’êtes pas connecté.</p>
+    <div class="shot"><strong>Capture à insérer</strong>Bloc de choix du quiz sous la liste des menaces</div>
+
+    <h3><span class="num">3.2</span>Répondre</h3>
+    <ol>
+        <li>Le quiz propose jusqu’à <strong>5 questions</strong> tirées au hasard, avec <strong>4 choix</strong> (A, B, C, D) chacune.</li>
+        <li>Sélectionnez <strong>une seule réponse</strong> par question. Toutes les questions doivent avoir une réponse.</li>
+        <li>Cliquez sur <span class="btn">Valider mes réponses</span>.</li>
+    </ol>
+    <div class="shot"><strong>Capture à insérer</strong>Quiz en cours avec ses questions et ses choix</div>
+
+    <h3><span class="num">3.3</span>Lire le résultat</h3>
+    <ul>
+        <li>Le score s’affiche en haut de la page sous la forme <strong>X / Y bonnes réponses</strong>.</li>
+        <li>Pour chaque question, la bonne réponse est mise en évidence, ainsi que votre choix s’il était incorrect.</li>
+        <li><span class="btn">Recommencer</span> lance un nouveau quiz, avec un nouveau tirage de questions.</li>
+        <li><strong>Changer de quiz</strong> bascule entre le quiz API et le quiz WEB.</li>
+    </ul>
+    <div class="shot"><strong>Capture à insérer</strong>Page de résultat avec le score et la correction</div>
+
+    <h3><span class="num">3.4</span>Règles à connaître</h3>
+    <table>
+        <thead><tr><th>Règle</th><th>Conséquence pour vous</th></tr></thead>
+        <tbody>
+            <tr><td>Une tentative ne peut être validée qu’une fois.</td><td>Après validation, revenir en arrière et renvoyer le formulaire ne fonctionne pas : utilisez <strong>Recommencer</strong>.</td></tr>
+            <tr><td>Une tentative expire après <strong>30 minutes</strong>.</td><td>Validez vos réponses dans ce délai, sinon un nouveau quiz vous sera proposé.</td></tr>
+            <tr><td><strong>5 tentatives</strong> ouvertes au maximum.</td><td>Si vous ouvrez un sixième quiz (onglets multiples, rechargements), le plus ancien n’est plus valable.</td></tr>
+            <tr><td>Le nombre de questions dépend du contenu disponible.</td><td>Un quiz peut contenir moins de 5 questions si la base en propose peu.</td></tr>
+        </tbody>
+    </table>
+    <h3><span class="num">3.5</span>Messages possibles</h3>
+    <table>
+        <thead><tr><th>Message</th><th>Que faire ?</th></tr></thead>
+        <tbody>
+            <tr><td>« Cette tentative est invalide ou a expiré. »</td><td>La tentative a déjà été validée, a dépassé 30 minutes ou a été remplacée. Répondez au nouveau quiz affiché.</td></tr>
+            <tr><td>« Sélectionnez une réponse pour chaque question avant de valider. »</td><td>Une question est restée sans réponse. Un nouveau quiz est affiché : répondez à toutes les questions.</td></tr>
+            <tr><td>Page introuvable</td><td>Vous n’êtes pas connecté comme contributeur, ou aucune question n’est encore disponible pour ce classement.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="chapter" id="admin">
+    <h2><span class="num">4.</span>Accéder à l’administration OWASP</h2>
+    <ol>
+        <li>Connectez-vous avec un compte <strong>administrateur</strong>.</li>
+        <li>Ouvrez l’administration OWASP depuis l’espace d’administration, ou directement l’adresse <code>/floribondant/owasp</code>.</li>
+        <li>La page <strong>Administration OWASP</strong> propose deux accès :
+            <ul>
+                <li><span class="btn">Gérer le contenu</span> : tops, menaces et contre-mesures (chapitre 5) ;</li>
+                <li><span class="btn">Gérer les quiz</span> : questions et réponses (chapitre 6).</li>
+            </ul>
+        </li>
+    </ol>
+    <div class="shot"><strong>Capture à insérer</strong>Page d’accueil « Administration OWASP » avec ses deux boutons</div>
+    <div class="warning"><strong>Les suppressions sont définitives.</strong>Aucune corbeille ni annulation n’existe. Chaque suppression demande une confirmation : lisez-la avant de valider.</div>
+</section>
+
+<section class="chapter" id="contenu">
+    <h2><span class="num">5.</span>Gérer le contenu</h2>
+    <h3><span class="num">5.1</span>Les tops</h3>
+    <p>La page <strong>Gestion des tops</strong> liste les classements. Le nom d’un top ouvre la liste de ses menaces.</p>
+    <table>
+        <thead><tr><th>Pour…</th><th>Procédure</th></tr></thead>
+        <tbody>
+            <tr><td>Ajouter un top</td><td>Cliquez sur <span class="btn">+ Ajouter un top</span>, remplissez les quatre champs, puis <span class="btn">Enregistrer le top</span>.</td></tr>
+            <tr><td>Modifier un top</td><td>Cliquez sur <span class="btn">Modifier</span> sur sa ligne, corrigez le nom, l’édition ou le libellé, puis <span class="btn">Enregistrer</span>. L’identifiant ne se modifie pas.</td></tr>
+            <tr><td>Supprimer un top</td><td>Cliquez sur <span class="btn">Supprimer</span> sur sa ligne et confirmez.</td></tr>
+        </tbody>
+    </table>
+    <table>
+        <thead><tr><th>Champ</th><th>Contenu attendu</th></tr></thead>
+        <tbody>
+            <tr><td>Identifiant</td><td>Code court, 4 caractères maximum (ex. <code>API</code>). Il apparaît dans les adresses du site.</td></tr>
+            <tr><td>Nom</td><td>12 caractères maximum.</td></tr>
+            <tr><td>Édition</td><td>12 caractères maximum (ex. l’année du classement).</td></tr>
+            <tr><td>Libellé</td><td>Intitulé complet, 255 caractères maximum.</td></tr>
+        </tbody>
+    </table>
+    <div class="warning"><strong>Suppression à risque — vérifiez avant de confirmer.</strong>L’action supprime les contre-mesures puis les menaces avant de supprimer le top. Les questions du quiz ne sont pas traitées : selon les contraintes de la base, la suppression d’une menace liée à des questions peut échouer ou laisser des questions devenues invisibles. Les étapes ne sont pas transactionnelles ; une erreur peut donc laisser une partie du contenu supprimée. Réaffectez d’abord les questions utiles et suivez la procédure de sauvegarde de l’équipe.</div>
+    <div class="shot"><strong>Capture à insérer</strong>Page « Gestion des tops »</div>
+
+    <h3><span class="num">5.2</span>Les menaces</h3>
+    <p>Après avoir cliqué sur un top, le tableau de ses menaces s’affiche avec, pour chacune, une icône de modification (crayon) et de suppression (corbeille).</p>
+    <p><strong>Ajouter une menace</strong></p>
+    <ol>
+        <li>Cliquez sur <span class="btn">➕ Ajouter une menace</span> sous le tableau.</li>
+        <li>Renseignez le <strong>nom</strong> (3 à 100 caractères), l’<strong>exemple de code</strong> (obligatoire, 50 caractères maximum) et la <strong>description</strong> (10 caractères minimum).</li>
+        <li>Cliquez sur <span class="btn">Enregistrer</span>. En cas d’erreur, le message s’affiche sous le champ concerné ; <strong>Annuler</strong> revient à la liste.</li>
+    </ol>
+    <p><strong>Modifier une menace</strong></p>
+    <ol>
+        <li>Cliquez sur le crayon de la menace.</li>
+        <li>Dans le bloc <strong>Menace</strong>, modifiez le nom, la description ou l’exemple de code.</li>
+        <li>Cliquez sur <span class="btn">Enregistrer la menace</span>. Le message « La menace a été enregistrée. » confirme l’opération.</li>
+    </ol>
+    <p><strong>Supprimer une menace</strong> : cliquez sur la corbeille et confirmez. Ses contre-mesures sont supprimées avant la menace. Les questions associées ne sont pas supprimées ni réaffectées ; l’opération peut échouer si la base interdit la suppression d’une menace encore utilisée.</p>
+    <div class="warning"><strong>Point de vigilance sur la suppression</strong>La suppression d’une menace est actuellement déclenchée par un lien GET. Vérifiez soigneusement la menace ciblée, n’ouvrez pas de liens de suppression provenant d’une source non fiable lorsque vous êtes connecté à l’administration, et demandez une correction au responsable du contenu si la suppression échoue.</div>
+    <div class="tip"><strong>Ordre d’affichage</strong>Les menaces sont triées par identifiant, pas par un rang officiel enregistré. L’ajout ou la suppression peut donc modifier les positions affichées. Les liens actuels des cartes ciblent néanmoins l’identifiant stable de la menace.</div>
+    <div class="shot"><strong>Capture à insérer</strong>Tableau des menaces d’un top</div>
+
+    <h3><span class="num">5.3</span>Les contre-mesures</h3>
+    <p>Elles se gèrent sur la page de modification d’une menace, sous le bloc Menace. <strong>Chaque bloc a son propre bouton d’enregistrement</strong> : enregistrer la menace n’enregistre pas les contre-mesures, et inversement.</p>
+    <table>
+        <thead><tr><th>Pour…</th><th>Procédure</th></tr></thead>
+        <tbody>
+            <tr><td>Ajouter</td><td>Cliquez sur <span class="btn">Ajouter une contre-mesure</span>, saisissez la description (obligatoire) et, si besoin, un exemple de code, puis <span class="btn">Enregistrer la contre-mesure</span>.</td></tr>
+            <tr><td>Modifier</td><td>Corrigez le texte dans le bloc de la contre-mesure, puis <span class="btn">Enregistrer cette contre-mesure</span>.</td></tr>
+            <tr><td>Supprimer</td><td>Cliquez sur <span class="btn">Supprimer cette contre-mesure</span> et confirmez.</td></tr>
+        </tbody>
+    </table>
+    <div class="warning"><strong>Enregistrez avant de changer de bloc.</strong>Si vous modifiez plusieurs blocs puis n’en enregistrez qu’un, les modifications des autres blocs sont perdues au rechargement de la page.</div>
+    <div class="shot"><strong>Capture à insérer</strong>Page « Modifier une menace » avec ses contre-mesures</div>
+</section>
+
+<section class="chapter" id="adminquiz">
+    <h2><span class="num">6.</span>Gérer les quiz</h2>
+    <h3><span class="num">6.1</span>La page de liste</h3>
+    <p>La page présente deux tableaux indépendants : les <strong>questions</strong> à gauche, les <strong>réponses</strong> à droite.</p>
+    <ul>
+        <li><strong>Rechercher</strong> : chaque tableau a son champ de recherche (« Rechercher une question », « Rechercher une réponse »). Videz le champ et relancez la recherche pour tout réafficher.</li>
+        <li><strong>Trier</strong> : cliquez sur un titre de colonne (ID, Question, Réponse) ; un second clic inverse l’ordre.</li>
+        <li><strong>Paginer</strong> : 8 lignes par page ; chaque tableau a sa propre pagination.</li>
+        <li><strong>Ouvrir une fiche</strong> : cliquez sur le libellé d’une question ou d’une réponse.</li>
+    </ul>
+    <div class="shot"><strong>Capture à insérer</strong>Page « Gérer les quiz » avec les deux tableaux</div>
+    <div class="note"><strong>Comment le quiz utilise ces données</strong>Une réponse est une proposition réutilisable. Une question devient jouable dès qu’au moins une réponse lui est associée comme <em>bonne réponse</em>. Le quiz choisit une bonne réponse et tire les trois autres choix au hasard parmi les propositions restantes.</div>
+    <div class="warning"><strong>Associez une seule bonne réponse par question.</strong>L’administration permet d’en associer plusieurs, mais le quiz public n’en tire qu’une et l’interface n’autorise qu’une seule sélection. Une autre bonne réponse associée peut alors être proposée comme distracteur et être notée fausse.</div>
+
+    <h3><span class="num">6.2</span>Ajouter ou modifier une question</h3>
+    <ol>
+        <li>Cliquez sur <span class="btn">Ajouter une question</span>.</li>
+        <li>Saisissez la question (<strong>50 caractères maximum</strong>).</li>
+        <li>Choisissez la <strong>menace</strong> concernée : elle détermine le quiz (API, WEB…) dans lequel la question apparaîtra.</li>
+        <li>Choisissez éventuellement une <strong>bonne réponse</strong>. Ce champ est facultatif.</li>
+        <li>Validez avec <span class="btn">Ajouter</span>.</li>
+    </ol>
+    <p>Pour modifier, ouvrez la fiche de la question, changez le libellé ou la menace, puis cliquez sur <span class="btn">Enregistrer</span>.</p>
+    <div class="warning"><strong>Une question sans bonne réponse n’apparaît pas dans le quiz.</strong>Elle reste enregistrée et visible dans l’administration ; associez-lui une bonne réponse pour l’activer (6.4).</div>
+
+    <h3><span class="num">6.3</span>Ajouter ou modifier une réponse</h3>
+    <ol>
+        <li>Cliquez sur <span class="btn">Ajouter une réponse</span>.</li>
+        <li>Saisissez le libellé (<strong>250 caractères maximum</strong>) et validez.</li>
+    </ol>
+    <p>Pour modifier, ouvrez la fiche de la réponse, corrigez le libellé, puis <span class="btn">Enregistrer</span>.</p>
+    <div class="note"><strong>Une réponse est partagée.</strong>Modifier son libellé le change pour toutes les questions qui l’utilisent, et partout où elle apparaît comme mauvais choix.</div>
+
+    <h3><span class="num">6.4</span>Associer ou retirer une bonne réponse</h3>
+    <p>Sur la fiche d’une question, la rubrique <strong>Bonnes réponses</strong> liste les réponses associées.</p>
+    <ul>
+        <li><strong>Associer</strong> : choisissez une réponse dans la liste « Associer une bonne réponse », puis cliquez sur <span class="btn">Associer</span>.</li>
+        <li><strong>Retirer</strong> : cliquez sur <span class="btn">Retirer</span> à côté de la réponse et confirmez. La réponse n’est pas supprimée : elle reste disponible pour les autres questions.</li>
+    </ul>
+    <div class="tip"><strong>Conseil : gardez une seule bonne réponse par question.</strong>Le quiz public sélectionne une seule bonne réponse au hasard et n’affiche qu’un bouton de choix unique. Les autres réponses correctes associées ne sont pas exclues des distracteurs et peuvent être comptées comme fausses.</div>
+    <div class="shot"><strong>Capture à insérer</strong>Fiche d’une question avec la rubrique « Bonnes réponses »</div>
+
+    <h3><span class="num">6.5</span>Supprimer une question ou une réponse</h3>
+    <ol>
+        <li>Ouvrez la fiche de l’élément.</li>
+        <li>Pour une réponse, lisez la rubrique <strong>Questions affectées par la suppression</strong> : elle liste les questions qui utilisent cette réponse et signale par « dernière bonne réponse » celles qui disparaîtront du quiz.</li>
+        <li>Cliquez sur <span class="btn">Supprimer</span> et confirmez.</li>
+    </ol>
+    <table>
+        <thead><tr><th>Vous voulez…</th><th>Utilisez</th><th>Effet</th></tr></thead>
+        <tbody>
+            <tr><td>Qu’une réponse ne soit plus la bonne pour <em>une</em> question</td><td><strong>Retirer</strong> (fiche de la question)</td><td>La réponse est conservée.</td></tr>
+            <tr><td>Faire disparaître une réponse partout</td><td><strong>Supprimer</strong> (fiche de la réponse)</td><td>Elle est retirée de toutes les questions.</td></tr>
+            <tr><td>Supprimer une question</td><td><strong>Supprimer</strong> (fiche de la question)</td><td>Ses réponses sont conservées.</td></tr>
+        </tbody>
+    </table>
+    <div class="shot"><strong>Capture à insérer</strong>Fiche d’une réponse avec les questions affectées</div>
+</section>
+
+<section class="chapter" id="faq">
+    <h2><span class="num">7.</span>Problèmes courants</h2>
+    <dl class="faq">
+        <dt>Je ne vois pas le bloc Quiz sous la liste des menaces.</dt>
+        <dd>Vous n’êtes pas connecté, ou votre compte n’a pas le rôle contributeur. Un compte administrateur ne voit pas ce bloc.</dd>
+        <dt>Le quiz affiche une page introuvable.</dt>
+        <dd>Soit votre compte n’est pas contributeur, soit aucune question jouable n’existe pour ce classement. Un administrateur doit vérifier que des questions sont rattachées à des menaces de ce top, qu’elles ont une bonne réponse et qu’au moins 4 réponses sont enregistrées.</dd>
+        <dt>Le quiz contient moins de 5 questions.</dt>
+        <dd>Le classement ne compte pas assez de questions jouables. Ajoutez des questions ou associez une bonne réponse à celles qui n’en ont pas.</dd>
+        <dt>Ma question n’apparaît jamais dans le quiz.</dt>
+        <dd>Vérifiez sur sa fiche qu’elle a une bonne réponse et que sa menace appartient au classement du quiz testé. Les questions étant tirées au hasard, plusieurs essais peuvent être nécessaires.</dd>
+        <dt>L’administration affiche une page introuvable.</dt>
+        <dd>Votre session a expiré ou votre compte n’est plus administrateur. Reconnectez-vous.</dd>
+        <dt>« Cette réponse est déjà associée ou n’a pas pu être ajoutée. »</dt>
+        <dd>La réponse choisie figure déjà parmi les bonnes réponses de la question.</dd>
+        <dt>« Saisissez une question valide et choisissez une menace existante. »</dt>
+        <dd>Le libellé est vide ou dépasse 50 caractères, ou aucune menace n’est sélectionnée.</dd>
+        <dt>Mes modifications d’une contre-mesure ont disparu.</dt>
+        <dd>Un autre bloc de la page a été enregistré avant celui-ci. Enregistrez chaque bloc séparément.</dd>
+    </dl>
+</section>
+
+<section class="chapter" id="memo">
+    <h2><span class="num">8.</span>Aide-mémoire</h2>
+    <table>
+        <thead><tr><th>Page</th><th>Adresse</th><th>Rôle requis</th></tr></thead>
+        <tbody>
+            <tr><td>Liste des menaces d’un top</td><td><code>/top10/api</code>, <code>/top10/web</code></td><td>Aucun</td></tr>
+            <tr><td>Quiz</td><td><code>/top10/quiz/api</code>, <code>/top10/quiz/web</code></td><td>Contributeur</td></tr>
+            <tr><td>Administration OWASP</td><td><code>/floribondant/owasp</code></td><td>Administrateur</td></tr>
+            <tr><td>Gestion du contenu</td><td><code>/floribondant/owasp/contenu</code></td><td>Administrateur</td></tr>
+            <tr><td>Gestion des quiz</td><td><code>/floribondant/owasp/quiz</code></td><td>Administrateur</td></tr>
+        </tbody>
+    </table>
+    <table>
+        <thead><tr><th>Élément</th><th>Limite</th></tr></thead>
+        <tbody>
+            <tr><td>Questions par quiz</td><td>5 au maximum</td></tr>
+            <tr><td>Choix par question</td><td>4, une seule sélection</td></tr>
+            <tr><td>Durée de validité d’une tentative</td><td>30 minutes</td></tr>
+            <tr><td>Tentatives ouvertes simultanément</td><td>5</td></tr>
+            <tr><td>Libellé d’une question</td><td>50 caractères</td></tr>
+            <tr><td>Libellé d’une réponse</td><td>250 caractères</td></tr>
+            <tr><td>Identifiant / nom / édition / libellé d’un top</td><td>4 / 12 / 12 / 255 caractères</td></tr>
+            <tr><td>Nom d’une menace (création)</td><td>3 à 100 caractères</td></tr>
+        </tbody>
+    </table>
+    <p class="end">Guide rédigé à partir du code de l’application au 7 décembre 2026. Les parcours n’ont pas été rejoués dans un navigateur avec la base de données pour cette édition : signalez tout écart constaté à l’équipe du projet. Les emplacements « Capture à insérer » sont à compléter avec des captures de l’application.</p>
+</section>
+</body>
+</html>

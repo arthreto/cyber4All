@@ -4,7 +4,7 @@
         <header class="detail-header">
                     <h1>Quiz <?= esc(strtoupper($nom_top)) ?></h1>
                     <p class="detail-intro">
-                        <?= count($questions) ?> questions. Sélectionnez toutes les réponses correctes pour chaque question.
+                        <?= count($questions) ?> questions. Sélectionnez une seule réponse pour chaque question.
                     </p>
 
             <!-- Le résultat n'est affiché qu'après la correction côté serveur. -->
@@ -17,7 +17,7 @@
         </header>
 
         <?php if (! empty($erreur)): ?>
-            <p class="quiz-empty" role="alert"><?= esc($erreur) ?></p>
+            <p class="quiz-error" role="alert"><?= esc($erreur) ?></p>
         <?php endif; ?>
 
         <?php if (empty($questions)): ?>
@@ -53,11 +53,11 @@
                     }
                 } ?>
                 <label class="quiz-option<?= $classe ?>">
-                    <?= form_checkbox(
-                            'reponse[' . $q['id_question'] . '][]',
+                    <?= form_radio(
+                            'reponse[' . $q['id_question'] . ']',
                             $r['id_reponse'],
                             $estChoisie,
-                            $detail ? 'disabled' : ''
+                            $detail ? 'disabled' : 'required'
                     ) ?>
                     <span class="quiz-letter"><?= chr(65 + $j) ?></span>
                     <span><?= esc($r['libelle_reponse']) ?></span>

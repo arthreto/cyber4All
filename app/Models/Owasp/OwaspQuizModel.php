@@ -215,25 +215,30 @@ class OwaspQuizModel extends Model
             ->get()->getResultArray();
     }
 
-    /** N mauvaises réponses au hasard : toute proposition qui n'est PAS une bonne réponse de cette question.
+    /** Renvoie des choix incorrects au hasard, en excluant la réponse correcte retenue si son identifiant est fourni.
      * @param int $idQues l'id de la question
      * @param int $nb le nombre de mauvaises réponses à retourner
+     * @param int|null $idBonneReponse identifiant de la réponse correcte retenue pour le quiz
      * @author Zackariya Bounadja
      * @since 1.0.0
      * @package cyber4all
      */
-    public function mauvaisesReponses(int $idQues, int $nb): array
+    public function mauvaisesReponses(int $idQues, int $nb, ?int $idBonneReponse = null): array
     {
         if ($nb <= 0) {
             return [];
         }
 
-        return $this->db->table('proposition')
-            ->select('id_prop, libelle_prop')
-            ->whereNotIn('id_prop', static function (BaseBuilder $b) use ($idQues) {
+        $builder = $this->db->table('proposition')->select('id_prop, libelle_prop');
+        if ($idBonneReponse !== null) {
+            $builder->where('id_prop !=', $idBonneReponse);
+        } else {
+            $builder->whereNotIn('id_prop', static function (BaseBuilder $b) use ($idQues) {
                 return $b->select('proposition_id')->from('bonne_reponse')->where('question_id', $idQues);
-            })
-            ->orderBy('id_prop', 'RANDOM')
+            });
+        }
+
+        return $builder->orderBy('id_prop', 'RANDOM')
             ->limit($nb)
             ->get()->getResultArray();
     }

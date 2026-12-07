@@ -22,37 +22,24 @@ class QuizAnswerValidator
         $details = [];
         foreach ($questions as $question) {
             $idQuestion = (int) $question['id_question'];
-            $selectionPostee = $postees[$idQuestion] ?? null;
-            if (! is_array($selectionPostee) || $selectionPostee === []) {
+            $reponsePostee = $postees[$idQuestion] ?? null;
+            if (! is_scalar($reponsePostee)) {
                 return null;
             }
 
             $idsChoix = array_map(static fn ($reponse) => (int) $reponse['id_reponse'], $question['reponses'] ?? []);
-            $selection = [];
-            foreach ($selectionPostee as $idReponse) {
-                if (! is_scalar($idReponse)) {
-                    return null;
-                }
-
-                $idReponse = filter_var((string) $idReponse, FILTER_VALIDATE_INT);
-                if ($idReponse === false || $idReponse <= 0 || ! in_array($idReponse, $idsChoix, true)
-                    || in_array($idReponse, $selection, true)) {
-                    return null;
-                }
-
-                $selection[] = (int) $idReponse;
-            }
-
-            $bonnes = array_map('intval', $question['corrections'] ?? []);
-            if ($bonnes === []) {
+            $idReponse = filter_var((string) $reponsePostee, FILTER_VALIDATE_INT);
+            if ($idReponse === false || $idReponse <= 0 || ! in_array($idReponse, $idsChoix, true)) {
                 return null;
             }
 
-            $selectionTriee = $selection;
-            $bonnesTriees = $bonnes;
-            sort($selectionTriee, SORT_NUMERIC);
-            sort($bonnesTriees, SORT_NUMERIC);
-            if ($selectionTriee === $bonnesTriees) {
+            $bonnes = array_map('intval', $question['corrections'] ?? []);
+            if (count($bonnes) !== 1) {
+                return null;
+            }
+
+            $selection = [(int) $idReponse];
+            if ($selection[0] === $bonnes[0]) {
                 $score++;
             }
 

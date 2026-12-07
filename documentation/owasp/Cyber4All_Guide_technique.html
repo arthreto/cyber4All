@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cyber4All — Guide technique OWASP</title>
+    <style>
+        @page {
+            size: A4; margin: 20mm 17mm 20mm;
+            @bottom-left { content: "Cyber4All · Guide technique OWASP"; color: #7a7590; font: 8pt Arial, sans-serif; }
+            @bottom-right { content: "Page " counter(page) " / " counter(pages); color: #7a7590; font: 8pt Arial, sans-serif; }
+        }
+        @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+        * { box-sizing: border-box; }
+        html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { margin: 0; color: #24233a; font: 10pt/1.5 "Segoe UI", Arial, sans-serif; }
+        a { color: #493789; text-decoration: none; }
+        .cover { height: 297mm; padding: 60mm 24mm 30mm; color: #fff; background: linear-gradient(150deg, #1d1a3a 0%, #30245f 55%, #5a41a6 100%); break-after: page; display: flex; flex-direction: column; }
+        .brand { margin: 0 0 30mm; color: #d7cdfb; font-size: 11pt; font-weight: bold; letter-spacing: .14em; text-transform: uppercase; }
+        .cover h1 { margin: 0 0 6mm; font-size: 38pt; line-height: 1.1; }
+        .cover .subtitle { margin: 0; color: #e8e3f7; font-size: 15pt; max-width: 135mm; }
+        .cover .meta { margin-top: auto; padding-top: 5mm; border-top: 1px solid rgba(255,255,255,.35); color: #e8e3f7; font-size: 10pt; }
+        .cover .meta p { margin: 1mm 0; }
+        h2 { margin: 0 0 4mm; padding-bottom: 2mm; color: #38266d; border-bottom: 2px solid #7054b8; font-size: 17pt; break-after: avoid; page-break-before: always; }
+        h2 .num, h3 .num { color: #7054b8; margin-right: 2mm; }
+        h3 { margin: 6mm 0 2mm; color: #493789; font-size: 12pt; break-after: avoid; }
+        p { margin: 2mm 0 3mm; }
+        ul, ol { margin: 2mm 0 4mm; padding-left: 7mm; }
+        li { margin: 1.2mm 0; }
+        section.chapter { break-before: page; }
+        table { width: 100%; margin: 3mm 0 5mm; border-collapse: collapse; font-size: 8.6pt; }
+        th, td { padding: 1.8mm 2.2mm; text-align: left; vertical-align: top; border: 1px solid #d9d3e9; }
+        th { color: #fff; background: #4b3691; }
+        tr:nth-child(even) td { background: #f8f6fc; }
+        tr { break-inside: avoid; }
+        code { padding: .2mm 1mm; color: #392b69; background: #f1eef8; border-radius: 1mm; font: 8.4pt Consolas, "Courier New", monospace; overflow-wrap: anywhere; }
+        td code { background: none; padding: 0; }
+        pre { margin: 2mm 0 4mm; padding: 3.5mm 4mm; color: #e9e5f7; background: #25203f; border-radius: 2mm; white-space: pre-wrap; font: 8.4pt/1.45 Consolas, "Courier New", monospace; break-inside: avoid; }
+        .m { display: inline-block; min-width: 9mm; padding: 0 1.2mm; color: #fff; border-radius: 1mm; font: bold 7.4pt Arial, sans-serif; text-align: center; }
+        .get { background: #23794a; } .post { background: #b0621a; }
+        .note, .warning, .tip { margin: 4mm 0; padding: 3mm 4mm; border-left: 4px solid #7054b8; background: #f5f2fb; border-radius: 0 2mm 2mm 0; break-inside: avoid; }
+        .warning { border-left-color: #c2452d; background: #fff2ee; }
+        .tip { border-left-color: #23794a; background: #eef8f2; }
+        .note > strong:first-child, .warning > strong:first-child, .tip > strong:first-child { display: block; margin-bottom: 1mm; }
+        .shot { margin: 4mm 0 5mm; padding: 9mm 5mm; text-align: center; color: #7a7590; border: 1.5px dashed #b3a8d6; border-radius: 2mm; background: #fbfaff; font-size: 9pt; break-inside: avoid; }
+        .shot strong { display: block; color: #493789; }
+        .toc { margin: 0; padding: 0; list-style: none; }
+        .toc-section { break-before: page; page-break-before: always; }
+        .toc li { margin: 0; padding: 2.2mm 0; border-bottom: 1px dotted #c9c1e2; font-size: 11pt; }
+        .p1 { color: #c2452d; font-weight: bold; } .p2 { color: #b0621a; font-weight: bold; } .p3 { color: #5e5a70; font-weight: bold; }
+        .end { margin-top: 8mm; padding-top: 3mm; color: #6d6879; border-top: 1px solid #ddd8e9; font-size: 8.5pt; }
+    </style>
+</head>
+<body>
+<section class="cover">
+    <p class="brand">Cyber4All · Espace OWASP</p>
+    <h1>Guide technique</h1>
+    <p class="subtitle">Installation, architecture, routes, données, fonctionnement du quiz, sécurité et tests.</p>
+    <div class="meta">
+        <p><strong>Public :</strong> développeurs et mainteneurs du projet</p>
+        <p><strong>Édition :</strong> 7 décembre 2026</p>
+        <p><strong>Socle :</strong> PHP 8.1+ · CodeIgniter 4 · MySQL (MySQLi)</p>
+    </div>
+</section>
+
+<section class="toc-section">
+    <h2 style="page-break-before: always; break-before: page;">Sommaire</h2>
+    <ol class="toc">
+        <li><a href="#install">1. Installation et configuration</a></li>
+        <li><a href="#archi">2. Architecture et arborescence</a></li>
+        <li><a href="#routes">3. Routes</a></li>
+        <li><a href="#donnees">4. Modèle de données</a></li>
+        <li><a href="#modeles">5. Modèles</a></li>
+        <li><a href="#quiz">6. Fonctionnement du quiz public</a></li>
+        <li><a href="#adminquiz">7. Administration du quiz</a></li>
+        <li><a href="#contenu">8. Administration du contenu</a></li>
+        <li><a href="#securite">9. Sécurité</a></li>
+        <li><a href="#tests">10. Tests et vérifications</a></li>
+        <li><a href="#vigilance">11. Points de vigilance connus</a></li>
+        <li><a href="#evolutions">12. Faire évoluer la partie OWASP</a></li>
+    </ol>
+</section>
+
+<section class="chapter" id="install">
+    <h2><span class="num">1.</span>Installation et configuration</h2>
+    <h3><span class="num">1.1</span>Prérequis</h3>
+    <ul>
+        <li>PHP 8.1 ou ultérieur (le poste de développement utilise PHP 8.2 fourni par WampServer) avec les extensions <code>intl</code>, <code>mbstring</code> et <code>mysqli</code>.</li>
+        <li>Un serveur MySQL ou MariaDB hébergeant <strong>deux bases</strong> : celle du glossaire et des utilisateurs (groupe <code>default</code>) et celle de l’OWASP (groupe <code>owasp</code>).</li>
+        <li>Un serveur web dont la racine pointe sur <code>public/</code>, ou le serveur intégré de CodeIgniter.</li>
+    </ul>
+    <h3><span class="num">1.2</span>Connexions aux bases</h3>
+    <p>Les connexions sont déclarées dans <code>app/Config/Database.php</code>. Tous les modèles OWASP déclarent <code>protected $DBGroup = 'owasp';</code> ; les comptes utilisateurs (rôles) sont lus dans le groupe <code>default</code> par <code>UtilisateurModel</code>.</p>
+    <pre>// app/Config/Database.php — structure attendue (valeurs à adapter)
+public array $owasp = [
+    'hostname' => '…',
+    'username' => '…',
+    'password' => '…',
+    'database' => '…',
+    'DBDriver' => 'MySQLi',
+    'charset'  => 'utf8mb4',
+    // …
+];</pre>
+    <div class="warning"><strong>Ne jamais publier d’identifiants.</strong>Ce guide n’en contient volontairement aucun. Les identifiants figurent actuellement en clair dans le fichier de configuration local : ne pas les diffuser, et préférer à terme le fichier <code>.env</code> (clés <code>database.owasp.*</code>).</div>
+    <h3><span class="num">1.3</span>Démarrage</h3>
+    <pre>php spark routes     # vérifie que la configuration et les routes se chargent
+php spark serve      # serveur de développement : http://localhost:8080</pre>
+    <p>Sous WampServer, l’application est servie depuis <code>C:\wamp64\www\cyber4All\public</code>. Vérifier <code>app.baseURL</code> si les liens générés par <code>site_url()</code> sont incorrects.</p>
+    <h3><span class="num">1.4</span>Vérification rapide après installation</h3>
+    <ol>
+        <li><code>/top10/api</code> affiche la liste des menaces : la connexion <code>owasp</code> fonctionne.</li>
+        <li>Connecté en contributeur, <code>/top10/quiz/api</code> affiche un quiz : les tables du quiz sont alimentées.</li>
+        <li>Connecté en administrateur, <code>/floribondant/owasp</code> affiche le tableau de bord.</li>
+    </ol>
+</section>
+
+<section class="chapter" id="archi">
+    <h2><span class="num">2.</span>Architecture et arborescence</h2>
+    <p>La partie OWASP suit le découpage MVC de CodeIgniter 4. Les contrôleurs assemblent les vues par concaténation : <code>view('header') . view(…) . view('footer')</code>. Les pages publiques ajoutent <code>owasp/headerView</code> et <code>owasp/footerView</code>.</p>
+    <pre>app/
+├─ Config/Routes.php                    routes (groupes floribondant et top10)
+├─ Controllers/
+│  ├─ Owasp/
+│  │  ├─ OwaspController.php            pages publiques : tops, menaces
+│  │  └─ OwaspQuizController.php        quiz public
+│  └─ admin/owasp/
+│     ├─ AdminOwaspController.php       tableau de bord
+│     ├─ AdminContenuOwaspController.php  tops, menaces, contre-mesures
+│     └─ AdminQuizOwaspController.php   questions, réponses, associations
+├─ Libraries/
+│  ├─ QuizAccess.php                    contrôle du rôle contributeur
+│  ├─ QuizAttempts.php                  tentatives stockées en session
+│  └─ QuizAnswerValidator.php           validation et correction
+├─ Models/Owasp/
+│  ├─ OwaspTopModel.php                 table tops
+│  ├─ OwaspMenaceModel.php              table menace
+│  ├─ OwaspContreMesureModel.php        table contre_mesure
+│  ├─ OwaspQuizModel.php                tables question, bonne_reponse
+│  └─ OwaspPropositionModel.php         table proposition
+└─ Views/
+   ├─ owasp/                            headerView, listeRisqueView, MenaceView,
+   │                                    choixQuizView, quizView, footerView
+   └─ admin/owasp/                      adminOwasp, choixContenu, tabOwaspContenu,
+                                        modifElement, ajoutMenace, choixQuiz,
+                                        modifQuiz, ajoutQuestion, ajoutReponse,
+                                        paginationQuiz
+public/css/                             style.css importe les feuilles par domaine
+tests/                                  quiz_*.php : scripts de test autonomes</pre>
+    <table>
+        <thead><tr><th>Contrôleur</th><th>Responsabilité</th><th>Contrôle d’accès</th></tr></thead>
+        <tbody>
+            <tr><td><code>OwaspController</code></td><td>Liste des menaces d’un top, fiche d’une menace (par identifiant ou par position).</td><td>Public</td></tr>
+            <tr><td><code>OwaspQuizController</code></td><td>Génération du quiz, réception et correction des réponses.</td><td>Contributeur, rôle relu en base</td></tr>
+            <tr><td><code>AdminOwaspController</code></td><td>Page d’accueil de l’administration OWASP.</td><td>Administrateur (session)</td></tr>
+            <tr><td><code>AdminContenuOwaspController</code></td><td>CRUD des tops, menaces et contre-mesures.</td><td>Administrateur (session)</td></tr>
+            <tr><td><code>AdminQuizOwaspController</code></td><td>CRUD des questions et réponses, associations de bonnes réponses.</td><td>Administrateur, rôle relu en base</td></tr>
+        </tbody>
+    </table>
+    <div class="note"><strong>Répartition du travail</strong>La gestion du contenu (tops, menaces, contre-mesures) et celle du quiz sont maintenues par des personnes différentes. Avant de modifier <code>AdminContenuOwaspController</code> ou ses vues, se coordonner avec son responsable.</div>
+</section>
+
+<section class="chapter" id="routes">
+    <h2><span class="num">3.</span>Routes</h2>
+    <p>Toutes les routes sont déclarées dans <code>app/Config/Routes.php</code> ; le routage automatique est désactivé. Les chemins ci-dessous sont relatifs à la racine du site.</p>
+    <h3><span class="num">3.1</span>Pages publiques — groupe <code>top10</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Chemin</th><th>Action (<code>Owasp\…</code>)</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>top10/{top}</code></td><td><code>OwaspController::getMenaces</code></td><td>Liste des menaces du top.</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>top10/api/menace/{top}/{id}</code></td><td><code>OwaspController::getMenaceParId</code></td><td>Fiche d’une menace par identifiant (lien stable, utilisé par les vues).</td></tr>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>top10/api/detail/{top}/{position}</code></td><td><code>OwaspController::getMenace</code></td><td>Fiche par position ; route historique conservée.</td></tr>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>top10/quiz/{top}</code></td><td><code>OwaspQuizController::getQuiz</code></td><td>GET : nouveau quiz. POST : correction.</td></tr>
+        </tbody>
+    </table>
+    <p>Dans <code>top10/api/…</code>, le segment <code>api</code> est un préfixe fixe et non le nom du top. L’identifiant du top est insensible à la casse (<code>strtoupper</code> dans les contrôleurs).</p>
+
+    <h3><span class="num">3.2</span>Administration du quiz — préfixe <code>floribondant/owasp/quiz</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Chemin (après le préfixe)</th><th>Action (<code>AdminQuizOwaspController</code>)</th></tr></thead>
+        <tbody>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><em>(racine)</em></td><td><code>index</code> — listes, recherche, tri, pagination</td></tr>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>/ajouter</code></td><td><code>ajouter</code> — formulaire et création d’une question</td></tr>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>/ajouter-reponse</code></td><td><code>ajouterReponse</code> — formulaire et création d’une réponse</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/question/{id}</code></td><td><code>question</code> — fiche d’une question</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/question/{id}/modifier</code></td><td><code>modifierQuestion</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/question/{id}/associer</code></td><td><code>associerReponse</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/question/{id}/reponse/{idProp}/retirer</code></td><td><code>retirerReponse</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/question/{id}/supprimer</code></td><td><code>supprimerQuestion</code></td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/reponse/{id}</code></td><td><code>reponse</code> — fiche d’une réponse</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/reponse/{id}/modifier</code></td><td><code>modifierReponse</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/reponse/{id}/supprimer</code></td><td><code>supprimerReponse</code></td></tr>
+        </tbody>
+    </table>
+    <p>Paramètres GET de la liste : <code>recherche</code>, <code>ordre</code> (<code>id_asc</code>, <code>id_desc</code>, <code>question_asc</code>, <code>question_desc</code>), <code>page</code> pour les questions ; <code>recherche_reponse</code>, <code>ordre_reponse</code> (<code>id_asc</code>, <code>id_desc</code>, <code>reponse_asc</code>, <code>reponse_desc</code>), <code>page_reponses</code> pour les réponses. Une valeur de tri inconnue est remplacée par <code>id_asc</code>.</p>
+
+    <h3><span class="num">3.3</span>Administration du contenu — préfixe <code>floribondant</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Chemin (après le préfixe)</th><th>Action (<code>AdminContenuOwaspController</code>)</th></tr></thead>
+        <tbody>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>/owasp</code></td><td><code>AdminOwaspController::index</code> — tableau de bord</td></tr>
+            <tr><td><span class="m get">GET</span> <span class="m post">POST</span></td><td><code>/owasp/contenu</code>, <code>/contenu</code></td><td><code>index</code> — liste des tops</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/owasp/tops/ajouter</code></td><td><code>ajouterTop</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/owasp/tops/{top}/modifier</code></td><td><code>modifierTop</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/owasp/tops/{top}/supprimer</code></td><td><code>supprimerTop</code></td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/owasp/contenu/{top}</code>, <code>/contenu/{top}</code></td><td><code>choixTop</code> — menaces du top</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/owasp/contenu/{top}/modifier/{id}</code>, <code>/contenu/{top}/modifier/{id}</code></td><td><code>modifElement</code> — fiche d’édition</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/contenu/{top}/modifier/{id}</code></td><td><code>enregistrerMenace</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/contenu/{top}/modifier/{id}/contre-mesure/ajouter</code></td><td><code>ajouterContreMesure</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/contenu/{top}/modifier/{id}/contre-mesure/{cm}</code></td><td><code>enregistrerContreMesure</code></td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/contenu/{top}/modifier/{id}/contre-mesure/{cm}/supprimer</code></td><td><code>supprimerContreMesure</code></td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/menace/create/{top}</code></td><td><code>ajouterMenace</code> — formulaire</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/menace/create/{top}</code></td><td><code>enregistrerNouvelleMenace</code></td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/owasp/menace/delete/{id}</code></td><td><code>supprimerElement</code> — suppression d’une menace</td></tr>
+        </tbody>
+    </table>
+    <div class="note"><strong>Deux formes d’URL pour le contenu</strong>Les pages de consultation existent avec et sans le segment <code>owasp</code>, mais les formulaires d’enregistrement ne postent que vers la forme sans <code>owasp</code> (<code>floribondant/contenu/…</code>). Conserver cette forme dans les attributs <code>action</code>.</div>
+</section>
+
+<section class="chapter" id="donnees">
+    <h2><span class="num">4.</span>Modèle de données</h2>
+    <p>Base du groupe <code>owasp</code>. Les colonnes listées sont celles utilisées par le code ; les types et contraintes exacts sont à lire dans le schéma de la base.</p>
+    <pre>tops (id_top)
+  └─ 1,n ─ menace (id_menace, tops_id)
+              ├─ 1,n ─ contre_mesure (id_cm, menace_id)
+              └─ 1,n ─ question (id_ques, menace_id)
+                          └─ n,n ─ proposition (id_prop)
+                                   via bonne_reponse (question_id, proposition_id)</pre>
+    <table>
+        <thead><tr><th>Table</th><th>Colonnes utilisées</th><th>Remarques</th></tr></thead>
+        <tbody>
+            <tr><td><code>tops</code></td><td><code>id_top</code>, <code>nom_top</code>, <code>edition_top</code>, <code>libelle_top</code></td><td>Clé primaire textuelle non auto-incrémentée (ex. <code>API</code>, <code>WEB</code>) : 4 caractères au plus. Nom et édition : 12 ; libellé : 255.</td></tr>
+            <tr><td><code>menace</code></td><td><code>id_menace</code>, <code>nom_menace</code>, <code>desc_menace</code>, <code>prog_menace</code>, <code>tops_id</code></td><td><code>prog_menace</code> contient l’exemple de code. L’ordre d’affichage est celui de <code>id_menace</code>.</td></tr>
+            <tr><td><code>contre_mesure</code></td><td><code>id_cm</code>, <code>desc_cm</code>, <code>prog_cm</code>, <code>menace_id</code></td><td>Plusieurs contre-mesures par menace.</td></tr>
+            <tr><td><code>question</code></td><td><code>id_ques</code>, <code>libelle_ques</code>, <code>menace_id</code></td><td>Libellé validé à 50 caractères. Le top d’une question se déduit de sa menace.</td></tr>
+            <tr><td><code>proposition</code></td><td><code>id_prop</code>, <code>libelle_prop</code></td><td>Libellé validé à 250 caractères. Non rattachée à une question : réutilisable.</td></tr>
+            <tr><td><code>bonne_reponse</code></td><td><code>question_id</code>, <code>proposition_id</code></td><td>Table d’association : désigne les propositions correctes d’une question.</td></tr>
+        </tbody>
+    </table>
+    <div class="note"><strong>Conséquences de ce schéma</strong>
+        <ul>
+            <li>Il n’existe pas de « mauvaises réponses » propres à une question : les distracteurs sont tirés dans toute la table <code>proposition</code>.</li>
+            <li>Une question sans ligne dans <code>bonne_reponse</code> est valide en base mais exclue du quiz.</li>
+            <li>Il n’y a pas de colonne de rang : le classement affiché dépend de l’ordre des identifiants.</li>
+        </ul>
+    </div>
+    <div class="warning"><strong>Fichier SQL de la documentation</strong>Le fichier <code>documentation/slam_2026_iscb_cyber4all.sql</code> ne décrit pas ce schéma de quiz. Ne pas s’en servir comme référence pour ces tables.</div>
+</section>
+
+<section class="chapter" id="modeles">
+    <h2><span class="num">5.</span>Modèles</h2>
+    <p>Tous étendent <code>CodeIgniter\Model</code> avec <code>$DBGroup = 'owasp'</code>. <code>OwaspTopModel</code> et <code>OwaspMenaceModel</code> renvoient des <strong>objets</strong> ; <code>OwaspQuizModel</code> et <code>OwaspPropositionModel</code> renvoient des <strong>tableaux</strong>. En tenir compte dans les vues (<code>$menace->nom_menace</code> mais <code>$question['libelle_ques']</code>).</p>
+    <h3><code>OwaspTopModel</code> — table <code>tops</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><code>getTopById(string $top): ?object</code></td><td>Renvoie un top ou <code>null</code>.</td></tr>
+            <tr><td><code>getAutresTops(string $top): array</code></td><td>Tous les tops sauf celui indiqué (navigation publique).</td></tr>
+            <tr><td><code>ajouterTop(array $data): bool</code></td><td>Insère un top.</td></tr>
+            <tr><td><code>supprimerTopSansMenaces(string $id): bool</code></td><td>Supprime la ligne du top, sans traiter ses menaces.</td></tr>
+        </tbody>
+    </table>
+    <h3><code>OwaspMenaceModel</code> — table <code>menace</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><code>getMenaces(string $id): array</code></td><td>Identifiant et nom des menaces d’un top, triés par <code>id_menace</code>.</td></tr>
+            <tr><td><code>getMenace(string $top, int $id): ?object</code></td><td>Détail d’une menace, en vérifiant son appartenance au top.</td></tr>
+            <tr><td><code>getMenaceContreMesures(int $id): array</code></td><td>Contre-mesures d’une menace.</td></tr>
+            <tr><td><code>ajouterMenace(array $data): bool</code>, <code>updateMenace(int $id, array $data): bool</code></td><td>Création et mise à jour.</td></tr>
+            <tr><td><code>supprimerMenace(int $id): bool</code>, <code>supprimerMenacesTop(string $topId): bool</code></td><td>Suppression d’une menace, ou de toutes celles d’un top.</td></tr>
+        </tbody>
+    </table>
+    <h3><code>OwaspContreMesureModel</code> — table <code>contre_mesure</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><code>ajouterContreMesure(int $menaceId, array $data): bool</code></td><td>Crée une contre-mesure rattachée à la menace.</td></tr>
+            <tr><td><code>updateContreMesure(int $menaceId, int $id, array $data): bool</code></td><td>Met à jour si la contre-mesure appartient à la menace.</td></tr>
+            <tr><td><code>supprimerContreMesure(int $menaceId, int $id): bool</code></td><td>Supprime une contre-mesure de la menace.</td></tr>
+            <tr><td><code>supprimerContreMesuresMenace(int $menaceId): bool</code></td><td>Supprime toutes les contre-mesures d’une menace.</td></tr>
+        </tbody>
+    </table>
+    <h3><code>OwaspQuizModel</code> — tables <code>question</code> et <code>bonne_reponse</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><code>questionsAdmin(string $recherche, string $ordre, int $parPage = 8): array</code></td><td>Liste paginée pour l’administration (pager par défaut).</td></tr>
+            <tr><td><code>questionsAleatoires(string $idTop, int $nb, int $nbChoix = 4): array</code></td><td>Questions du top ayant au moins une bonne réponse, en ordre aléatoire. Renvoie <code>[]</code> si la table <code>proposition</code> compte moins de <code>$nbChoix</code> lignes.</td></tr>
+            <tr><td><code>bonnesReponses(int $idQues): array</code>, <code>idsBonnesReponses(int $idQues): array</code></td><td>Propositions correctes d’une question, ou leurs seuls identifiants.</td></tr>
+            <tr><td><code>mauvaisesReponses(int $idQues, int $nb, ?int $idBonneReponse = null): array</code></td><td>Distracteurs aléatoires. Avec <code>$idBonneReponse</code>, seule cette proposition est exclue.</td></tr>
+            <tr><td><code>propositions(): array</code>, <code>proposition(int $id): ?array</code></td><td>Toutes les propositions, ou une seule.</td></tr>
+            <tr><td><code>ajouterQuestion(string $libelle, int $menaceId, ?int $propositionId): bool</code></td><td>Crée la question et, le cas échéant, son association, dans une transaction.</td></tr>
+            <tr><td><code>associerReponse(int $questionId, int $propositionId): bool</code></td><td>Ajoute une association ; <code>false</code> si elle existe déjà.</td></tr>
+            <tr><td><code>retirerReponse(int $questionId, int $propositionId): bool</code></td><td>Supprime une association sans supprimer la proposition.</td></tr>
+            <tr><td><code>questionsAffectees(int $propositionId): array</code></td><td>Questions dont la proposition est une bonne réponse.</td></tr>
+            <tr><td><code>questionsPerdantDerniereBonneReponse(int $propositionId): array</code></td><td>Parmi elles, celles dont c’est l’unique bonne réponse.</td></tr>
+            <tr><td><code>supprimerElementQuiz(int $id, bool $question): bool</code></td><td>Supprime une question (<code>true</code>) ou une proposition (<code>false</code>) et ses associations, dans une transaction ; journalise l’erreur en cas d’échec.</td></tr>
+        </tbody>
+    </table>
+    <h3><code>OwaspPropositionModel</code> — table <code>proposition</code></h3>
+    <table>
+        <thead><tr><th>Méthode</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><code>reponsesAdmin(string $recherche, string $ordre, int $parPage = 8): array</code></td><td>Liste paginée dans le groupe de pagination <code>reponses</code> (paramètre <code>page_reponses</code>).</td></tr>
+        </tbody>
+    </table>
+    <p>Les insertions et mises à jour de libellés passent par les méthodes natives <code>insert()</code> et <code>update()</code> ; seuls les champs de <code>$allowedFields</code> sont acceptés.</p>
+</section>
+
+<section class="chapter" id="quiz">
+    <h2><span class="num">6.</span>Fonctionnement du quiz public</h2>
+    <p>Point d’entrée unique : <code>OwaspQuizController::getQuiz(string $top)</code>. Constantes : <code>NB_QUESTIONS = 5</code>, <code>NB_CHOIX = 4</code>.</p>
+    <h3><span class="num">6.1</span>Affichage (GET)</h3>
+    <ol>
+        <li><code>QuizAccess::contributeur()</code> relit le compte en base à partir de l’identifiant en session ; sinon 404.</li>
+        <li>Le top est chargé (<code>strtoupper</code>) ; s’il n’existe pas, 404.</li>
+        <li><code>questionsAleatoires()</code> renvoie au plus 5 questions jouables.</li>
+        <li>Pour chaque question : une bonne réponse est tirée au hasard parmi ses bonnes réponses, puis 3 distracteurs avec <code>mauvaisesReponses()</code>. Si moins de 3 distracteurs sont disponibles, la question est écartée.</li>
+        <li>Les 4 choix sont mélangés. S’il ne reste aucune question, 404.</li>
+        <li>Un jeton <code>bin2hex(random_bytes(32))</code> est créé ; la tentative (questions, choix et correction) est enregistrée en session par <code>QuizAttempts::create()</code>.</li>
+        <li>La vue reçoit les questions <strong>sans</strong> la correction, et le jeton dans le champ caché <code>attempt_token</code>.</li>
+    </ol>
+    <h3><span class="num">6.2</span>Correction (POST)</h3>
+    <ol>
+        <li>Le jeton doit correspondre à <code>/\A[a-f0-9]{64}\z/</code> et à une tentative active du même top.</li>
+        <li>La tentative est <strong>retirée de la session avant la correction</strong> : elle ne peut pas être rejouée, même si l’envoi est invalide.</li>
+        <li><code>QuizAnswerValidator::corriger($questions, $postees)</code> renvoie <code>null</code> si le nombre de réponses diffère du nombre de questions, si un identifiant de question est inconnu, ou si un choix ne figurait pas parmi ceux affichés.</li>
+        <li>Sinon, il renvoie <code>['score' => int, 'details' => [idQuestion => ['choisies' => […], 'bonnes' => […]]]]</code>.</li>
+        <li>La vue est réaffichée avec le résultat ; les classes <code>is-correct</code> et <code>is-wrong</code> marquent les choix.</li>
+    </ol>
+    <p>En cas de jeton ou de réponses invalides, le contrôleur redirige vers le quiz avec un message flash <code>erreur</code> ; un nouveau quiz est alors généré.</p>
+    <h3><span class="num">6.3</span>Format des données</h3>
+    <pre>// Champ posté par le formulaire : une valeur par question
+reponse[&lt;id_question&gt;] = &lt;id_reponse&gt;
+
+// Session : clé « quiz_attempts »
+[
+  '&lt;jeton&gt;' => [
+    'top'     => 'api',
+    'created' => 1796654400,          // time()
+    'data'    => ['questions' => [
+        [ 'id_question'    => 12,
+          'texte_question' => '…',
+          'reponses'       => [['id_reponse' => 3, 'libelle_reponse' => '…'], …],
+          'corrections'    => [3] ],  // jamais transmis à la vue
+    ]],
+  ],
+]</pre>
+    <h3><span class="num">6.4</span>Gestion des tentatives — <code>QuizAttempts</code></h3>
+    <table>
+        <thead><tr><th>Règle</th><th>Valeur</th><th>Implémentation</th></tr></thead>
+        <tbody>
+            <tr><td>Durée de vie</td><td>30 minutes</td><td><code>TTL = 1800</code> ; purge à chaque appel de <code>active()</code>.</td></tr>
+            <tr><td>Tentatives actives par session</td><td>5, tous tops confondus</td><td><code>LIMIT = 5</code> ; la plus ancienne est évincée à la création d’une sixième.</td></tr>
+            <tr><td>Cloisonnement par top</td><td>—</td><td><code>get()</code> renvoie <code>null</code> si le top ne correspond pas.</td></tr>
+            <tr><td>Nettoyage des anciens formats</td><td>—</td><td>Suppression des clés de session <code>quiz_api</code>, <code>quiz_web</code> et <code>quiz_*_&lt;jeton&gt;</code>.</td></tr>
+        </tbody>
+    </table>
+    <div class="tip"><strong>Pourquoi stocker la correction en session ?</strong>Le score ne dépend ni de ce que le navigateur envoie comme « bonne réponse », ni d’une modification de la base entre l’affichage et la validation : la correction porte sur l’instantané affiché au contributeur.</div>
+    <div class="shot"><strong>Capture à insérer</strong>Quiz affiché et page de résultat</div>
+</section>
+
+<section class="chapter" id="adminquiz">
+    <h2><span class="num">7.</span>Administration du quiz</h2>
+    <p>Le constructeur d’<code>AdminQuizOwaspController</code> relit le compte en base (<code>UtilisateurModel::getUtilisateurById</code>) et lève une 404 si le rôle n’est pas <code>admin</code>. Un retrait de rôle prend donc effet immédiatement.</p>
+    <h3><span class="num">7.1</span>Validation côté serveur</h3>
+    <table>
+        <thead><tr><th>Action</th><th>Règles</th><th>Vérifications supplémentaires</th></tr></thead>
+        <tbody>
+            <tr><td><code>ajouter</code></td><td><code>libelle_ques</code> : <code>required|max_length[50]</code><br><code>menace_id</code> : <code>required|is_natural_no_zero</code><br><code>proposition_id</code> : <code>permit_empty|is_natural_no_zero</code></td><td>La menace doit exister ; la proposition aussi si elle est fournie.</td></tr>
+            <tr><td><code>modifierQuestion</code></td><td><code>libelle_ques</code>, <code>menace_id</code> : comme ci-dessus</td><td>Question et menace existantes.</td></tr>
+            <tr><td><code>ajouterReponse</code>, <code>modifierReponse</code></td><td><code>libelle_prop</code> : <code>required|max_length[250]</code></td><td>Proposition existante pour la modification.</td></tr>
+            <tr><td><code>associerReponse</code></td><td><code>proposition_id</code> : <code>required|is_natural_no_zero</code></td><td>Question et proposition existantes ; pas de doublon.</td></tr>
+            <tr><td><code>retirerReponse</code></td><td>—</td><td>L’association doit exister, sinon 404.</td></tr>
+        </tbody>
+    </table>
+    <p>Les libellés sont nettoyés par <code>trim()</code>. Les actions de modification redirigent vers la fiche avec un message flash <code>succes</code> ou <code>erreur</code> ; les formulaires d’ajout réaffichent la vue avec le tableau <code>$erreurs</code>.</p>
+    <h3><span class="num">7.2</span>Double pagination</h3>
+    <p>La liste affiche deux pagers indépendants : le groupe par défaut (<code>page</code>) pour les questions et le groupe <code>reponses</code> (<code>page_reponses</code>) pour les propositions. Le gabarit <code>admin/owasp/paginationQuiz</code>, enregistré sous l’alias <code>quiz</code> dans <code>app/Config/Pager.php</code>, affiche toujours le numéro de la première page. Les liens de tri et les formulaires de recherche de <code>choixQuiz.php</code> retransmettent les paramètres de l’autre tableau pour ne pas perdre son état.</p>
+    <h3><span class="num">7.3</span>Suppressions</h3>
+    <p><code>supprimerElementQuiz()</code> supprime d’abord les lignes de <code>bonne_reponse</code>, puis l’élément, dans une transaction annulée si la ligne n’a pas été supprimée. La fiche d’une réponse affiche au préalable <code>questionsAffectees()</code> et <code>questionsPerdantDerniereBonneReponse()</code>.</p>
+    <div class="shot"><strong>Capture à insérer</strong>Liste d’administration du quiz et fiche d’une question</div>
+</section>
+
+<section class="chapter" id="contenu">
+    <h2><span class="num">8.</span>Administration du contenu</h2>
+    <p><code>AdminContenuOwaspController</code> vérifie le rôle <code>admin</code> présent dans la session, dans son constructeur puis dans <code>verifierAdmin()</code>.</p>
+    <table>
+        <thead><tr><th>Action</th><th>Comportement</th><th>Validation serveur</th></tr></thead>
+        <tbody>
+            <tr><td><code>ajouterTop</code></td><td>Insère les quatre champs postés, puis revient à la page précédente.</td><td>Aucune ; limites imposées par le formulaire uniquement.</td></tr>
+            <tr><td><code>modifierTop</code></td><td>Met à jour nom, édition et libellé.</td><td><code>required</code> ; longueurs 12, 12 et 255.</td></tr>
+            <tr><td><code>supprimerTop</code></td><td>Supprime successivement les contre-mesures, les menaces, puis le top. Pas de transaction : un échec peut laisser des suppressions déjà effectuées. Les questions liées aux menaces ne sont pas traitées explicitement.</td><td>—</td></tr>
+            <tr><td><code>enregistrerNouvelleMenace</code></td><td>Crée une menace dans le top.</td><td>Nom : 3 à 100 ; description : 10 minimum ; code : requis, 50 maximum.</td></tr>
+            <tr><td><code>enregistrerMenace</code></td><td>Met à jour nom, description et code.</td><td>Aucune.</td></tr>
+            <tr><td><code>ajouterContreMesure</code>, <code>enregistrerContreMesure</code>, <code>supprimerContreMesure</code></td><td>Gèrent les contre-mesures d’une menace ; le modèle filtre sur <code>menace_id</code>.</td><td>Aucune.</td></tr>
+            <tr><td><code>supprimerElement</code></td><td>Supprime les contre-mesures de la menace, puis tente de supprimer la menace ; le contrôleur ne vérifie pas les résultats.</td><td>—</td></tr>
+        </tbody>
+    </table>
+    <p>Vues associées : <code>choixContenu</code> (tops), <code>tabOwaspContenu</code> (menaces d’un top), <code>modifElement</code> (menace et contre-mesures, un formulaire par bloc) et <code>ajoutMenace</code>. Les mises à jour de menace et de contre-mesure ne comportent actuellement pas de validation serveur ; certains contrôleurs affichent un succès sans vérifier le retour du modèle.</p>
+</section>
+
+<section class="chapter" id="securite">
+    <h2><span class="num">9.</span>Sécurité</h2>
+    <table>
+        <thead><tr><th>Mesure</th><th>Mise en œuvre</th></tr></thead>
+        <tbody>
+            <tr><td>Contrôle d’accès</td><td>Vérifié dans les contrôleurs, jamais uniquement par le masquage de liens. Accès refusé = <code>PageNotFoundException</code> (404), ce qui ne révèle pas l’existence de la page.</td></tr>
+            <tr><td>Rôle relu en base</td><td><code>QuizAccess</code> et <code>AdminQuizOwaspController</code> : un changement de rôle s’applique sans attendre l’expiration de la session.</td></tr>
+            <tr><td>CSRF</td><td>Filtre activé globalement dans <code>app/Config/Filters.php</code>. Les formulaires utilisant <code>form_open()</code> incluent le jeton CSRF. La suppression d’une menace est toutefois exposée par une route GET et un lien : elle ne bénéficie pas de la protection CSRF d’un POST.</td></tr>
+            <tr><td>Actions destructrices</td><td>Les suppressions de questions/réponses et contre-mesures utilisent POST avec confirmation. La suppression de menace reste une action GET ; la suppression de top utilise POST.</td></tr>
+            <tr><td>Injection SQL</td><td>Requêtes construites avec le Query Builder (paramètres liés) ; identifiants de route typés <code>(:num)</code> et convertis en entiers.</td></tr>
+            <tr><td>XSS</td><td>Sorties passées par <code>esc()</code>. Les libellés des listes déroulantes sont échappés <strong>avant</strong> <code>form_dropdown()</code>, qui n’échappe pas les libellés.</td></tr>
+            <tr><td>Intégrité du score</td><td>Correction conservée côté serveur, choix soumis confrontés aux choix affichés, jeton aléatoire de 256 bits à usage unique.</td></tr>
+            <tr><td>Consommation de session</td><td>5 tentatives au plus, expiration à 30 minutes.</td></tr>
+            <tr><td>Tri et recherche</td><td>Valeurs de tri restreintes à une liste blanche ; recherche via <code>like()</code>.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="chapter" id="tests">
+    <h2><span class="num">10.</span>Tests et vérifications</h2>
+    <p>Les tests de la partie quiz sont des <strong>scripts PHP autonomes</strong>, sans PHPUnit ni base de données. À lancer depuis la racine du projet :</p>
+    <pre>php tests/quiz_access.php         # accès contributeur
+php tests/quiz_attempts.php       # limite, expiration et éviction des tentatives
+php tests/quiz_answers.php        # validation et correction des réponses
+php tests/quiz_admin_models.php   # comportements des modèles d’administration</pre>
+    <p>Sous WampServer, si <code>php</code> n’est pas dans le <code>PATH</code> : <code>C:\wamp64\bin\php\php8.2.29\php.exe tests\quiz_attempts.php</code>.</p>
+    <pre>php -l app/Controllers/Owasp/OwaspQuizController.php   # syntaxe d’un fichier
+php spark routes                                        # table des routes
+git diff --check                                        # espaces et fins de ligne</pre>
+    <div class="note"><strong>Portée des scripts</strong>Ces scripts vérifient les bibliothèques et modèles couverts sans remplacer un parcours de bout en bout avec une base OWASP configurée et un navigateur. Les exécuter après une modification du quiz et compléter par la recette manuelle.</div>
+    <h3>Recette manuelle minimale</h3>
+    <table>
+        <thead><tr><th>Scénario</th><th>Résultat attendu</th></tr></thead>
+        <tbody>
+            <tr><td>Visiteur ou administrateur sur <code>/top10/quiz/api</code></td><td>404</td></tr>
+            <tr><td>Contributeur : quiz validé avec toutes les réponses</td><td>Score et correction affichés</td></tr>
+            <tr><td>Retour arrière puis nouvel envoi du même formulaire</td><td>« Cette tentative est invalide ou a expiré. »</td></tr>
+            <tr><td>Six quiz ouverts dans six onglets, validation du premier</td><td>La sixième ouverture évince la première ; son envoi affiche une erreur de tentative invalide/expirée.</td></tr>
+            <tr><td>Contributeur sur <code>/floribondant/owasp/quiz</code></td><td>404</td></tr>
+            <tr><td>Création d’une question sans bonne réponse</td><td>Enregistrée, absente du quiz</td></tr>
+            <tr><td>Suppression d’une réponse associée à une question</td><td>Avertissement affiché ; association supprimée</td></tr>
+        </tbody>
+    </table>
+    <p>Le document <code>documentation/Recette_fonctionnelle_OWASP.md</code> détaille d’autres scénarios ; le tenir à jour avec le code.</p>
+</section>
+
+<section class="chapter" id="vigilance">
+    <h2><span class="num">11.</span>Points de vigilance connus</h2>
+    <p>Constats relevés à la lecture du code au 7 décembre 2026, classés par priorité.</p>
+    <table>
+        <thead><tr><th>Priorité</th><th>Constat</th><th>Piste de correction</th></tr></thead>
+        <tbody>
+            <tr><td class="p1">Haute</td><td>La suppression d’une menace est une route <strong>GET</strong> (<code>floribondant/owasp/menace/delete/{id}</code>) : elle échappe au filtre CSRF et peut être déclenchée par un simple lien.</td><td>Passer en POST avec <code>form_open()</code>, comme les autres suppressions.</td></tr>
+            <tr><td class="p1">Haute</td><td>Identifiants des bases en clair dans <code>app/Config/Database.php</code>.</td><td>Les déplacer dans <code>.env</code> et les renouveler s’ils ont été partagés.</td></tr>
+            <tr><td class="p2">Moyenne</td><td>Supprimer une menace ou un top ne traite pas explicitement les questions rattachées (<code>question.menace_id</code>). Selon les contraintes de la base, la suppression peut échouer ou laisser des questions orphelines/invisibles.</td><td>Vérifier les dépendances avant suppression et définir une règle transactionnelle explicite.</td></tr>
+            <tr><td class="p2">Moyenne</td><td><code>supprimerTop</code> enchaîne plusieurs suppressions hors transaction : un échec en cours de route peut laisser un top partiellement vidé.</td><td>Encadrer la suppression par une transaction et traiter les dépendances du quiz.</td></tr>
+            <tr><td class="p2">Moyenne</td><td><code>ajouterTop</code>, <code>enregistrerMenace</code> et les actions sur les contre-mesures n’ont pas de validation serveur ; les résultats d’écriture ne sont pas toujours vérifiés avant le message de succès.</td><td>Ajouter <code>validate()</code> et vérifier le retour du modèle.</td></tr>
+            <tr><td class="p2">Moyenne</td><td>Quiz : si une question a plusieurs bonnes réponses, une seule est retenue et les distracteurs n’excluent que celle-ci. Une autre bonne réponse peut donc être affichée et comptée fausse.</td><td>Exclure toutes les bonnes réponses des distracteurs, ou limiter à une bonne réponse par question.</td></tr>
+            <tr><td class="p2">Moyenne</td><td>Le contenu administrateur vérifie le rôle en session uniquement, contrairement au quiz.</td><td>Relire le rôle en base comme dans <code>AdminQuizOwaspController</code>.</td></tr>
+            <tr><td class="p3">Basse</td><td>La route <code>floribondant/owasp/ajouter</code> vise <code>admin\AdminContenuOwaspController::addElement</code>, qui n’existe pas.</td><td>Supprimer la route.</td></tr>
+            <tr><td class="p3">Basse</td><td>Deux formes d’URL pour le contenu ; certaines routes utilisent l’espace de noms <code>Admin\Owasp</code> au lieu de <code>admin\owasp</code>, ce qui peut échouer sur un serveur sensible à la casse (Linux).</td><td>Unifier les chemins et la casse.</td></tr>
+            <tr><td class="p3">Basse</td><td>Le classement des menaces repose sur <code>id_menace</code> ; la route par position peut changer de cible après un ajout ou une suppression.</td><td>Ajouter une colonne de rang ; n’utiliser que la route par identifiant.</td></tr>
+            <tr><td class="p3">Basse</td><td>Les distracteurs proviennent de toute la table <code>proposition</code> : ils peuvent être hors sujet.</td><td>Associer des mauvaises réponses à chaque question (évolution du schéma).</td></tr>
+            <tr><td class="p3">Basse</td><td><code>quizView</code> prévoit <code>code_question</code> et <code>explication_question</code>, jamais fournis par le modèle.</td><td>Ajouter les colonnes ou retirer ces blocs.</td></tr>
+            <tr><td class="p3">Basse</td><td>Certaines vues du contenu chargent une feuille de style avec <code>link_tag()</code> dans le corps de la page, alors que <code>style.css</code> centralise les imports.</td><td>Déplacer l’import dans <code>style.css</code>.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="chapter" id="evolutions">
+    <h2><span class="num">12.</span>Faire évoluer la partie OWASP</h2>
+    <h3>Conventions du projet</h3>
+    <ul>
+        <li>Privilégier les helpers CodeIgniter (<code>form_open</code>, <code>form_input</code>, <code>anchor</code>, <code>site_url</code>, <code>esc</code>) plutôt que du HTML ou du PHP natif.</li>
+        <li>Nommer en français, comme le code existant ; documenter les méthodes avec <code>@author</code>, <code>@since</code>, <code>@package</code>.</li>
+        <li>Toute action qui modifie des données : route POST, <code>form_open()</code>, validation serveur, puis redirection avec message flash.</li>
+        <li>Ajouter les styles dans la feuille du domaine concerné sous <code>public/css/</code>, importée par <code>style.css</code>.</li>
+    </ul>
+    <h3>Ajouter une action d’administration du quiz</h3>
+    <ol>
+        <li>Déclarer la route dans le groupe <code>owasp</code> de <code>app/Config/Routes.php</code>.</li>
+        <li>Ajouter la méthode dans <code>AdminQuizOwaspController</code> : le constructeur applique déjà le contrôle d’accès.</li>
+        <li>Placer l’accès aux données dans <code>OwaspQuizModel</code> ou <code>OwaspPropositionModel</code> ; compléter <code>$allowedFields</code> si un champ est ajouté.</li>
+        <li>Créer ou compléter la vue dans <code>app/Views/admin/owasp/</code>.</li>
+        <li>Vérifier avec <code>php -l</code>, <code>php spark routes</code> et les scripts de test.</li>
+    </ol>
+    <h3>Ajouter un nouveau top</h3>
+    <p>Un top créé depuis l’administration est consultable à <code>/top10/{identifiant}</code> et son quiz à <code>/top10/quiz/{identifiant}</code>. Deux éléments restent toutefois propres à <code>API</code> et <code>WEB</code> : le lien « Changer de quiz » de <code>quizView</code> et les thèmes CSS <code>theme-api</code> / <code>theme-web</code>. Les adapter si un troisième top est publié.</p>
+    <h3>Modifier les paramètres du quiz</h3>
+    <table>
+        <thead><tr><th>Paramètre</th><th>Emplacement</th></tr></thead>
+        <tbody>
+            <tr><td>Nombre de questions et de choix</td><td><code>OwaspQuizController::NB_QUESTIONS</code>, <code>NB_CHOIX</code></td></tr>
+            <tr><td>Durée et nombre de tentatives</td><td><code>QuizAttempts::TTL</code>, <code>LIMIT</code></td></tr>
+            <tr><td>Rôle autorisé à jouer</td><td><code>QuizAccess::contributeur()</code></td></tr>
+            <tr><td>Lignes par page en administration</td><td>Paramètre <code>$parPage</code> de <code>questionsAdmin()</code> et <code>reponsesAdmin()</code></td></tr>
+        </tbody>
+    </table>
+    <p class="end">Guide rédigé par lecture du code au 7 décembre 2026. Les scripts autonomes sont exécutés lors de cette révision ; l’application, la base OWASP et les parcours navigateur ne sont pas testés ici. Les comportements dépendant des contraintes et des données réelles restent à confirmer en recette. Les emplacements « Capture à insérer » sont à compléter.</p>
+</section>
+</body>
+</html>

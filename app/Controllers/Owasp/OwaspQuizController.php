@@ -71,7 +71,7 @@ class OwaspQuizController extends BaseController
             $postees = $this->request->getPost('reponse');
             $correction = QuizAnswerValidator::corriger($questionsTentative, $postees);
             if ($correction === null) {
-                return redirect()->to(site_url('top10/quiz/' . $nomTop))->with('erreur', 'Sélectionnez au moins une réponse par question et vérifiez vos choix.');
+                return redirect()->to(site_url('top10/quiz/' . $nomTop))->with('erreur', 'Sélectionnez une réponse pour chaque question avant de valider.');
             }
 
             $questionsAffichees = [];
@@ -94,19 +94,18 @@ class OwaspQuizController extends BaseController
             foreach ($candidates as $question) {
                 $idQuestion = (int) $question['id_question'];
                 $bonnes = $this->Quiz->bonnesReponses($idQuestion);
-                shuffle($bonnes);
-                $bonnes = array_slice($bonnes, 0, self::NB_CHOIX);
                 if ($bonnes === []) {
                     continue;
                 }
 
-                $nbMauvaises = self::NB_CHOIX - count($bonnes);
-                $mauvaises = $this->Quiz->mauvaisesReponses($idQuestion, $nbMauvaises);
+                $bonne = $bonnes[array_rand($bonnes)];
+                $nbMauvaises = self::NB_CHOIX - 1;
+                $mauvaises = $this->Quiz->mauvaisesReponses($idQuestion, $nbMauvaises, (int) $bonne['id_prop']);
                 if (count($mauvaises) !== $nbMauvaises) {
                     continue;
                 }
 
-                $choix = array_merge($bonnes, $mauvaises);
+                $choix = array_merge([$bonne], $mauvaises);
                 shuffle($choix);
                 $question['reponses'] = array_map(static fn ($reponse) => [
                     'id_reponse' => (int) $reponse['id_prop'],
@@ -114,7 +113,7 @@ class OwaspQuizController extends BaseController
                 ], $choix);
 
                 $questionSession = $question;
-                $questionSession['corrections'] = array_map(static fn ($reponse) => (int) $reponse['id_prop'], $bonnes);
+                $questionSession['corrections'] = [(int) $bonne['id_prop']];
                 $questionsTentative[] = $questionSession;
                 $questionsAffichees[] = $question;
             }

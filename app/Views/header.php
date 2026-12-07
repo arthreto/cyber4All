@@ -22,8 +22,8 @@ endif;
     <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/sharp-light.css">
     <!-- CSS -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <?= link_tag(base_url('/css/owasp/stylePresentation.css')) ?>
-    <?= link_tag(base_url('/css/style.css')) ?>
+    <?= link_tag(base_url('/css/owasp/stylePresentation.css') . '?v=' . filemtime(FCPATH . 'css/owasp/stylePresentation.css')) ?>
+    <?= link_tag(base_url('/css/style.css') . '?v=' . filemtime(FCPATH . 'css/style.css')) ?>
     <script src="<?= base_url('/js/script.js')?>" defer></script>
     <link rel="icon" type="image/x-icon" href="<?= base_url("images/logos/cyber4all_nobg_notxt.png")?>">
 </head>

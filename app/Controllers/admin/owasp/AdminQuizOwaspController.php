@@ -119,7 +119,7 @@ class AdminQuizOwaspController extends BaseController
      */
     public function reponse(int $id)
     {
-        $proposition = $this->owaspQuiz_model->proposition($id);
+        $proposition = $this->owaspProposition_model->find($id);
         if ($proposition === null) {
             throw PageNotFoundException::forPageNotFound();
         }
@@ -152,7 +152,7 @@ class AdminQuizOwaspController extends BaseController
 
     public function modifierReponse(int $id)
     {
-        if ($this->owaspQuiz_model->proposition($id) === null) {
+        if ($this->owaspProposition_model->find($id) === null) {
             throw PageNotFoundException::forPageNotFound();
         }
         $retour = site_url('floribondant/owasp/quiz/reponse/' . $id);
@@ -174,7 +174,7 @@ class AdminQuizOwaspController extends BaseController
         $retour = site_url('floribondant/owasp/quiz/question/' . $id);
         $propositionId = $this->request->getPost('proposition_id');
         if (! $this->validateData(['proposition_id' => $propositionId], ['proposition_id' => 'required|is_natural_no_zero'])
-            || $this->owaspQuiz_model->proposition((int) $propositionId) === null) {
+            || $this->owaspProposition_model->find((int) $propositionId) === null) {
             return redirect()->to($retour)->with('erreur', 'Choisissez une réponse existante.');
         }
         if (! $this->owaspQuiz_model->associerReponse($id, (int) $propositionId)) {
@@ -221,7 +221,7 @@ class AdminQuizOwaspController extends BaseController
      */
     public function supprimerReponse(int $id)
     {
-        if ($this->owaspQuiz_model->proposition($id) === null) {
+        if ($this->owaspProposition_model->find($id) === null) {
             throw PageNotFoundException::forPageNotFound();
         }
 
@@ -251,7 +251,7 @@ class AdminQuizOwaspController extends BaseController
                 $erreurs = $this->validator->getErrors();
             } elseif ($this->owaspMenace_model->find((int) $menaceId) === null) {
                 $erreurs[] = 'La menace sélectionnée est introuvable.';
-            } elseif ($propositionId !== null && $propositionId !== '' && $this->owaspQuiz_model->proposition((int) $propositionId) === null) {
+            } elseif ($propositionId !== null && $propositionId !== '' && $this->owaspProposition_model->find((int) $propositionId) === null) {
                 $erreurs[] = 'La réponse sélectionnée est introuvable.';
             } elseif (! $this->owaspQuiz_model->ajouterQuestion($libelle, (int) $menaceId, $propositionId === null || $propositionId === '' ? null : (int) $propositionId)) {
                 $erreurs[] = 'La question n’a pas pu être enregistrée.';
