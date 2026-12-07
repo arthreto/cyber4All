@@ -13,6 +13,15 @@ class AdminIngeSocialController extends BaseController
 
     public function index()
     {
+        $utilisateur = $this->session->get('utilisateur');
+
+        if ($utilisateur && $utilisateur->role === 'admin') {
+            $this->utilisateur = $utilisateur;
+
+        } else {
+            throw PageNotFoundException::forPageNotFound('Accès refusé');
+        }
+
         return view('header')
             . view('admin/adminIngeSocial')
             . view('footer');
