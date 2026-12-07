@@ -119,14 +119,16 @@ $urlErreurs = $urlErreurs ?? site_url('quiz-tracabilite/erreurs/jouer/' . $theme
                     </div>
                 <?php endif; ?>
 
-                <div class="quiz-question__pied">
-                    <button type="button" class="quiz-bouton quiz-bouton--secondaire" data-quiz-precedent <?= $num === 1 ? 'disabled' : '' ?>>Précédent</button>
-                    <?php if ($num < $nbQuestions): ?>
-                        <button type="button" class="quiz-bouton" data-quiz-suivant>Suivant</button>
-                    <?php elseif (! $corrige): ?>
-                        <button type="submit" class="quiz-bouton quiz-bouton--valider">Valider mes réponses</button>
-                    <?php endif; ?>
-                </div>
+                <?php if (! $corrige): ?>
+                    <div class="quiz-question__pied">
+                        <button type="button" class="quiz-bouton quiz-bouton--secondaire" data-quiz-precedent <?= $num === 1 ? 'disabled' : '' ?>>Précédent</button>
+                        <?php if ($num < $nbQuestions): ?>
+                            <button type="button" class="quiz-bouton" data-quiz-suivant>Suivant</button>
+                        <?php else: ?>
+                            <button type="submit" class="quiz-bouton quiz-bouton--valider">Valider mes réponses</button>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </fieldset>
 
             <?php $num++; endforeach; ?>

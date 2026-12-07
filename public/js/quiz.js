@@ -14,6 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const corrige = page.classList.contains('quiz-joueur--corrige');
     if (questions.length === 0) return;
 
+    // Correction : toutes les questions restent affichées à la suite
+    if (corrige) return;
+
     page.classList.add('quiz-joueur--js');
     form.noValidate = true;
 
@@ -40,7 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function majProgression() {
-        if (corrige) return;
         let n = 0;
         questions.forEach((q, i) => {
             const ok = estRepondue(q);
