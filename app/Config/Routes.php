@@ -59,7 +59,11 @@ $routes->group('floribondant', static function ($routes) {
         $routes->match(['GET','POST'], 'quiz/ajouter', 'admin\owasp\AdminQuizOwaspController::ajouter');
         $routes->match(['GET','POST'], 'quiz/ajouter-reponse', 'admin\owasp\AdminQuizOwaspController::ajouterReponse');
         $routes->get('quiz/question/(:num)', 'admin\owasp\AdminQuizOwaspController::question/$1');
+        $routes->post('quiz/question/(:num)/modifier', 'admin\owasp\AdminQuizOwaspController::modifierQuestion/$1');
+        $routes->post('quiz/question/(:num)/associer', 'admin\owasp\AdminQuizOwaspController::associerReponse/$1');
+        $routes->post('quiz/question/(:num)/reponse/(:num)/retirer', 'admin\owasp\AdminQuizOwaspController::retirerReponse/$1/$2');
         $routes->get('quiz/reponse/(:num)', 'admin\owasp\AdminQuizOwaspController::reponse/$1');
+        $routes->post('quiz/reponse/(:num)/modifier', 'admin\owasp\AdminQuizOwaspController::modifierReponse/$1');
         $routes->post('quiz/question/(:num)/supprimer', 'admin\owasp\AdminQuizOwaspController::supprimerQuestion/$1');
         $routes->post('quiz/reponse/(:num)/supprimer', 'admin\owasp\AdminQuizOwaspController::supprimerReponse/$1');
     });
@@ -77,6 +81,7 @@ $routes->group('floribondant', static function ($routes) {
 });
 
 $routes->group('top10', static function ($routes) {
+    $routes->get('api/menace/(:segment)/(:num)', 'Owasp\OwaspController::getMenaceParId/$1/$2');
     $routes->match(['GET', 'POST'], '(:segment)', 'Owasp\OwaspController::getMenaces/$1');
     $routes->match(['GET', 'POST'], 'api/detail/(:segment)/(:num)', 'Owasp\OwaspController::getMenace/$1/$2');
     $routes->match(['GET', 'POST'], 'quiz/(:segment)', 'Owasp\OwaspQuizController::getQuiz/$1');

@@ -4,10 +4,8 @@
         <header class="detail-header">
                     <h1>Quiz <?= esc(strtoupper($nom_top)) ?></h1>
                     <p class="detail-intro">
-                        <?= count($questions) ?> questions, une seule bonne réponse par question.
+                        <?= count($questions) ?> questions. Sélectionnez toutes les réponses correctes pour chaque question.
                     </p>
-                </div>
-            </div>
 
             <?php if (!empty($resultat)): ?>
                 <div class="quiz-score" role="status">
@@ -17,11 +15,18 @@
             <?php endif; ?>
         </header>
 
+        <?php if (! empty($erreur)): ?>
+            <p class="quiz-empty" role="alert"><?= esc($erreur) ?></p>
+        <?php endif; ?>
+
         <?php if (empty($questions)): ?>
             <p class="quiz-empty">Aucune question n’est disponible pour ce quiz pour le moment.</p>
         <?php else: ?>
 
             <?= form_open('top10/quiz/' . $nom_top, ['class' => 'quiz-form']) ?>
+            <?php if (empty($resultat)): ?>
+                <?= form_hidden('attempt_token', $attemptToken) ?>
+            <?php endif; ?>
 
             <?php foreach ($questions as $i => $q):
                 $detail = $resultat['details'][$q['id_question']] ?? null; ?>
@@ -36,22 +41,25 @@
             <?php endif; ?>
 
                 <?php foreach ($q['reponses'] as $j => $r):
-                $estChoisie = $detail && $r['id_reponse'] == $detail['choisie'];
+                $estChoisie = $detail && in_array((int) $r['id_reponse'], $detail['choisies'], true);
                 $classe = '';
                 if ($detail) {
-                    if ($r['id_reponse'] == $detail['bonne']) {
+                    if (in_array((int) $r['id_reponse'], $detail['bonnes'], true)) {
                         $classe = ' is-correct';
                     } elseif ($estChoisie) {
                         $classe = ' is-wrong';
                     }
                 } ?>
-                <?= form_label(form_radio(
-                            'reponse[' . $q['id_question'] . ']',
+                <label class="quiz-option<?= $classe ?>">
+                    <?= form_checkbox(
+                            'reponse[' . $q['id_question'] . '][]',
                             $r['id_reponse'],
                             $estChoisie,
-                            $detail ? 'disabled' : 'required'
-                    ) . ' <span class="quiz-letter">' . chr(65 + $j) . '</span>'
-                    . ' <span>' . esc($r['libelle_reponse']) . '</span>', '', ['class' => 'quiz-option' . $classe]) ?>
+                            $detail ? 'disabled' : ''
+                    ) ?>
+                    <span class="quiz-letter"><?= chr(65 + $j) ?></span>
+                    <span><?= esc($r['libelle_reponse']) ?></span>
+                </label>
             <?php endforeach; ?>
 
                 <?php if ($detail && !empty($q['explication_question'])): ?>
@@ -73,12 +81,9 @@
             <?php if (!empty($resultat)): ?>
                 <?= anchor('top10/quiz/' . $nom_top, 'Recommencer', ['class' => 'back-button quiz-button']) ?>
             <?php endif; ?>
-            <?php if ($nom_top === 'api'):
-                $nom_top = 'web' ?>
-                <?= anchor('top10/quiz/' . $nom_top , 'Changer de quiz', ['class' => 'text-button']) ?>
-            <?php elseif ($nom_top === 'web'):
-                $nom_top = 'api' ?>
-                <?= anchor('top10/quiz/' . $nom_top , 'Changer de quiz', ['class' => 'text-button']) ?>
+            <?php $autreQuiz = ['api' => 'web', 'web' => 'api'][strtolower($nom_top)] ?? null; ?>
+            <?php if ($autreQuiz !== null): ?>
+                <?= anchor('top10/quiz/' . $autreQuiz, 'Changer de quiz', ['class' => 'text-button']) ?>
             <?php endif; ?>
         </div>
 

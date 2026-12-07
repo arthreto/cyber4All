@@ -15,7 +15,8 @@ class QuizAttempts
     private function active(int $now): array
     {
         foreach ($this->session->get() as $key => $value) {
-            if (is_string($key) && preg_match('/\Aquiz_.+_[a-f0-9]{64}\z/', $key)) {
+            if (is_string($key) && (in_array($key, ['quiz_api', 'quiz_web'], true)
+                || preg_match('/\Aquiz_.+_[a-f0-9]{64}\z/', $key))) {
                 $this->session->remove($key);
             }
         }

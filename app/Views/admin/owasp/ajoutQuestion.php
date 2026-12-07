@@ -13,13 +13,13 @@
         <?= form_label('Menace', 'menace-id', ['class' => 'glossary-form__label']) ?>
         <?php $options = ['' => 'Choisir une menace']; ?>
         <?php foreach ($menaces as $menace): ?>
-            <?php $options[$menace->id_menace] = $menace->nom_menace . ' (' . $menace->tops_id . ')'; ?>
+            <?php $options[$menace->id_menace] = esc($menace->nom_menace . ' (' . $menace->tops_id . ')'); ?>
         <?php endforeach; ?>
         <?= form_dropdown('menace_id', $options, set_value('menace_id'), ['id' => 'menace-id', 'class' => 'glossary-form__input', 'required' => true]) ?>
         <?= form_label('Bonne réponse (facultatif)', 'proposition-id', ['class' => 'glossary-form__label']) ?>
         <?php $optionsReponses = ['' => 'Aucune réponse']; ?>
         <?php foreach ($propositions as $proposition): ?>
-            <?php $optionsReponses[$proposition['id_prop']] = $proposition['libelle_prop']; ?>
+            <?php $optionsReponses[$proposition['id_prop']] = esc($proposition['libelle_prop']); ?>
         <?php endforeach; ?>
         <?= form_dropdown('proposition_id', $optionsReponses, set_value('proposition_id'), ['id' => 'proposition-id', 'class' => 'glossary-form__input']) ?>
         <?= form_submit(['name' => 'ajouter', 'class' => 'glossary-form__submit'], 'Ajouter') ?>

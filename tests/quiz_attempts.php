@@ -20,12 +20,15 @@ function check($condition, $message)
 }
 
 $session = new QuizTestSession();
+$session->data['quiz_api'] = ['questions' => []];
+$session->data['quiz_web'] = ['questions' => []];
 $session->data['quiz_web_' . str_repeat('a', 64)] = ['questions' => []];
 $attempts = new QuizAttempts($session);
 for ($i = 0; $i < 5; $i++) {
     check($attempts->create($i % 2 ? 'API' : 'web', (string) $i, ['questions' => []], 1000), 'creation');
 }
 check(! isset($session->data['quiz_web_' . str_repeat('a', 64)]), 'legacy cleanup');
+check(! isset($session->data['quiz_api'], $session->data['quiz_web']), 'old top-key cleanup');
 check($attempts->create('api', 'extra', [], 1000), 'sixth creation');
 check($attempts->get('web', '0', 1000) === null, 'oldest evicted on timestamp tie');
 check($attempts->get('api', '1', 2799) !== null, 'valid before expiry');

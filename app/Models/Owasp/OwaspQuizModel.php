@@ -39,6 +39,56 @@ class OwaspQuizModel extends Model
         return $this->db->table('proposition')->where('id_prop', $id)->get()->getRowArray();
     }
 
+    public function associerReponse(int $questionId, int $propositionId): bool
+    {
+        $existe = $this->db->table('bonne_reponse')
+            ->where('question_id', $questionId)
+            ->where('proposition_id', $propositionId)
+            ->countAllResults();
+        if ($existe > 0) {
+            return false;
+        }
+
+        return $this->db->table('bonne_reponse')->insert([
+            'question_id' => $questionId,
+            'proposition_id' => $propositionId,
+        ]);
+    }
+
+    public function retirerReponse(int $questionId, int $propositionId): bool
+    {
+        return $this->db->table('bonne_reponse')
+            ->where('question_id', $questionId)
+            ->where('proposition_id', $propositionId)
+            ->delete();
+    }
+
+    public function questionsAffectees(int $propositionId): array
+    {
+        return $this->db->table('bonne_reponse')
+            ->select('question.id_ques, question.libelle_ques')
+            ->join('question', 'question.id_ques = bonne_reponse.question_id')
+            ->where('bonne_reponse.proposition_id', $propositionId)
+            ->orderBy('question.id_ques', 'ASC')
+            ->get()->getResultArray();
+    }
+
+    public function questionsPerdantDerniereBonneReponse(int $propositionId): array
+    {
+        return $this->db->table('bonne_reponse')
+            ->select('question.id_ques, question.libelle_ques')
+            ->join('question', 'question.id_ques = bonne_reponse.question_id')
+            ->where('bonne_reponse.proposition_id', $propositionId)
+            ->whereIn('question.id_ques', static function (BaseBuilder $builder) {
+                return $builder->select('question_id')
+                    ->from('bonne_reponse')
+                    ->groupBy('question_id')
+                    ->having('COUNT(*)', 1);
+            })
+            ->orderBy('question.id_ques', 'ASC')
+            ->get()->getResultArray();
+    }
+
     public function supprimerElementQuiz(int $id, bool $question): bool
     {
         $colonne = $question ? 'question_id' : 'proposition_id';
@@ -78,14 +128,25 @@ class OwaspQuizModel extends Model
     }
 
     /** N questions au hasard, uniquement celles du top demandé (question -> menace -> tops). */
-    public function questionsAleatoires(string $idTop, int $nb): array
+    public function questionsAleatoires(string $idTop, int $nb, int $nbChoix = 4): array
     {
-        return $this->select('question.id_ques AS id_question, question.libelle_ques AS texte_question')
+        if ($this->db->table('proposition')->countAllResults() < $nbChoix) {
+            return [];
+        }
+
+        $questions = $this->select('question.id_ques AS id_question, question.libelle_ques AS texte_question')
             ->join('menace', 'menace.id_menace = question.menace_id')
             ->where('menace.tops_id', $idTop)
+            ->whereIn('question.id_ques', static function (BaseBuilder $builder) {
+                return $builder->select('question_id')
+                    ->from('bonne_reponse')
+                    ->join('proposition', 'proposition.id_prop = bonne_reponse.proposition_id')
+                    ->groupBy('question_id');
+            })
             ->orderBy('question.id_ques', 'RANDOM')
-            ->limit($nb)
             ->findAll();
+
+        return array_slice($questions, 0, $nb);
     }
 
     /** Bonnes réponses d'une question (choisies automatiquement via la table bonne_reponse). */

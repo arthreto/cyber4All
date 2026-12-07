@@ -3,6 +3,9 @@
 namespace App\Controllers\Owasp;
 
 use App\Controllers\BaseController;
+use App\Libraries\QuizAnswerValidator;
+use App\Libraries\QuizAccess;
+use App\Libraries\QuizAttempts;
 use App\Models\Owasp\OwaspQuizModel;
 use App\Models\Owasp\OwaspTopModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -19,62 +22,100 @@ class OwaspQuizController extends BaseController
     private const NB_QUESTIONS = 5;
     private const NB_CHOIX     = 4;
 
-    public function getQuiz($top)
+    public function getQuiz(string $top)
     {
-        $infos = $this->Top->getTopById(strtoupper($top));
+        if (! QuizAccess::contributeur()) {
+            throw PageNotFoundException::forPageNotFound('Accès réservé aux contributeurs');
+        }
 
-        $cle  = 'quiz_' . strtolower($top);
+        $infos = $this->Top->getTopById(strtoupper($top));
+        if ($infos === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $nomTop = strtolower($infos->id_top);
         $data = [
             'Top'        => $infos,
-            'nom_top'    => $top,
+            'nom_top'    => $nomTop,
             'detail'     => false,
             'resultat'   => null,
             'autresTops' => $this->Top->getAutresTops($infos->id_top),
+            'erreur'     => session()->getFlashdata('erreur'),
         ];
 
-        $postees   = $this->request->is('post') ? (array) $this->request->getPost('reponse') : [];
-        $questions = session()->get($cle);
-
-        if ($postees !== [] && is_array($questions)) {
-            // CORRECTION sur les questions mémorisées à l'affichage
-            $score   = 0;
-            $details = [];
-
-            foreach ($questions as $q) {
-                $id      = (int) $q['id_question'];
-                $bonnes  = $this->Quiz->idsBonnesReponses($id);
-                $choisie = (int) ($postees[$id] ?? 0);
-                $ok      = in_array($choisie, $bonnes, true);
-                $score  += $ok ? 1 : 0;
-
-                $details[$id] = ['choisie' => $choisie, 'bonne' => $ok ? $choisie : ($bonnes[0] ?? 0)];
+        $tentatives = new QuizAttempts(session());
+        if ($this->request->is('post')) {
+            $token = (string) $this->request->getPost('attempt_token');
+            if (! preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+                return redirect()->to(site_url('top10/quiz/' . $nomTop))->with('erreur', 'Cette tentative est invalide ou a expiré.');
             }
 
-            $data['questions'] = $questions;
-            $data['resultat']  = ['score' => $score, 'total' => count($questions), 'details' => $details];
+            $tentative = $tentatives->get($infos->id_top, $token, time());
+            if ($tentative === null || ! is_array($tentative['questions'] ?? null)) {
+                return redirect()->to(site_url('top10/quiz/' . $nomTop))->with('erreur', 'Cette tentative est invalide ou a expiré.');
+            }
+            $tentatives->remove($token);
+
+            $questionsTentative = $tentative['questions'];
+            $postees = $this->request->getPost('reponse');
+            $correction = QuizAnswerValidator::corriger($questionsTentative, $postees);
+            if ($correction === null) {
+                return redirect()->to(site_url('top10/quiz/' . $nomTop))->with('erreur', 'Sélectionnez au moins une réponse par question et vérifiez vos choix.');
+            }
+
+            $questionsAffichees = [];
+            foreach ($questionsTentative as $question) {
+                unset($question['corrections']);
+                $questionsAffichees[] = $question;
+            }
+
+            $data['questions'] = $questionsAffichees;
+            $data['resultat'] = [
+                'score' => $correction['score'],
+                'total' => count($questionsAffichees),
+                'details' => $correction['details'],
+            ];
         } else {
-            // NOUVEAU QUIZ
-            $questions = $this->Quiz->questionsAleatoires($infos->id_top, self::NB_QUESTIONS);
-            if ($questions === []) {
+            $candidates = $this->Quiz->questionsAleatoires($infos->id_top, self::NB_QUESTIONS, self::NB_CHOIX);
+            $questionsAffichees = [];
+            $questionsTentative = [];
+
+            foreach ($candidates as $question) {
+                $idQuestion = (int) $question['id_question'];
+                $bonnes = $this->Quiz->bonnesReponses($idQuestion);
+                shuffle($bonnes);
+                $bonnes = array_slice($bonnes, 0, self::NB_CHOIX);
+                if ($bonnes === []) {
+                    continue;
+                }
+
+                $nbMauvaises = self::NB_CHOIX - count($bonnes);
+                $mauvaises = $this->Quiz->mauvaisesReponses($idQuestion, $nbMauvaises);
+                if (count($mauvaises) !== $nbMauvaises) {
+                    continue;
+                }
+
+                $choix = array_merge($bonnes, $mauvaises);
+                shuffle($choix);
+                $question['reponses'] = array_map(static fn ($reponse) => [
+                    'id_reponse' => (int) $reponse['id_prop'],
+                    'libelle_reponse' => $reponse['libelle_prop'],
+                ], $choix);
+
+                $questionSession = $question;
+                $questionSession['corrections'] = array_map(static fn ($reponse) => (int) $reponse['id_prop'], $bonnes);
+                $questionsTentative[] = $questionSession;
+                $questionsAffichees[] = $question;
+            }
+
+            if ($questionsAffichees === []) {
                 throw PageNotFoundException::forPageNotFound();
             }
 
-            foreach ($questions as &$q) {
-                $id        = (int) $q['id_question'];
-                $bonne     = array_slice($this->Quiz->bonnesReponses($id), 0, 1);   // une seule bonne réponse
-                $mauvaises = $this->Quiz->mauvaisesReponses($id, max(0, self::NB_CHOIX - count($bonne)));
-                $choix     = array_merge($bonne, $mauvaises);
-                shuffle($choix);
-
-                $q['reponses'] = array_map(static fn ($c) => [
-                    'id_reponse'      => (int) $c['id_prop'],
-                    'libelle_reponse' => $c['libelle_prop'],
-                ], $choix);
-            }
-            unset($q);
-
-            session()->set($cle, $questions);   // sans l'info « laquelle est bonne »
-            $data['questions'] = $questions;
+            $token = bin2hex(random_bytes(32));
+            $tentatives->create($infos->id_top, $token, ['questions' => $questionsTentative], time());
+            $data['questions'] = $questionsAffichees;
+            $data['attemptToken'] = $token;
         }
 
         return view('header', $data) .
