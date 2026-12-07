@@ -167,14 +167,14 @@ class LeconModel extends Model
      * @since 1.0.0
      * @author Raphael BIERLAIRE
      */
-    public function creerLecon(array $data): int|false
+    public function insertLecon(array $data): int|false
     {
         try {
             $idLecon = $this->insert($data);
 
             return $idLecon === false ? false : (int) $idLecon;
         } catch (DatabaseException $e) {
-            log_message('error', 'Erreur creerLecon : {exception}', ['exception' => $e]);
+            log_message('error', 'Erreur insertLecon : {exception}', ['exception' => $e]);
             return false;
         }
     }

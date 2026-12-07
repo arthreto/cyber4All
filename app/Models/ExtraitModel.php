@@ -118,7 +118,7 @@ class ExtraitModel extends Model
      *
      * @author Arthur
      */
-    public function compterQuestions(int $idExtrait, int $idQuestionExclue = 0): int
+    public function getNbQuestions(int $idExtrait, int $idQuestionExclue = 0): int
     {
         try {
             $builder = $this->db->table('question')->where('id_extrait', $idExtrait);
@@ -141,7 +141,7 @@ class ExtraitModel extends Model
      * @param array $donnees Données de l'extrait
      * @return int|false Identifiant de l'extrait créé, false en cas d'erreur.
      */
-    public function creerExtrait(array $donnees): int|false
+    public function insertExtrait(array $donnees): int|false
     {
         try {
             $idExtrait = $this->insert($donnees);
@@ -161,7 +161,7 @@ class ExtraitModel extends Model
      * @param array $donnees Nouvelles données
      * @return bool True si la modification a réussi, false sinon.
      */
-    public function modifierExtrait(int $idExtrait, array $donnees): bool
+    public function updateExtrait(int $idExtrait, array $donnees): bool
     {
         try {
             return $this->update($idExtrait, $donnees);
@@ -178,7 +178,7 @@ class ExtraitModel extends Model
      * @param int $idExtrait Identifiant de l'extrait.
      * @return array|false Identifiants des questions désactivées, false en cas d'erreur.
      */
-    public function supprimerExtrait(int $idExtrait): array|false
+    public function deleteExtraitById(int $idExtrait): array|false
     {
         try {
             $this->db->transBegin();

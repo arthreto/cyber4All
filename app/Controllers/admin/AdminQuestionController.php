@@ -570,7 +570,7 @@ class AdminQuestionController extends AdminController
                     if ($formData['extrait_mode'] === 'existant') {
                         $idExtrait = (int) $formData['id_extrait'];
                     } elseif ($formData['extrait_mode'] === 'nouveau') {
-                        $idExtrait = $this->extrait_model->creerExtrait([
+                        $idExtrait = $this->extrait_model->insertExtrait([
                             'titre'   => $formData['extrait_titre'],
                             'type'    => $formData['extrait_type'],
                             'contenu' => $formData['extrait_contenu'],
@@ -597,7 +597,7 @@ class AdminQuestionController extends AdminController
                                 $idQuestion = (int) $form->modifier;
                             }
                         } else {
-                            $idQuestion = $this->question_model->creerQuestion($formData);
+                            $idQuestion = $this->question_model->insertQuestion($formData);
                         }
                     }
 

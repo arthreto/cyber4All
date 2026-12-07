@@ -442,7 +442,7 @@ class AdminQuizController extends AdminController
                         ? (int) $form->modifier
                         : false;
                 } else {
-                    $idQuiz = $this->quiz_model->creerQuiz($formData);
+                    $idQuiz = $this->quiz_model->insertQuiz($formData);
                 }
 
                 if ($idQuiz !== false
@@ -494,7 +494,7 @@ class AdminQuizController extends AdminController
         $blocsThemes = [];
         foreach ($themeList as $theme) {
             $questionsAjout = [];
-            foreach ($this->question_model->getQuestionsAdminParTheme((int) $theme->id) as $question) {
+            foreach ($this->question_model->getQuestionsAdminByTheme((int) $theme->id) as $question) {
                 if (! in_array($question['id'], $idsQuiz, true)) {
                     $questionsAjout[] = $question;
                 }

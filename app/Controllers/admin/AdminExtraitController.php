@@ -227,11 +227,11 @@ class AdminExtraitController extends AdminController
                 $estModification = ! empty($form->modifier);
 
                 if ($estModification) {
-                    $idExtrait = $this->extrait_model->modifierExtrait((int) $form->modifier, $formData)
+                    $idExtrait = $this->extrait_model->updateExtrait((int) $form->modifier, $formData)
                         ? (int) $form->modifier
                         : false;
                 } else {
-                    $idExtrait = $this->extrait_model->creerExtrait($formData);
+                    $idExtrait = $this->extrait_model->insertExtrait($formData);
                 }
 
                 if ($idExtrait !== false) {
@@ -286,7 +286,7 @@ class AdminExtraitController extends AdminController
         }
 
         // L'extrait et ses questions actives passent inactifs
-        $questionsDesactivees = $this->extrait_model->supprimerExtrait($idExtrait);
+        $questionsDesactivees = $this->extrait_model->deleteExtraitById($idExtrait);
 
         if ($questionsDesactivees === false) {
             return redirect()->to(base_url('floribondant/theme/extrait'))

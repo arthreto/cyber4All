@@ -105,7 +105,7 @@ class ReponseModel extends Model
      * @param int[] $ids           Identifiants des questions
      * @return array Questions dans l'ordre de $ids
      */
-    public function getQuestionsParIds(int $idUtilisateur, array $ids): array
+    public function getQuestionsByIds(int $idUtilisateur, array $ids): array
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
 
@@ -142,7 +142,7 @@ class ReponseModel extends Model
      * @param int $idUtilisateur Identifiant de l'utilisateur
      * @return array<int, int> Nombre d'erreurs par thème
      */
-    public function compterParTheme(int $idUtilisateur): array
+    public function getNbErreursByTheme(int $idUtilisateur): array
     {
         try {
             $lignes = $this->db->table($this->table)

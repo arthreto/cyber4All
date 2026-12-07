@@ -32,7 +32,7 @@ class QuestionModel extends Model
      * @since 1.0.0
      * @author Arthur
      */
-    public function creerQuestion(array $donnees): int|false
+    public function insertQuestion(array $donnees): int|false
     {
         try {
             $idQuestion = $this->insert($donnees);
@@ -222,7 +222,7 @@ class QuestionModel extends Model
      * @param int[] $ids Identifiants des questions
      * @return array Questions dans l'ordre de $ids
      */
-    public function getQuestionsJouablesParIds(array $ids): array
+    public function getQuestionsJouablesByIds(array $ids): array
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
 
@@ -257,7 +257,7 @@ class QuestionModel extends Model
      *
      * @return array<int, int> Nombre de questions par thème
      */
-    public function compterQuestionsJouablesParTheme(): array
+    public function getNbQuestionsJouablesByTheme(): array
     {
         try {
             $lignes = $this->db->table($this->table)
@@ -304,7 +304,7 @@ class QuestionModel extends Model
      * @since 2.0.0
      * @author Arthur
      */
-    public function getQuestionsAdminParTheme(int $idTheme): array
+    public function getQuestionsAdminByTheme(int $idTheme): array
     {
         try {
             return $this->select('id, libelle, bonne_reponse, id_theme')

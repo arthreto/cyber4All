@@ -71,7 +71,7 @@ class QuizModel extends Model
      * @param int $idTheme Identifiant du thème
      * @return array Nombre de questions par quiz
      */
-    public function getNbQuestionsActivesParQuiz(int $idTheme): array
+    public function getNbQuestionsActivesByQuiz(int $idTheme): array
     {
         try {
             $lignes = $this->db->table($this->table)
@@ -134,7 +134,7 @@ class QuizModel extends Model
      * @param array $donnees Données du quiz
      * @return int|false Identifiant du quiz créé, false en cas d'échec.
      */
-    public function creerQuiz(array $donnees): int|false
+    public function insertQuiz(array $donnees): int|false
     {
         try {
             $idQuiz = $this->db->table($this->table)->insert($this->filtrerColonnes($donnees))

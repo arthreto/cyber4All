@@ -83,7 +83,7 @@ class QuizController extends BaseController
             $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
 
             // Bouton « Retravailler mes erreurs » du résultat
-            $nbErreursTheme = $this->reponse_model->compterParTheme($idUtilisateur)[$themeId] ?? 0;
+            $nbErreursTheme = $this->reponse_model->getNbErreursByTheme($idUtilisateur)[$themeId] ?? 0;
             $this->memoriserResultat($cleResultat, $questionQuizList, $correction, $nbErreursTheme);
 
             // Post/Redirect/Get : rafraîchir la page de résultat ne renvoie pas le formulaire
@@ -157,7 +157,7 @@ class QuizController extends BaseController
         $data = [
             'themeList'  => $themeList,
             'themeActif' => $themeActif,
-            'nbErreurs'  => array_sum($this->reponse_model->compterParTheme($idUtilisateur)),
+            'nbErreurs'  => array_sum($this->reponse_model->getNbErreursByTheme($idUtilisateur)),
             'quizList' => $this->quizActifsAvecPosition((int) $themeActif->id),
             // Lien « Revoir les leçons »
             'aDesLecons' => in_array((int) $themeActif->id, model(\App\Models\LeconModel::class)->getIdsThemesAvecLecon(), true),
@@ -184,8 +184,8 @@ class QuizController extends BaseController
 
         $data = [
             'themeList'      => $this->theme_model->getAllThemes(),
-            'nbErreurs'      => array_sum($this->reponse_model->compterParTheme($idUtilisateur)),
-            'nbParTheme'     => $this->question_model->compterQuestionsJouablesParTheme(),
+            'nbErreurs'      => array_sum($this->reponse_model->getNbErreursByTheme($idUtilisateur)),
+            'nbParTheme'     => $this->question_model->getNbQuestionsJouablesByTheme(),
             'choixNb'        => self::CHOIX_NB_ALEATOIRE,
             'nbDefaut'       => self::NB_ALEATOIRE_DEFAUT,
             'themeAleatoire' => self::THEME_ALEATOIRE,
@@ -241,7 +241,7 @@ class QuizController extends BaseController
 
         if ($estPost) {
             $ids = array_slice((array) ($this->request->getPost('questions') ?? []), 0, max(self::CHOIX_NB_ALEATOIRE));
-            $questions = $this->question_model->getQuestionsJouablesParIds($ids);
+            $questions = $this->question_model->getQuestionsJouablesByIds($ids);
         } elseif ($resultat !== null) {
             $questions = $resultat['questions'];
         } else {
@@ -262,7 +262,7 @@ class QuizController extends BaseController
             $correction = $this->corriger($questions, (array) ($this->request->getPost('reponses') ?? []));
             $this->reponse_model->enregistrerResultats($idUtilisateur, $correction['resultats']);
 
-            $compteurs = $this->reponse_model->compterParTheme($idUtilisateur);
+            $compteurs = $this->reponse_model->getNbErreursByTheme($idUtilisateur);
             $nbErreursTheme = $idTheme !== null ? ($compteurs[$idTheme] ?? 0) : array_sum($compteurs);
             $this->memoriserResultat('aleatoire', $questions, $correction, $nbErreursTheme);
 
@@ -400,7 +400,7 @@ class QuizController extends BaseController
         $urlRetour = base_url('quiz-tracabilite/erreurs/jouer' . ($idTheme > 0 ? '/' . $idTheme : ''));
 
         // La question doit faire partie des erreurs de l'utilisateur
-        $question = $this->reponse_model->getQuestionsParIds($idUtilisateur, [$idQuestion])[0] ?? null;
+        $question = $this->reponse_model->getQuestionsByIds($idUtilisateur, [$idQuestion])[0] ?? null;
 
         if ($question === null || ! in_array($reponse, ['0', '1'], true)) {
             return $estAjax
@@ -541,7 +541,7 @@ class QuizController extends BaseController
     {
         $liste = [];
         $position = 1;
-        $compteurs = $this->quiz_model->getNbQuestionsActivesParQuiz($idTheme);
+        $compteurs = $this->quiz_model->getNbQuestionsActivesByQuiz($idTheme);
 
         foreach ($this->quiz_model->getAllQuizCategoryById($idTheme) as $quiz) {
             if ((int) ($quiz->actif ?? 1) === 1) {

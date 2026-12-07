@@ -336,7 +336,7 @@ class AdminLeconController extends AdminController
                         }
                     } else {
                         $formData['id_auteur'] = $this->utilisateur->id;
-                        $idLecon = $this->lecon_model->creerLecon($formData);
+                        $idLecon = $this->lecon_model->insertLecon($formData);
                     }
 
                     if ($idLecon !== false) {
