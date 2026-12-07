@@ -173,7 +173,8 @@ class ExtraitModel extends Model
     }
 
     /**
-     * Désactive un extrait et les questions actives qui l'utilisent.
+     * Désactive un extrait. Le trigger trig_after_update_extrait désactive
+     * les questions actives qui l'utilisent (et, par cascade, leurs quiz devenus incomplets).
      *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return array|false Identifiants des questions désactivées, false en cas d'erreur.
@@ -181,8 +182,7 @@ class ExtraitModel extends Model
     public function desactiverExtrait(int $idExtrait): array|false
     {
         try {
-            $this->db->transBegin();
-
+            // Questions actives de l'extrait, que la base va désactiver
             $idsQuestions = array_column(
                 $this->db->table('question')
                     ->select('id')
@@ -193,19 +193,13 @@ class ExtraitModel extends Model
                 'id'
             );
 
-            if ($idsQuestions !== []) {
-                $this->db->table('question')
-                    ->whereIn('id', $idsQuestions)
-                    ->update(['actif' => 0]);
+            if (! $this->update($idExtrait, ['actif' => 0])) {
+                return false;
             }
 
-            $this->update($idExtrait, ['actif' => 0]);
-
-            $this->db->transCommit();
             return array_map('intval', $idsQuestions);
 
         } catch (DatabaseException $e) {
-            $this->db->transRollback();
             log_message('error', "Erreur de désactivation d'un extrait : {exception}", ['exception' => $e]);
             return false;
         }
@@ -213,6 +207,8 @@ class ExtraitModel extends Model
 
     /**
      * Supprime définitivement un extrait de la base.
+     * La clé étrangère question_extrait_id_fk (ON DELETE SET NULL) détache ses questions,
+     * le trigger trig_before_delete_extrait refuse la suppression d'un extrait actif.
      *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return int|false Nombre de questions détachées, false en cas d'erreur.
@@ -222,20 +218,17 @@ class ExtraitModel extends Model
     public function deleteExtraitById(int $idExtrait): int|false
     {
         try {
-            $this->db->transBegin();
-
-            $this->db->table('question')
+            $nbDetachees = $this->db->table('question')
                 ->where('id_extrait', $idExtrait)
-                ->update(['id_extrait' => null]);
-            $nbDetachees = $this->db->affectedRows();
+                ->countAllResults();
 
-            $this->delete($idExtrait);
+            if (! $this->delete($idExtrait)) {
+                return false;
+            }
 
-            $this->db->transCommit();
             return $nbDetachees;
 
         } catch (DatabaseException $e) {
-            $this->db->transRollback();
             log_message('error', "Erreur de suppression d'un extrait : {exception}", ['exception' => $e]);
             return false;
         }

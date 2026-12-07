@@ -16,7 +16,12 @@ if ($estModification) {
 
 $modal = $modal ?? false;
 if ($modal) {
-    $actionFormulaire = site_url($actionFormulaire) . '?modal=1';
+    // Thème et quiz du modal gardés à l'enregistrement
+    $actionFormulaire = site_url($actionFormulaire) . '?' . http_build_query([
+        'modal'      => '1',
+        'id_theme'   => $idThemeModal ?? 0,
+        'quiz_titre' => $titreQuizModal ?? '',
+    ]);
 }
 
 // Option choisie pour l'extrait (aucun, existant, nouveau)
@@ -49,12 +54,6 @@ $erreurChamp = fn (string $champ): string
             <div class="sio-admin__erreur-globale" role="alert">
                 <strong>La question n'a pas été enregistrée. Corrigez le(s) point(s) suivant(s) :</strong>
                 <?= ul(esc($errors), ['class' => 'sio-admin__erreur-liste']) ?>
-            </div>
-        <?php elseif (! empty($raisonActivation)): ?>
-            <!-- Question inactive qui ne peut pas être activée -->
-            <div class="sio-admin__erreur-globale" role="alert">
-                <strong>Cette question ne peut pas être activée :</strong>
-                <?= esc($raisonActivation) ?>
             </div>
         <?php endif; ?>
 
@@ -205,7 +204,7 @@ $erreurChamp = fn (string $champ): string
                                 'name'        => 'extrait_titre',
                                 'id'          => 'champ-extrait-titre',
                                 'value'       => $form->extrait_titre ?? '',
-                                'maxlength'   => '100',
+                                'maxlength'   => '50',
                                 'placeholder' => 'JWT signé en HS256',
                                 'class'       => $classeChamp('glossary-form__input', 'extrait_titre'),
                             ]) ?>
@@ -232,6 +231,20 @@ $erreurChamp = fn (string $champ): string
             <!-- ===== Colonne de droite : quiz, visibilité, image ===== -->
             <div class="sio-admin__colonne">
 
+                <?php if ($modal): ?>
+                <!-- Modal : la question est créée pour le quiz en cours uniquement -->
+                <?= form_fieldset('<span class="glossary-form__label">Quiz de la question</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
+                    <div class="sio-admin__radios sio-admin__radios--cartes">
+                        <?= form_label(
+                            form_checkbox(['id' => 'quiz-en-cours', 'disabled' => true], '', true)
+                            . esc(($titreQuizModal ?? '') !== '' ? $titreQuizModal : 'Quiz en cours'),
+                            'quiz-en-cours',
+                            ['class' => 'sio-admin__choix sio-admin__choix--carte sio-admin__choix--petit']
+                        ) ?>
+                    </div>
+                    <p class="glossary-form__help">La question est ajoutée à ce quiz ; elle y sera enregistrée avec le quiz.</p>
+                <?= form_fieldset_close() ?>
+                <?php else: ?>
                 <!-- Quiz, un bloc par thème -->
                 <?= form_fieldset('<span class="glossary-form__label">Quiz de la question</span>', ['class' => 'sio-admin__bloc-quiz']) ?>
                     <p class="glossary-form__help">Cochez les quiz où la question apparaît.</p>
@@ -268,6 +281,7 @@ $erreurChamp = fn (string $champ): string
                         </div>
                     <?php endforeach; ?>
                 <?= form_fieldset_close() ?>
+                <?php endif; ?>
 
                 <!-- Visibilité -->
                 <?= form_fieldset('<span class="glossary-form__label">Visibilité</span>', ['class' => 'sio-admin__bloc-quiz']) ?>

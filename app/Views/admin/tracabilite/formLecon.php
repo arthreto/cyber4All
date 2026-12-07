@@ -79,7 +79,7 @@ $actionFormulaire = $estModification
                 'name'      => 'titre',
                 'id'        => 'champ-titre',
                 'value'     => $form->titre ?? '',
-                'maxlength' => '150',
+                'maxlength' => '50',
                 'class'     => 'glossary-form__input' . (isset($errors['titre']) ? ' sio-admin__input--erreur' : ''),
                 'required'  => 'required',
             ]) ?>

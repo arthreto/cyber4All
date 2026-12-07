@@ -101,10 +101,11 @@
         var adresse = new URL(lien.href);
         adresse.searchParams.set('modal', '1');
 
-        // Thème et quiz présélectionnés
+        // Thème du quiz imposé, titre du quiz en cours affiché dans le modal
         adresse.searchParams.set('id_theme', themeCoche.value);
-        if (lien.dataset.quiz) {
-            adresse.searchParams.set('quiz', lien.dataset.quiz);
+        var champTitre = document.getElementById('champ-titre');
+        if (champTitre && champTitre.value.trim() !== '') {
+            adresse.searchParams.set('quiz_titre', champTitre.value.trim());
         }
 
         cadre.src = adresse.href;
