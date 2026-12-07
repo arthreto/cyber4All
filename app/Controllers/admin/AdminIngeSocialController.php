@@ -14,8 +14,10 @@ class AdminIngeSocialController extends BaseController
     public function index()
     {
         return view('header')
-            .view('admin/adminIngeSocial')
-            .view('footer');
+            . view('admin/adminIngeSocial')
+            . view('footer');
     }
+
+
 
 }

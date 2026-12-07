@@ -13,7 +13,6 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 class IngeSocialeController extends BaseController
 {
     private const NB_FAUSSES = 5;
-
     protected IngeSocialCoursModel $IngeSocialCoursModel;
     protected IngeSocialQuizIndiceModel $IngeSocialQuizIndiceModel;
     protected IngeSocialQuizReponseModel $IngeSocialQuizReponseModel;
@@ -33,6 +32,7 @@ class IngeSocialeController extends BaseController
             . view('footer');
     }
 
+    //Affiche le nom du type d'ingiénerie sociale et son explication
     public function afficherCours(int $id): string
     {
         $cours = $this->IngeSocialCoursModel->getCoursParId($id);
@@ -46,7 +46,7 @@ class IngeSocialeController extends BaseController
             . view('footer');
     }
 
-    // Page de choix
+    //Affiche la page de choix
     public function choix(): string
     {
         return view('header')
@@ -61,10 +61,7 @@ class IngeSocialeController extends BaseController
             . view('footer');
     }
 
-    /**
-     * Démarre une partie : tire un concept, ses indices et 5 faux concepts.
-     * La bonne réponse et les indices restent en session, jamais dans le HTML.
-     */
+    //Démarre une partie : tire un concept, ses indices et 5 faux concepts.
     public function quizInge(): string
     {
         $bonne = $this->IngeSocialQuizReponseModel->getReponseRand();
@@ -73,7 +70,7 @@ class IngeSocialeController extends BaseController
             throw new PageNotFoundException('Aucune question disponible');
         }
 
-        $repId = (int) $bonne['id_rep'];
+        $repId = (int)$bonne['id_rep'];
 
         $indices = array_column($this->IngeSocialQuizIndiceModel->getIndices($repId), 'libelle');
 
@@ -83,7 +80,6 @@ class IngeSocialeController extends BaseController
 
         $fausses = $this->IngeSocialQuizReponseModel->getReponsesFausse($repId, self::NB_FAUSSES);
 
-        // On n'envoie que id_rep et libelle (pas mot_cle)
         $propositions = array_merge(
             [['id_rep' => $repId, 'libelle' => $bonne['libelle']]],
             $fausses
@@ -91,16 +87,16 @@ class IngeSocialeController extends BaseController
         shuffle($propositions);
 
         session()->set('quiz', [
-            'rep_id'  => $repId,
+            'rep_id' => $repId,
             'indices' => $indices,
-            'nb'      => 1, // nombre d'indices déjà dévoilés
+            'nb' => 1, // nombre d'indices déjà dévoilés
         ]);
 
         return view('header')
             . view('ingeSocial/quizIngeSociale', [
                 'premierIndice' => $indices[0],
-                'totalIndices'  => count($indices),
-                'propositions'  => $propositions,
+                'totalIndices' => count($indices),
+                'propositions' => $propositions,
             ])
             . view('footer');
     }
@@ -117,7 +113,7 @@ class IngeSocialeController extends BaseController
                 ->setJSON(['erreur' => 'Aucune partie en cours']);
         }
 
-        $choix = (int) $this->request->getPost('rep_id');
+        $choix = (int)$this->request->getPost('rep_id');
 
         // Bonne réponse
         if ($choix === $quiz['rep_id']) {
@@ -131,15 +127,31 @@ class IngeSocialeController extends BaseController
 
             return $this->response->setJSON([
                 'correct' => false,
-                'fini'    => false,
-                'numero'  => $quiz['nb'],
-                'indice'  => $quiz['indices'][$quiz['nb'] - 1],
-                'csrf'    => csrf_hash(),
+                'fini' => false,
+                'numero' => $quiz['nb'],
+                'indice' => $quiz['indices'][$quiz['nb'] - 1],
+                'csrf' => csrf_hash(),
             ]);
         }
 
         // Plus d'indices : perdu
         return $this->terminerPartie($quiz['rep_id'], false);
+    }
+
+    /**
+     * Clôture la partie et mémorise le concept pour la page de correction.
+     */
+    private function terminerPartie(int $repId, bool $gagne)
+    {
+        session()->remove('quiz');
+        session()->set('quiz_resultat', $repId);
+
+        return $this->response->setJSON([
+            'correct' => $gagne,
+            'fini' => true,
+            'bonne_rep_id' => $repId,
+            'csrf' => csrf_hash(),
+        ]);
     }
 
     /**
@@ -155,47 +167,13 @@ class IngeSocialeController extends BaseController
 
         $data = [
             'concept' => $this->IngeSocialQuizReponseModel->find($repId),
-            'indices' => $this->IngeSocialQuizIndiceModel->getIndices((int) $repId),
+            'indices' => $this->IngeSocialQuizIndiceModel->getIndices((int)$repId),
         ];
 
         return view('header')
             . view('ingeSocial/bonneRep', $data)
             . view('footer');
     }
-
-    /**
-     * Clôture la partie et mémorise le concept pour la page de correction.
-     */
-    private function terminerPartie(int $repId, bool $gagne)
-    {
-        session()->remove('quiz');
-        session()->set('quiz_resultat', $repId);
-
-        return $this->response->setJSON([
-            'correct'      => $gagne,
-            'fini'         => true,
-            'bonne_rep_id' => $repId,
-            'csrf'         => csrf_hash(),
-        ]);
-    }
-//
-//    public function detailQuizIngeSociale(): string|\CodeIgniter\HTTP\RedirectResponse
-//    {
-//        $repId = session()->get('quiz_resultat');
-//
-//        if (!$repId) {
-//            return redirect()->to(base_url('ingeSocial/quiz'));
-//        }
-//
-//        $data = [
-//            'concept' => $this->IngeSocialQuizReponseModel->find($repId),
-//            'indices' => $this->IngeSocialQuizIndiceModel->getIndices((int) $repId),
-//        ];
-//
-//        return view('header')
-//            . view('ingeSocial/detailQuizIngeSociale', $data)
-//            . view('footer');
-//    }
 
     public function detailQuizIngeSociale(): string|\CodeIgniter\HTTP\RedirectResponse
     {
@@ -207,8 +185,8 @@ class IngeSocialeController extends BaseController
 
         $data = [
             'concept' => $this->IngeSocialQuizReponseModel->find($repId),
-            'indices' => $this->IngeSocialQuizIndiceModel->getIndices((int) $repId),
-            'cours'   => $this->IngeSocialQuizReponseModel->getCoursParReponse((int) $repId),
+            'indices' => $this->IngeSocialQuizIndiceModel->getIndices((int)$repId),
+            'cours' => $this->IngeSocialQuizReponseModel->getCoursParReponse((int)$repId),
         ];
 
         return view('header')

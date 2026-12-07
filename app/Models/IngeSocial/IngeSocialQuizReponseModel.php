@@ -13,7 +13,7 @@ class IngeSocialQuizReponseModel extends Model
 //Choisi une réponse au hasard parmi toutes celles de la table "reponse"
     public function getReponseRand(): ?array
     {
-        return $this->select('reponse.id_rep, reponse.libelle, reponse.mot_cle')
+        return $this->select('reponse.id_rep, reponse.libelle')
             ->whereIn('reponse.id_rep', static function ($builder) {
                 return $builder->select('rep_id')
                     ->from('bonnereponse', true)
