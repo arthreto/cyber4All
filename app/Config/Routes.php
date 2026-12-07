@@ -1,5 +1,7 @@
 <?php
 
+use App\Controllers\admin\AdminIngeSocialController;
+use App\Controllers\IngeSocialeController;
 use CodeIgniter\Router\RouteCollection;
 
 /**
@@ -45,5 +47,14 @@ $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mots/validations', 'admin\AdminMotController::afficherValidations');
     $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::decisionMotCle/$1');
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
-    $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
+    $routes->match(['GET', 'POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
 });
+
+// Gestion de l'espace de l'inge social
+$routes->get('choix', 'ingeSocialeController::choix');
+$routes->get('coursIngeSociale', 'ingeSocialeController::ChoixCoursInge');
+$routes->get('quizIngeSociale', 'ingeSocialeController::quizInge');
+$routes->get('ingeSociale/cours/(:num)', 'IngeSocialeController::afficherCours/$1');
+$routes->post('ingeSocial/repondre', 'IngeSocialeController::repondre');
+$routes->get('ingeSocial/detailQuizIngeSociale', 'IngeSocialeController::detailQuizIngeSociale');
+$routes->get('adminIngeSocial', 'admin\AdminIngeSocialController::index');
