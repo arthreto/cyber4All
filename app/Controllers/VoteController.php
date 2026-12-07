@@ -47,7 +47,11 @@ class VoteController extends BaseController
      */
     public function index(): \CodeIgniter\HTTP\RedirectResponse
     {
-        $from = $this->request->getPost('from');
+        // Page de retour : seulement une page du site (pas de redirection vers un autre site)
+        $from = (string) $this->request->getPost('from');
+        if (!str_starts_with($from, base_url())) {
+            $from = base_url('glossaire');
+        }
 
         //récupère l'id si suppréssion de vote demandé
         $suppVote = $this->request->getPost('suppVote');  // Le bouton
@@ -63,7 +67,8 @@ class VoteController extends BaseController
 
             // Gère la suppression d'un vote
             if (!empty($suppVote)) {
-                $result = $this->vote_model->deleteVoteById($id_suppVote);
+                // Seul l'auteur du vote peut le supprimer
+                $result = $this->vote_model->deleteVoteById($id_suppVote, $this->utilisateur->id);
                 session()->setFlashdata('suppVote', $result ? 'ok' : 'error');
                 $this->session->setFlashdata('notice', [
                     'type' => $result ? 'success' : 'error',

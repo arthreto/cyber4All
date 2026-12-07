@@ -255,13 +255,14 @@ class CommunautaireController extends BaseController
         $data['motCle'] = $motCle;
         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
         $data['categoriesOptions'] = $this->optionsCategories();
-        $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
+        $categories = $this->categorie_model->getCategoriesByMotId($motCle->id);
         $data['nbSignalements'] = $this->motCle_model->getNbSignalementsByMotId($idMotCle);
 
 
         // Pré-cochage des catégories déjà liées
         $data['categoriesSelect'] = array_column($categories, 'id');
         $data['actionContributeur'] = 'communautaire/mots/update/';
+        $data['themeList'] = $this->theme_model->getAllThemes(); // menu du header
         if ($this->request->getPost('actionMot') === 'Modifier') {
 
             $nouvMot = $this->request->getPost('nouvMot');
@@ -332,7 +333,7 @@ class CommunautaireController extends BaseController
                 if ($hasChanges) {
                     $data['motCle'] = $this->motCle_model->getMotCleById($idMotCle);
                     $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
-                    $categories = $this->categorie_model->getCategoriesMotCle($motCle->id);
+                    $categories = $this->categorie_model->getCategoriesByMotId($motCle->id);
                     $data['categoriesSelect'] = array_column($categories, 'id');
 
                     $this->session->setFlashdata('notice', [
