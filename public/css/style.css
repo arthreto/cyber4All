@@ -33,6 +33,7 @@
 
 @import "groupe_c_css/admin.css";
 @import "groupe_c_css/quiz.css";
+@import 'owasp/stylePresentation.css';
 
 /* Légende placée avant chaque formulaire qui a des champs « * » */
 .legende-obligatoire {

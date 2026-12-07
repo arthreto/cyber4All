@@ -1,4 +1,7 @@
-<?php $pager->setSurroundCount(2); ?>
+<?php
+// Affiche les liens de pagination générés par le pager CodeIgniter.
+$pager->setSurroundCount(2);
+?>
 
 <nav aria-label="<?= lang('Pager.pageNavigation') ?>">
     <ul class="pagination">

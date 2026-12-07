@@ -23,12 +23,12 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2/dist/easymde.min.css">
     <!-- CSS -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?= link_tag(base_url('/css/owasp/stylePresentation.css')) ?>
     <?= link_tag(base_url('/css/style.css')) ?>
     <?= link_tag(base_url('/css/sio/menuSio.css') . '?v=' . filemtime(FCPATH . 'css/sio/menuSio.css')) ?>
     <?= link_tag(base_url('/css/sio/lecon.css') . '?v=' . filemtime(FCPATH . 'css/sio/lecon.css')) ?>
     <?= link_tag(base_url('/css/sio/adminSio.css') . '?v=' . filemtime(FCPATH . 'css/sio/adminSio.css')) ?>
     <?= link_tag(base_url('/css/sio/quiz.css') . '?v=' . filemtime(FCPATH . 'css/sio/quiz.css')) ?>
-    <?= link_tag(base_url('/css/admin/modifOwasp.css')) ?>
     <script src="<?= base_url('/js/script.js')?>" defer></script>
     <!-- Éditeur Markdown : la bibliothèque avant le script qui l'utilise (les scripts defer s'exécutent dans l'ordre) -->
     <script src="https://cdn.jsdelivr.net/npm/easymde@2/dist/easymde.min.js" defer></script>

@@ -1,5 +1,5 @@
 <?php
-// Cartes de la liste : un lien par menace
+// Prépare une carte navigable par menace en conservant sa position dans le classement.
 $liens = [];
 foreach ($menaces as $position => $item) {
     $contenu = '<span class="risk-rank">' . $position . '</span>'
@@ -7,7 +7,7 @@ foreach ($menaces as $position => $item) {
             . '<span class="risk-list-arrow" aria-hidden="true">→</span>';
 
     $liens[] = anchor(
-            'top10/api/detail/' . $Top->id_top . '/' . $position,
+            'top10/api/menace/' . $Top->id_top . '/' . $item->id_menace,
             $contenu,
             ['class' => 'risk-card']
     );
@@ -29,7 +29,7 @@ foreach ($menaces as $position => $item) {
     </article>
 </main>
 <?php
-if(isset($utilisateur) && $utilisateur->role === "contributeur"):
+if($quizAutorise ?? false):
     echo view('owasp/choixQuizView');
 endif;
 ?>

@@ -129,16 +129,26 @@ $routes->group('floribondant', static function ($routes) {
     $routes->post('groupe_c/admin/questions/ajouter',   'Controllers_groupe_C\DictQuestionAdminController::GroupeC_AjouterQuestion');
     $routes->post('groupe_c/admin/questions/modifier',  'Controllers_groupe_C\DictQuestionAdminController::GroupeC_ModifierQuestion');
     $routes->post('groupe_c/admin/questions/supprimer', 'Controllers_groupe_C\DictQuestionAdminController::GroupeC_SupprimerQuestion');
+    // Points d'entrée de l'administration OWASP : tops, contenu des menaces et quiz.
     $routes->group('owasp', static function ($routes) {
         $routes->match(['GET','POST'], '/', 'admin\owasp\AdminOwaspController::index');
         $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');
+        $routes->post('tops/ajouter', 'admin\owasp\AdminContenuOwaspController::ajouterTop');
+        $routes->post('tops/(:segment)/modifier', 'admin\owasp\AdminContenuOwaspController::modifierTop/$1');
+        $routes->post('tops/(:segment)/supprimer', 'admin\owasp\AdminContenuOwaspController::supprimerTop/$1');
         $routes->get('contenu/(:segment)', 'admin\owasp\AdminContenuOwaspController::choixTop/$1');
         $routes->get('contenu/(:segment)/modifier/(:num)', 'admin\owasp\AdminContenuOwaspController::modifElement/$1/$2');
-        $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
         $routes->match(['GET','POST'], 'quiz', 'admin\owasp\AdminQuizOwaspController::index');
         $routes->match(['GET','POST'], 'quiz/ajouter', 'admin\owasp\AdminQuizOwaspController::ajouter');
+        $routes->match(['GET','POST'], 'quiz/ajouter-reponse', 'admin\owasp\AdminQuizOwaspController::ajouterReponse');
         $routes->get('quiz/question/(:num)', 'admin\owasp\AdminQuizOwaspController::question/$1');
+        $routes->post('quiz/question/(:num)/modifier', 'admin\owasp\AdminQuizOwaspController::modifierQuestion/$1');
+        $routes->post('quiz/question/(:num)/associer', 'admin\owasp\AdminQuizOwaspController::associerReponse/$1');
+        $routes->post('quiz/question/(:num)/reponse/(:num)/retirer', 'admin\owasp\AdminQuizOwaspController::retirerReponse/$1/$2');
         $routes->get('quiz/reponse/(:num)', 'admin\owasp\AdminQuizOwaspController::reponse/$1');
+        $routes->post('quiz/reponse/(:num)/modifier', 'admin\owasp\AdminQuizOwaspController::modifierReponse/$1');
+        $routes->post('quiz/question/(:num)/supprimer', 'admin\owasp\AdminQuizOwaspController::supprimerQuestion/$1');
+        $routes->post('quiz/reponse/(:num)/supprimer', 'admin\owasp\AdminQuizOwaspController::supprimerReponse/$1');
     });
     $routes->match(['GET','POST'], 'owasp', 'admin\owasp\AdminOwaspController::index');
     $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');
@@ -148,11 +158,14 @@ $routes->group('floribondant', static function ($routes) {
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/ajouter', 'admin\owasp\AdminContenuOwaspController::ajouterContreMesure/$1/$2');
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)', 'admin\owasp\AdminContenuOwaspController::enregistrerContreMesure/$1/$2/$3');
     $routes->post('contenu/(:segment)/modifier/(:num)/contre-mesure/(:num)/supprimer', 'admin\owasp\AdminContenuOwaspController::supprimerContreMesure/$1/$2/$3');
-    $routes->match(['GET','POST'], 'ajouter', 'admin\AdminContenuOwaspController::addElement');
     $routes->post('utilisateurs/supprimer', 'admin\AdminUtilisateurController::supprimerUtilisateur');
+    $routes->get('menace/create/(:segment)',  'admin\owasp\AdminContenuOwaspController::ajouterMenace/$1');
+    $routes->post('menace/create/(:segment)', 'admin\owasp\AdminContenuOwaspController::enregistrerNouvelleMenace/$1');
+    $routes->get('owasp/menace/delete/(:num)', 'admin\owasp\AdminContenuOwaspController::supprimerElement/$1');
 });
 
 $routes->group('top10', static function ($routes) {
+    $routes->get('api/menace/(:segment)/(:num)', 'Owasp\OwaspController::getMenaceParId/$1/$2');
     $routes->match(['GET', 'POST'], '(:segment)', 'Owasp\OwaspController::getMenaces/$1');
     $routes->match(['GET', 'POST'], 'api/detail/(:segment)/(:num)', 'Owasp\OwaspController::getMenace/$1/$2');
     $routes->match(['GET', 'POST'], 'quiz/(:segment)', 'Owasp\OwaspQuizController::getQuiz/$1');

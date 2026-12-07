@@ -1,0 +1,26 @@
+/* Mise en forme de la page d'administration des tops OWASP. */
+.tops-admin { width: min(1050px, calc(100% - 2rem)); margin: 3rem auto 5rem; color: #35435c; }
+.tops-admin__back, .tops-admin__link { color: #6654ba; font-weight: 700; text-decoration: none; }
+.tops-admin__back:hover, .tops-admin__link:hover { text-decoration: underline; }
+.tops-admin__heading { margin: 1.5rem 0 2rem; }
+.tops-admin__heading p { color: #6654ba; text-transform: uppercase; font-weight: 700; letter-spacing: .08em; font-size: .8rem; }
+.tops-admin__heading h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: .4rem 0; }
+.tops-admin__heading span, .tops-admin__hint, .tops-admin small { color: #718096; }
+.tops-admin__card { background: white; border: 1px solid #e6e9f1; border-radius: 16px; padding: clamp(1rem, 3vw, 2rem); box-shadow: 0 8px 30px rgba(44, 62, 80, .08); }
+.tops-admin__table-wrap { overflow-x: auto; }
+.tops-admin__table { width: 100%; border-collapse: collapse; }
+.tops-admin__table th, .tops-admin__table td { text-align: left; padding: 1rem; border-bottom: 1px solid #e6e9f1; vertical-align: top; }
+.tops-admin__table th { color: #718096; font-size: .85rem; text-transform: uppercase; }
+.tops-admin__button { display: inline-block; border: 0; border-radius: 8px; padding: .7rem 1rem; color: white; background: linear-gradient(135deg, #667eea, #764ba2); font: inherit; font-weight: 600; cursor: pointer; list-style: none; text-align: center; }
+.tops-admin__button::-webkit-details-marker { display: none; }
+.tops-admin__button:hover { filter: brightness(.92); }
+.tops-admin__button--secondary { color: #5c50aa; background: #eeedfb; }
+.tops-admin__button--delete { color: #a52e38; background: #fff0f1; }
+.tops-admin__button--add { display: block; width: 100%; box-sizing: border-box; }
+.tops-admin__form { display: grid; gap: .8rem; padding: 1rem 0; min-width: 220px; }
+.tops-admin__form label { display: grid; gap: .35rem; font-weight: 600; }
+.tops-admin__form input:not([type=submit]) { width: 100%; box-sizing: border-box; border: 1px solid #d5dbe6; border-radius: 8px; padding: .65rem; font: inherit; }
+.tops-admin__notice { padding: 1rem; border-radius: 8px; background: #e8f7ed; color: #155c30; }
+.tops-admin__notice--error { background: #fff0f0; color: #9c2929; }
+.tops-admin__hint { margin: 1rem 0; font-size: .9rem; }
+@media (max-width: 600px) { .tops-admin__table th, .tops-admin__table td { padding: .65rem .4rem; } .tops-admin__button { padding: .6rem; } }
