@@ -25,3 +25,6 @@ Thumbs.db
 desktop.ini
 /.phpdoc
 /docs
+
+# Configuration propre à chaque poste (copier .env.example en .env)
+.env
