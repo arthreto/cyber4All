@@ -129,12 +129,12 @@ if (! $options) {
                         <span class="adm-liste__num"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
 
                         <?= anchor(
-                            base_url('floribondant/flashcard/ajoutQuestion/' . $theme->id) . '?carte=' . $carte->id,
-                            esc($carte->question)
-                            . '<small>' . count($carte->motsCles) . ' bon' . (count($carte->motsCles) > 1 ? 's' : '') . ' mot'
-                            . (count($carte->motsCles) > 1 ? 's' : '') . ' · minimum ' . (int) $carte->nb_mots_mini
-                            . ' · ' . ((int) $carte->ex_temps > 0 ? (int) $carte->ex_temps . ' s' : 'sans chrono') . '</small>',
-                            ['class' => 'adm-liste__texte', 'title' => 'Modifier cette question']
+                                base_url('floribondant/flashcard/modifieQuestion/' . $carte->id),
+                                esc($carte->question)
+                                . '<small>' . count($carte->motsCles) . ' bon' . (count($carte->motsCles) > 1 ? 's' : '') . ' mot'
+                                . (count($carte->motsCles) > 1 ? 's' : '') . ' · minimum ' . (int) $carte->nb_mots_mini
+                                . ' · ' . ((int) $carte->ex_temps > 0 ? (int) $carte->ex_temps . ' s' : 'sans chrono') . '</small>',
+                                ['class' => 'adm-liste__texte', 'title' => 'Modifier cette question']
                         ) ?>
 
                         <details class="adm-suppr">

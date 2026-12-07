@@ -65,7 +65,7 @@ $routes->group('floribondant', static function ($routes) {
 //Gestion de l'espace des FlashCard
 $routes->get('/selectionMode', 'FlashCard\FlashcardController::selection');
 $routes->get('choisirMode/(:segment)', 'FlashCard\FlashcardController::choisirMode/$1');
-$routes->get('selectionTheme', 'FlashCard\FlashcardController::theme');
+$routes->get('selectionTheme', 'FlashCard\FlashcardController::themes');
 
 // Mode entraînement
 $routes->match(['get', 'post'], 'apprend/(:num)', 'FlashCard\FlashcardController::apprendre/$1');

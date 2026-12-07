@@ -81,18 +81,35 @@ class AdminFlashcardController extends BaseController
     }
     public function ajoutQuestion($idTheme)
     {
-        $theme = $this->m()->theme($idTheme);
+        $data = [
+            'themes'       => $this->m()->themes(),
+            'theme'        => $this->m()->theme((int) $idTheme),
+            'carteEdition' => null,
+        ];
 
         return view('header')
-            . view('admin/ajoutQuestion', ['theme' => $theme])
+            . view('admin/ajoutQuestion', $data)
             . view('footer');
     }
-    public function modifiQuestion($idTheme)
+
+    /** Ici le paramètre est l'id de la CARTE, pas du thème. */
+    public function modifiQuestion($idCarte)
     {
-        $theme = $this->m()->theme($idTheme);
+        $carte = $this->m()->carte((int) $idCarte);
+
+        if (! $carte) {
+            return redirect()->to(base_url('floribondant/flashcard'))
+                ->with('erreur', 'Question introuvable.');
+        }
+
+        $data = [
+            'themes'       => $this->m()->themes(),
+            'theme'        => $this->m()->theme((int) $carte->id_theme),
+            'carteEdition' => $carte,
+        ];
 
         return view('header')
-            . view('admin/modifiQuestion', ['theme' => $theme])
+            . view('admin/modifieQuestion', $data)
             . view('footer');
     }
     public function creer()
@@ -188,7 +205,7 @@ class AdminFlashcardController extends BaseController
         $mots = array_values($mots);
 
         if (! $this->validate($regles) || ! $mots || ! $this->m()->themeExiste($idTheme)) {
-            return redirect()->to($retour . ($idCarte ? '?carte=' . $idCarte : '') . '#modale-carte')
+            return redirect()->to($retour . ($idCarte ? '?carte=' . $idCarte : '') . '#form-carte')
                 ->with('erreur', 'Saisissez la question, au moins un bon mot et des nombres valides.');
         }
 

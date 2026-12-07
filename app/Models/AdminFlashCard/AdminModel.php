@@ -68,6 +68,28 @@ class AdminModel extends Model
     /* =====================  CARTES  ===================== */
 
     /** Cartes d'un thème, chacune avec ->motsCles (objets id, libelle). */
+    /** Une carte avec son thème (->id_theme) et ses mots (->motsCles). */
+    public function carte(int $idCarte): ?object
+    {
+        $carte = $this->db->table('flash_card f')
+            ->select('f.*, cc.id_theme')
+            ->join('classification_card cc', 'cc.id_card = f.id')
+            ->where('f.id', $idCarte)
+            ->get()->getRow();
+
+        if (! $carte) {
+            return null;
+        }
+
+        $carte->motsCles = $this->db->table('verifie_mots v')
+            ->select('m.id, m.mot AS libelle')
+            ->join('mots_cle m', 'm.id = v.id_mots_cle')
+            ->where('v.id_card', $idCarte)
+            ->orderBy('m.mot')
+            ->get()->getResult();
+
+        return $carte;
+    }
     public function cartesDuTheme(int $idTheme): array
     {
         $cartes = $this->db->table('flash_card f')

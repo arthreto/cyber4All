@@ -17,6 +17,7 @@
 @import 'admin/tableMots.css';
 @import 'admin/FlashCard/tabFlashcard.css';
 @import 'admin/FlashCard/nouveauTheme.css';
+@import 'admin/FlashCard/ajoutQuestion.css';
 
 @import 'quiz/finishQuiz.css';
 @import 'quiz/quiz.css';
