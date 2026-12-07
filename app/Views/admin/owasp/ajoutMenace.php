@@ -18,6 +18,7 @@
             <p class="admin-alert admin-alert--error"><?= esc(session()->getFlashdata('erreur')) ?></p>
         <?php endif; ?>
 
+        <!-- Les erreurs de validation et les valeurs saisies sont réaffichées après un envoi invalide. -->
         <section class="top-ten">
             <?= form_open('floribondant/menace/create/' . $top->id_top, ['class' => 'admin-form']) ?>
 

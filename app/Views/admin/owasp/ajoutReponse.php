@@ -4,6 +4,7 @@
         <?php foreach ($erreurs as $erreur): ?>
             <p class="quiz-admin-form__error"><?= esc($erreur) ?></p>
         <?php endforeach; ?>
+        <!-- Enregistre une proposition qui pourra ensuite être associée à une question. -->
         <?= form_open('floribondant/owasp/quiz/ajouter-reponse', ['class' => 'quiz-admin-form__fields']) ?>
         <?= form_label('Réponse', 'libelle-prop', ['class' => 'glossary-form__label']) ?>
         <?= form_input(['name' => 'libelle_prop', 'id' => 'libelle-prop', 'class' => 'glossary-form__input', 'value' => set_value('libelle_prop'), 'maxlength' => 250, 'required' => true]) ?>

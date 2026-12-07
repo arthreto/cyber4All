@@ -1,3 +1,4 @@
+/* Mise en forme de la page d'administration des tops OWASP. */
 .tops-admin { width: min(1050px, calc(100% - 2rem)); margin: 3rem auto 5rem; color: #35435c; }
 .tops-admin__back, .tops-admin__link { color: #6654ba; font-weight: 700; text-decoration: none; }
 .tops-admin__back:hover, .tops-admin__link:hover { text-decoration: underline; }

@@ -4,6 +4,7 @@
     <?php foreach ($erreurs as $erreur): ?>
         <p class="quiz-admin-form__error"><?= esc($erreur) ?></p>
     <?php endforeach; ?>
+    <!-- Une question doit être rattachée à une menace ; une bonne réponse peut être associée ici. -->
     <?php if ($menaces === []): ?>
         <p>Aucune menace disponible pour associer une question.</p>
     <?php else: ?>

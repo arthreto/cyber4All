@@ -17,6 +17,7 @@
         <div class="tops-admin__table-wrap">
             <table class="tops-admin__table">
                 <thead><tr><th scope="col">Top</th><th scope="col">Modifier</th><th scope="col">Supprimer</th></tr></thead>
+                <!-- Chaque ligne relie un top à ses actions de gestion. -->
                 <tbody>
                 <?php foreach ($tops as $top): ?>
                     <tr>
@@ -43,6 +44,7 @@
                 </tbody>
             </table>
         </div>
+        <!-- Formulaire repliable de création d'un top. -->
         <details class="tops-admin__add" <?= session()->getFlashdata('ajout_top_ouvert') ? 'open' : '' ?>>
             <summary class="tops-admin__button tops-admin__button--add">+ Ajouter un top</summary>
             <?= form_open('floribondant/owasp/tops/ajouter', ['class' => 'tops-admin__form']) ?>

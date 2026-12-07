@@ -2,8 +2,10 @@
 
 namespace App\Libraries;
 
+/** Gère les tentatives de quiz temporaires stockées dans la session utilisateur. */
 class QuizAttempts
 {
+    // Une session conserve au plus cinq tentatives pendant trente minutes.
     private const KEY = 'quiz_attempts';
     private const LIMIT = 5;
     private const TTL = 1800;
@@ -12,6 +14,7 @@ class QuizAttempts
     {
     }
 
+    /** Nettoie les tentatives expirées et renvoie celles encore valides. */
     private function active(int $now): array
     {
         foreach ($this->session->get() as $key => $value) {
@@ -32,6 +35,7 @@ class QuizAttempts
         return $attempts;
     }
 
+    /** Enregistre une tentative, en limitant le nombre de quiz conservés par session. */
     public function create(string $top, string $token, array $data, int $now): bool
     {
         $attempts = $this->active($now);
@@ -52,6 +56,7 @@ class QuizAttempts
         return true;
     }
 
+    /** Retourne une tentative active uniquement si elle appartient au top demandé. */
     public function get(string $top, string $token, int $now): ?array
     {
         $attempt = $this->active($now)[$token] ?? null;
@@ -59,6 +64,7 @@ class QuizAttempts
             && is_array($attempt['data'] ?? null) ? $attempt['data'] : null;
     }
 
+    /** Retire de la session la tentative correspondant au jeton. */
     public function remove(string $token): void
     {
         $attempts = $this->session->get(self::KEY);

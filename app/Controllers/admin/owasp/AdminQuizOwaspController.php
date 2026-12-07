@@ -12,15 +12,31 @@ use App\Models\UtilisateurModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Session\Session;
 
+/** Gère les questions et les propositions du quiz OWASP dans l'administration. */
 class AdminQuizOwaspController extends BaseController
 {
+    /** Modèle utilisé pour vérifier et récupérer les menaces associées aux questions. */
     protected OwaspMenaceModel $owaspMenace_model;
+
+    /** Modèle donnant accès aux propositions du quiz. */
     protected OwaspPropositionModel $owaspProposition_model;
+
+    /** Modèle chargé de gérer les questions, leurs réponses et leurs associations. */
     protected OwaspQuizModel $owaspQuiz_model;
+
+    /** Modèle représentant les tops OWASP. */
     protected OwaspTopModel $owaspTop_model;
+
+    /** Utilisateur connecté lorsque son rôle est administrateur. */
     protected ?Utilisateur $utilisateur = null;
+
+    /** Session utilisée pour vérifier l'utilisateur connecté. */
     protected Session $session;
 
+    /** Initialise les modèles et réserve ce contrôleur aux administrateurs.
+     *
+     * @throws PageNotFoundException Si aucun administrateur n'est connecté.
+     */
     public function __construct()
     {
         $this->owaspMenace_model = new OwaspMenaceModel();
@@ -29,7 +45,7 @@ class AdminQuizOwaspController extends BaseController
         $this->owaspTop_model = new OwaspTopModel();
         $this->session = session();
 
-        // Vérification de la session et du rôle de l'utilisateur
+        // Vérifie la session et le rôle avant d'autoriser l'accès au contrôleur.
         $utilisateur = $this->session->get('utilisateur');
         $utilisateurActuel = is_object($utilisateur) && ! empty($utilisateur->id)
             ? model(UtilisateurModel::class)->getUtilisateurById((int) $utilisateur->id)
@@ -43,6 +59,10 @@ class AdminQuizOwaspController extends BaseController
         }
     }
 
+    /** Affiche les questions et propositions avec recherche, tri et pagination.
+     *
+     * @return string Contenu HTML assemblé à partir de l'en-tête, de la vue et du pied de page.
+     */
     public function index()
     {
         $recherche = trim((string) ($this->request->getGet('recherche') ?? $this->request->getPost('recherche') ?? ''));
@@ -70,6 +90,12 @@ class AdminQuizOwaspController extends BaseController
         return view('header') . view('admin/owasp/choixQuiz', $data) . view('footer');
     }
 
+    /** Affiche une question et les bonnes réponses qui lui sont associées.
+     *
+     * @param int $id Identifiant de la question à afficher.
+     * @return string Contenu HTML de la page de modification.
+     * @throws PageNotFoundException Si aucune question ne correspond à cet identifiant.
+     */
     public function question(int $id)
     {
         $question = $this->owaspQuiz_model->find($id);
@@ -85,6 +111,12 @@ class AdminQuizOwaspController extends BaseController
         ]) . view('footer');
     }
 
+    /** Affiche le détail d'une proposition enregistrée dans le quiz.
+     *
+     * @param int $id Identifiant de la proposition à afficher.
+     * @return string Contenu HTML de la page de modification.
+     * @throws PageNotFoundException Si aucune proposition ne correspond à cet identifiant.
+     */
     public function reponse(int $id)
     {
         $proposition = $this->owaspQuiz_model->proposition($id);
@@ -163,6 +195,12 @@ class AdminQuizOwaspController extends BaseController
         return redirect()->to($retour)->with('succes', 'La réponse a été retirée de cette question.');
     }
 
+    /** Supprime une question et ses associations de bonnes réponses.
+     *
+     * @param int $id Identifiant de la question à supprimer.
+     * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste ou la page de la question en cas d'échec.
+     * @throws PageNotFoundException Si la question n'existe pas.
+     */
     public function supprimerQuestion(int $id)
     {
         if ($this->owaspQuiz_model->find($id) === null) {
@@ -175,6 +213,12 @@ class AdminQuizOwaspController extends BaseController
         return redirect()->to(site_url('floribondant/owasp/quiz'));
     }
 
+    /** Supprime une proposition et ses associations de bonnes réponses.
+     *
+     * @param int $id Identifiant de la proposition à supprimer.
+     * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste ou la page de la proposition en cas d'échec.
+     * @throws PageNotFoundException Si la proposition n'existe pas.
+     */
     public function supprimerReponse(int $id)
     {
         if ($this->owaspQuiz_model->proposition($id) === null) {
@@ -187,6 +231,11 @@ class AdminQuizOwaspController extends BaseController
         return redirect()->to(site_url('floribondant/owasp/quiz'));
     }
 
+    /** Affiche le formulaire d'ajout ou valide et enregistre une question.
+     * La menace et la proposition facultative sont vérifiées avant l'insertion.
+     *
+     * @return string|\CodeIgniter\HTTP\RedirectResponse Vue du formulaire avec ses erreurs, ou redirection après l'ajout.
+     */
     public function ajouter()
     {
         $erreurs = [];
@@ -218,6 +267,10 @@ class AdminQuizOwaspController extends BaseController
         ]) . view('footer');
     }
 
+    /** Affiche le formulaire d'ajout ou valide et enregistre une proposition de réponse.
+     *
+     * @return string|\CodeIgniter\HTTP\RedirectResponse Vue du formulaire avec ses erreurs, ou redirection après l'ajout.
+     */
     public function ajouterReponse()
     {
         $erreurs = [];

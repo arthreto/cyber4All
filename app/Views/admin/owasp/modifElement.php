@@ -14,6 +14,7 @@
         <p class="owasp-edit__notice owasp-edit__notice--error" role="alert"><?= esc(session()->getFlashdata('erreur')) ?></p>
     <?php endif; ?>
 
+    <!-- Le formulaire de menace est distinct de ceux des contre-mesures pour enregistrer chaque élément séparément. -->
     <?= form_open($action, ['class' => 'owasp-edit__card']) ?>
         <h2>Menace</h2>
         <div class="owasp-edit__field">
@@ -33,6 +34,7 @@
         <?= form_submit('enregistrer', 'Enregistrer la menace', ['class' => 'owasp-edit__button']) ?>
     <?= form_close() ?>
 
+    <!-- Chaque contre-mesure possède son propre formulaire de mise à jour et de suppression. -->
     <h2 class="owasp-edit__section-title">Contre-mesures</h2>
     <?php if ($contreMesures === []): ?>
         <p class="owasp-edit__empty">Aucune contre-mesure associée.</p>
@@ -56,6 +58,7 @@
             <?= form_submit('supprimer', 'Supprimer cette contre-mesure', ['class' => 'owasp-edit__button owasp-edit__button--delete']) ?>
         <?= form_close() ?>
     <?php endforeach; ?>
+    <!-- Le formulaire d'ajout est repliable et rattaché à la menace affichée. -->
     <details class="owasp-edit__card" <?= session()->getFlashdata('ajout_cm_ouvert') ? 'open' : '' ?>>
         <summary class="owasp-edit__button">Ajouter une contre-mesure</summary>
         <?= form_open($action . '/contre-mesure/ajouter') ?>

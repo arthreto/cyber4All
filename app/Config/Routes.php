@@ -46,6 +46,7 @@ $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::decisionMotCle/$1');
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
+    // Points d'entrée de l'administration OWASP : tops, contenu des menaces et quiz.
     $routes->group('owasp', static function ($routes) {
         $routes->match(['GET','POST'], '/', 'admin\owasp\AdminOwaspController::index');
         $routes->match(['GET','POST'], 'contenu', 'admin\owasp\AdminContenuOwaspController::index');

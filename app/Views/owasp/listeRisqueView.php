@@ -1,5 +1,5 @@
 <?php
-// Cartes de la liste : un lien par menace
+// Prépare une carte navigable par menace en conservant sa position dans le classement.
 $liens = [];
 foreach ($menaces as $position => $item) {
     $contenu = '<span class="risk-rank">' . $position . '</span>'

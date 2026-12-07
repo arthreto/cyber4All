@@ -1,4 +1,5 @@
 <?php
+// Les liens de tri conservent la recherche active tout en inversant l'ordre sélectionné.
 $lienTriId = site_url('floribondant/owasp/quiz') . '?' . http_build_query([
     'recherche' => $recherche,
     'ordre' => $ordre === 'id_asc' ? 'id_desc' : 'id_asc',
@@ -40,6 +41,7 @@ $lienTriReponse = site_url('floribondant/owasp/quiz') . '?' . http_build_query($
         <?= anchor('floribondant/owasp/quiz/ajouter-reponse', 'Ajouter une réponse', ['class' => 'glossary-form__trigger']) ?>
     </div>
 
+    <!-- Questions du quiz : les liens de colonne pilotent le tri et le pager gère la navigation. -->
     <div id="admin__pannel-child-2" class="admin__pannel-child">
         <div class="container">
             <div class="mots-table">
@@ -71,6 +73,7 @@ $lienTriReponse = site_url('floribondant/owasp/quiz') . '?' . http_build_query($
         </div>
     </div>
 
+    <!-- Réponses disponibles, affichées séparément des questions pour faciliter leur gestion. -->
     <aside id="admin__pannel-child-3" class="admin__pannel-child">
         <?= form_open('floribondant/owasp/quiz', ['method' => 'get', 'class' => 'form-recherche']) ?>
         <?= form_input(['type' => 'search', 'name' => 'recherche_reponse', 'class' => 'recherche-input', 'maxlength' => 100, 'placeholder' => 'Rechercher une réponse', 'value' => $rechercheReponse]) ?>

@@ -8,25 +8,35 @@ use App\Models\Owasp\OwaspMenaceModel;
 use App\Models\Owasp\OwaspTopModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
+/** Contrôleur chargé de présenter les tops OWASP et les menaces qui leur sont associées. */
 class OwaspController extends BaseController
 {
 
+    /** Modèle chargé de récupérer les menaces et leurs contre-mesures. */
     protected OwaspMenaceModel $Menace;
+
+    /** Modèle chargé de récupérer les informations des tops OWASP. */
     protected OwaspTopModel $Top;
 
+    /** Initialise les modèles utilisés par les pages publiques OWASP. */
     public function __construct()
     {
         $this->Menace = model(OwaspMenaceModel::class);
         $this->Top    = model(OwaspTopModel::class);
     }
 
-    /**
-     * Données communes aux pages d'un Top : le Top, ses menaces (position => menace)
-     * et les autres Tops. 404 si le Top n'existe pas.
+    /** Prépare les données nécessaires à l'affichage d'un top.
+     * Les menaces sont indexées selon leur position et les autres tops sont inclus pour la navigation.
+     * @param string $top identifiant du top à afficher
+     * @return array données du top, de ses menaces et des autres tops
+     * @throws PageNotFoundException si le top n'existe pas
+     * @author Manuelle Kévin et Zackariya Bounadja
+     * @since 1.2.1
+     * @package Cyber4all
      */
     private function chargerTop(string $top): array
     {
-        $top      = strtoupper($top);
+        $top = strtoupper($top);
         $infosTop = $this->Top->getTopById($top);
 
         if ($infosTop === null) {
@@ -45,6 +55,14 @@ class OwaspController extends BaseController
         ];
     }
 
+    /** Affiche la liste des menaces du top sélectionné.
+     * Les données du top et l'utilisateur connecté sont transmis aux vues OWASP.
+     * @param string $top identifiant du top à afficher
+     * @throws PageNotFoundException si le top n'existe pas
+     * @author Manuelle Kévin et Zackariya Bounadja
+     * @since 1.1.1
+     * @package Cyber4all
+     */
     public function getMenaces(string $top): string
     {
         $data = $this->chargerTop($top);
@@ -57,6 +75,15 @@ class OwaspController extends BaseController
             view('owasp/footerView', $data);
     }
 
+    /** Affiche le détail d'une menace et les contre-mesures qui lui sont associées.
+     * La menace est sélectionnée à partir de sa position dans le top.
+     * @param string $top identifiant du top à afficher
+     * @param int $position position de la menace dans le top
+     * @throws PageNotFoundException si le top, la position ou la menace n'existe pas
+     * @author Manuelle Kévin et Zackariya Bounadja
+     * @since 1.2.4
+     * @package Cyber4all
+     */
     public function getMenace(string $top, int $position): string
     {
         $data = $this->chargerTop($top);

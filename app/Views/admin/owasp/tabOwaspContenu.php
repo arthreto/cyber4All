@@ -14,6 +14,7 @@
             </div>
         </header>
 
+        <!-- Liste les menaces du top sélectionné et donne accès à leurs actions. -->
         <section class="top-ten">
             <table class="admin-table">
                 <thead>

@@ -7,6 +7,7 @@
                         <?= count($questions) ?> questions. Sélectionnez toutes les réponses correctes pour chaque question.
                     </p>
 
+            <!-- Le résultat n'est affiché qu'après la correction côté serveur. -->
             <?php if (!empty($resultat)): ?>
                 <div class="quiz-score" role="status">
                     <?= esc($resultat['score']) ?> / <?= esc($resultat['total']) ?>
@@ -23,6 +24,7 @@
             <p class="quiz-empty">Aucune question n’est disponible pour ce quiz pour le moment.</p>
         <?php else: ?>
 
+            <!-- Chaque question regroupe ses choix ; après validation, les choix et leur correction sont affichés. -->
             <?= form_open('top10/quiz/' . $nom_top, ['class' => 'quiz-form']) ?>
             <?php if (empty($resultat)): ?>
                 <?= form_hidden('attempt_token', $attemptToken) ?>
@@ -69,6 +71,7 @@
                 <?= form_fieldset_close() ?>
             <?php endforeach; ?>
 
+            <!-- Le formulaire n'est plus soumis une fois les réponses corrigées. -->
             <?php if (empty($resultat)): ?>
                 <?= form_submit('valider', 'Valider mes réponses', ['class' => 'back-button quiz-submit']) ?>
             <?php endif; ?>

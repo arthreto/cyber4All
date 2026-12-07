@@ -7,6 +7,7 @@
     <?php if (session()->getFlashdata('succes')): ?>
         <p class="quiz-admin-form__success"><?= esc(session()->getFlashdata('succes')) ?></p>
     <?php endif; ?>
+    <!-- Les détails sont consultables ici ; seule la suppression est actuellement proposée. -->
     <?php if (isset($question)): ?>
         <?= form_open('floribondant/owasp/quiz/question/' . $question['id_ques'] . '/modifier', ['class' => 'quiz-admin-form__fields']) ?>
         <?= form_label('Libellé', 'libelle-ques', ['class' => 'glossary-form__label']) ?>

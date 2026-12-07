@@ -3,6 +3,12 @@
 namespace App\Models\Owasp;
 
 use CodeIgniter\Model;
+/**
+ * Ce model représente la gestion des Categorie de la table categories
+ * @author Zackariya Bounadja
+ * @since 1.0.0
+ * @package Cyber4all
+ */
 
 class  OwaspPropositionModel extends Model
 {
