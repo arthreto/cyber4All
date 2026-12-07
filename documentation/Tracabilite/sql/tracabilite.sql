@@ -742,7 +742,9 @@ BEGIN
     SET v_theme_question = (SELECT `id_theme` FROM `question` WHERE `id` = NEW.`id_question`);
 
     -- <=> compare aussi les NULL : une question sans thème est refusée
-    IF NOT (v_theme_question <=> v_theme_quiz) THEN
+    -- (question inexistante : contrôle laissé à la clé étrangère, qui a son propre message)
+    IF EXISTS (SELECT 1 FROM `question` WHERE `id` = NEW.`id_question`)
+       AND NOT (v_theme_question <=> v_theme_quiz) THEN
         SET v_message = LEFT(CONCAT('Le quiz « ', v_titre_quiz, ' » n''est pas du thème de la question.'), 128);
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = v_message;

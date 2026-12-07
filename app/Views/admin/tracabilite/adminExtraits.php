@@ -124,7 +124,7 @@ foreach ($pages as $p) {
                         ?>
                         <tr class="<?= $classesLigne ?>">
                             <td class="mots-table__cell">
-                                <?= anchor($urlModifier, esc($extrait['titre']), ['class' => 'mots-table__link mots-table__titre', 'title' => $extrait['titre']]) ?>
+                                <?= anchor($urlModifier, esc($extrait['titre']), ['class' => 'mots-table__link mots-table__titre']) ?>
                                 <?php if (! $estActif): ?>
                                     <span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>
                                 <?php endif; ?>

@@ -118,7 +118,7 @@ foreach ($pages as $p) {
                         ?>
                         <tr class="<?= $classesLigne ?>">
                             <td class="mots-table__cell">
-                                <?= anchor($urlModifier, esc($quiz['titre']), ['class' => 'mots-table__link mots-table__titre', 'title' => $quiz['titre']]) ?>
+                                <?= anchor($urlModifier, esc($quiz['titre']), ['class' => 'mots-table__link mots-table__titre']) ?>
                             </td>
                             <td class="mots-table__cell">
                                 <span class="sio-admin__badge"><?= esc($quiz['theme_nom'] ?? '--') ?></span>
