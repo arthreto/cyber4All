@@ -46,10 +46,10 @@ $caseQuestion = function (array $question, bool $cochee): string {
         $badge = '<span class="sio-admin__badge sio-admin__badge--faux">Autre thème</span>' . $badge;
     }
 
-    // Question supprimée encore liée au quiz
+    // Question désactivée encore liée au quiz
     if (isset($question['actif']) && (int) $question['actif'] === 0) {
         $classe .= ' sio-admin__choix--autre-theme';
-        $badge = '<span class="sio-admin__badge sio-admin__badge--faux">Supprimée</span>' . $badge;
+        $badge = '<span class="sio-admin__badge sio-admin__badge--faux">Inactive</span>' . $badge;
     }
 
     $case = form_checkbox([

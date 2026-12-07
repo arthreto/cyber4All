@@ -174,7 +174,7 @@ $erreurChamp = fn (string $champ): string
                                             <?= form_label(
                                                 form_radio(['name' => 'id_extrait', 'id' => 'extrait-' . $extrait['id']], (string) $extrait['id'], $extrait['choisi'])
                                                 . '<span class="sio-admin__extrait-texte">'
-                                                // Badge si l'extrait est supprimé
+                                                // Badge si l'extrait est désactivé
                                                 . ($extrait['actif'] ? '' : '<span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>')
                                                 . '<span class="sio-admin__extrait-titre">' . esc($extrait['titre']) . '</span>'
                                                 . '<code class="sio-admin__extrait-debut">' . esc($extrait['debut']) . '</code>'
@@ -257,7 +257,7 @@ $erreurChamp = fn (string $champ): string
                                             'value'   => (string) $quiz['id'],
                                             'checked' => $quiz['coche'],
                                         ])
-                                        // Badge si le quiz est supprimé
+                                        // Badge si le quiz est désactivé
                                         . ($quiz['actif'] ? '' : '<span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>')
                                         . esc($quiz['titre']),
                                         'quiz-' . $quiz['id'],

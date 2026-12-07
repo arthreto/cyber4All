@@ -87,11 +87,15 @@ foreach ($pages as $p) {
                 <table class="mots-table__table">
                     <thead class="mots-table__header">
                     <tr class="mots-table__header-row">
-                        <!-- En-têtes triables -->
+                        <!-- En-têtes (triables sauf si la colonne n'a pas d'adresse de tri) -->
                         <?php foreach ($colonnes as $colonne): ?>
-                            <th scope="col" class="mots-table__header-cell mots-table__header-cell--tri" aria-sort="<?= $colonne['aria_sort'] ?>">
-                                <?= anchor($colonne['url'], $colonne['texte'], ['class' => 'mots-table__tri', 'title' => $colonne['infobulle']]) ?>
-                            </th>
+                            <?php if ($colonne['url'] === null): ?>
+                                <th scope="col" class="mots-table__header-cell"><?= $colonne['texte'] ?></th>
+                            <?php else: ?>
+                                <th scope="col" class="mots-table__header-cell mots-table__header-cell--tri" aria-sort="<?= $colonne['aria_sort'] ?>">
+                                    <?= anchor($colonne['url'], $colonne['texte'], ['class' => 'mots-table__tri', 'title' => $colonne['infobulle']]) ?>
+                                </th>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                         <th scope="col" class="mots-table__header-cell">Actions</th>
                     </tr>
@@ -105,7 +109,7 @@ foreach ($pages as $p) {
                         // Deux dates identiques : leçon jamais modifiée
                         $estModifiee = $dateModif !== false && $dateModif !== $dateAjout;
 
-                        // Leçon supprimée (désactivée)
+                        // Leçon désactivée
                         $estActive = (int) ($lecon->actif ?? 1) === 1;
 
                         $classesLigne = 'mots-table__body-row';
@@ -150,19 +154,24 @@ foreach ($pages as $p) {
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor('floribondant/theme/lecons/modifier/' . $lecon->id, 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver la leçon -->
+                                    <!-- Désactiver la leçon -->
                                     <?php if ($estActive): ?>
-                                    <?= form_open('floribondant/theme/lecons/supprimer/' . $lecon->id, [
+                                    <?= form_open('floribondant/theme/lecons/desactiver/' . $lecon->id, [
                                         'class'    => 'mots-table__delete-form',
-                                        'onsubmit' => "return confirm('Supprimer la leçon « " . esc($lecon->titre, 'js') . " » ? Elle ne sera plus affichée sur le site. Vous pourrez la réactiver depuis cette liste.');",
+                                        'onsubmit' => "return confirm('Désactiver la leçon « " . esc($lecon->titre, 'js') . " » ? Elle ne sera plus affichée sur le site. Vous pourrez la réactiver depuis cette liste.');",
                                     ]) ?>
-                                    <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
+                                    <?= form_button(['type' => 'submit', 'content' => 'Désactiver', 'class' => 'sio-admin__btn-supprimer']) ?>
                                     <?= form_close() ?>
                                     <?php else: ?>
                                     <!-- Réactiver la leçon -->
                                     <?= view('admin/tracabilite/boutonReactiver', [
                                         'url'    => 'floribondant/theme/lecons/reactiver/' . $lecon->id,
                                         'raison' => $raisonsReactivation[(int) $lecon->id] ?? null,
+                                    ]) ?>
+                                    <!-- Supprimer définitivement la leçon -->
+                                    <?= view('admin/tracabilite/boutonSupprimer', [
+                                        'url'     => 'floribondant/theme/lecons/supprimer/' . $lecon->id,
+                                        'libelle' => (string) $lecon->titre,
                                     ]) ?>
                                     <?php endif; ?>
                                 </div>

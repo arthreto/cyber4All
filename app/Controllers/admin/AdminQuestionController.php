@@ -155,12 +155,56 @@ class AdminQuestionController extends AdminController
     }
 
     /**
-     * Suppression d'une question et de ses liaisons avec les quiz.
+     * Désactivation d'une question : elle n'est plus proposée, ses liaisons avec les quiz sont gardées.
+     *
+     * @param int $idQuestion Identifiant de la question à désactiver
+     * @return RedirectResponse Retour à la liste des questions
+     *
+     * @author Arthur
+     */
+    public function desactiverQuestion(int $idQuestion)
+    {
+        // Désactivation uniquement en POST
+        if (! $this->request->is('post')) {
+            return redirect()->to(base_url('floribondant/theme'));
+        }
+
+        $question = $this->question_model->find($idQuestion);
+
+        if ($question === null) {
+            return redirect()->to(base_url('floribondant/theme'))
+                ->with('error', 'Cette question n\'existe pas.');
+        }
+
+        // Les liaisons avec les quiz sont gardées pour une réactivation
+        if (! $this->question_model->updateQuestion(['actif' => 0], $idQuestion)) {
+            return redirect()->to(base_url('floribondant/theme'))
+                ->with('error', "La question n'a pas pu être désactivée. Veuillez réessayer.");
+        }
+
+        // Désactive les quiz devenus incomplets
+        $quizDesactives = $this->quizQuestion_model->desactiverQuizIncomplets(
+            $this->quizQuestion_model->getIdsQuizByQuestion($idQuestion)
+        );
+
+        helper('text');
+        $debutLibelle = character_limiter($question['libelle'], 30, '…');
+
+        return redirect()->to(base_url('floribondant/theme'))
+            ->with('success', 'Question « ' . $debutLibelle . ' » désactivée : elle est rangée à la fin de la liste.'
+                . $this->messageQuizDesactives($quizDesactives));
+    }
+
+    /**
+     * Suppression définitive d'une question désactivée.
+     *
+     * Ses liaisons avec les quiz et les erreurs des élèves sont supprimées avec elle,
+     * et son image est effacée si plus aucune question ne l'utilise.
      *
      * @param int $idQuestion Identifiant de la question à supprimer
      * @return RedirectResponse Retour à la liste des questions
      *
-     * @author Arthur
+     * @author Raphael Bierlaire
      */
     public function supprimerQuestion(int $idQuestion)
     {
@@ -176,27 +220,30 @@ class AdminQuestionController extends AdminController
                 ->with('error', 'Cette question n\'existe pas.');
         }
 
-        // Les liaisons avec les quiz sont gardées pour une réactivation
-        if (! $this->question_model->updateQuestion(['actif' => 0], $idQuestion)) {
+        // Seule une question désactivée peut être supprimée
+        if ((int) ($question['actif'] ?? 1) === 1) {
+            return redirect()->to(base_url('floribondant/theme'))
+                ->with('error', 'Désactivez la question avant de la supprimer définitivement.');
+        }
+
+        if (! $this->question_model->deleteQuestionById($idQuestion)) {
             return redirect()->to(base_url('floribondant/theme'))
                 ->with('error', "La question n'a pas pu être supprimée. Veuillez réessayer.");
         }
 
-        // Désactive les quiz devenus incomplets
-        $quizDesactives = $this->quizQuestion_model->desactiverQuizIncomplets(
-            $this->quizQuestion_model->getIdsQuizByQuestion($idQuestion)
-        );
+        if (! empty($question['image'])) {
+            $this->supprimerImageInutilisee((string) $question['image']);
+        }
 
         helper('text');
         $debutLibelle = character_limiter($question['libelle'], 30, '…');
 
         return redirect()->to(base_url('floribondant/theme'))
-            ->with('success', 'Question « ' . $debutLibelle . ' » supprimée : elle est désactivée et rangée à la fin de la liste.'
-                . $this->messageQuizDesactives($quizDesactives));
+            ->with('success', 'Question « ' . $debutLibelle . ' » supprimée définitivement.');
     }
 
     /**
-     * Réactivation d'une question supprimée, si elle est valide.
+     * Réactivation d'une question désactivée, si elle est valide.
      *
      * @param int $idQuestion Identifiant de la question à réactiver
      * @return RedirectResponse Retour à la liste des questions
@@ -226,7 +273,7 @@ class AdminQuestionController extends AdminController
      * Vérifie qu'une question inactive peut être réactivée.
      *
      * @param int  $idQuestion              Identifiant de la question
-     * @param bool $ignorerExtraitInactif   Ignorer un extrait supprimé
+     * @param bool $ignorerExtraitInactif   Ignorer un extrait désactivé
      * @return string|null Raison du refus, ou null
      *
      * @author Raphael Bierlaire
@@ -266,7 +313,7 @@ class AdminQuestionController extends AdminController
                 return "son extrait n'existe plus : modifiez-la.";
             }
             if (! $ignorerExtraitInactif && (int) ($extrait['actif'] ?? 1) !== 1) {
-                return "son extrait « " . $extrait['titre'] . " » est supprimé : réactivez l'extrait, ou modifiez la question pour en changer.";
+                return "son extrait « " . $extrait['titre'] . " » est désactivé : réactivez l'extrait, ou modifiez la question pour en changer.";
             }
         }
 
@@ -515,13 +562,13 @@ class AdminQuestionController extends AdminController
                     $errors['extrait_titre'] = 'Un extrait possède déjà le même titre.';
                 }
 
-                // Pas de question active avec un extrait supprimé
+                // Pas de question active avec un extrait désactivé
                 if ($formData['actif'] === '1'
                     && $formData['extrait_mode'] === 'existant'
                     && ! isset($errors['id_extrait'])) {
                     foreach ($extraitList as $extrait) {
                         if ($extrait['id'] === $formData['id_extrait'] && $extrait['actif'] !== 1) {
-                            $errors['id_extrait'] = 'L’extrait choisi est supprimé : choisissez-en un autre, réactivez-le, ou décochez « Question active ».';
+                            $errors['id_extrait'] = 'L’extrait choisi est désactivé : choisissez-en un autre, réactivez-le, ou décochez « Question active ».';
                         }
                     }
                 }

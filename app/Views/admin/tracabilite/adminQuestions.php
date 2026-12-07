@@ -172,20 +172,25 @@ foreach ($pages as $p) {
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor('floribondant/theme/questions/modifier/' . $question['id'], 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver la question -->
+                                    <!-- Désactiver la question -->
                                     <?php if ($estActive): ?>
-                                        <?= form_open('floribondant/theme/questions/supprimer/' . $question['id'], [
+                                        <?= form_open('floribondant/theme/questions/desactiver/' . $question['id'], [
                                             'class'    => 'mots-table__delete-form',
-                                            'onsubmit' => "return confirm('Supprimer la question « " . esc($debutEnonce, 'js') . " » ? Elle ne sera plus proposée dans les quiz. Vous pourrez la réactiver depuis cette liste.');",
+                                            'onsubmit' => "return confirm('Désactiver la question « " . esc($debutEnonce, 'js') . " » ? Elle ne sera plus proposée dans les quiz. Vous pourrez la réactiver depuis cette liste.');",
                                         ]) ?>
                                         <?= form_hidden('id_question', (string) $question['id']) ?>
-                                        <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
+                                        <?= form_button(['type' => 'submit', 'content' => 'Désactiver', 'class' => 'sio-admin__btn-supprimer']) ?>
                                         <?= form_close() ?>
                                     <?php else: ?>
                                         <!-- Réactiver la question -->
                                         <?= view('admin/tracabilite/boutonReactiver', [
                                             'url'    => 'floribondant/theme/questions/reactiver/' . $question['id'],
                                             'raison' => $raisonsReactivation[(int) $question['id']] ?? null,
+                                        ]) ?>
+                                        <!-- Supprimer définitivement la question -->
+                                        <?= view('admin/tracabilite/boutonSupprimer', [
+                                            'url'     => 'floribondant/theme/questions/supprimer/' . $question['id'],
+                                            'libelle' => $debutEnonce,
                                         ]) ?>
                                     <?php endif; ?>
                                 </div>

@@ -130,7 +130,7 @@ foreach ($pages as $p) {
                                 <?php elseif ($nbPrevu > 0 && $nbQuestions !== $nbPrevu): ?>
                                     <!-- Quiz incomplet -->
                                     <?= $nbQuestions ?> / <?= $nbPrevu ?> questions
-                                    <span class="sio-admin__badge sio-admin__badge--faux" title="Une question du quiz a été supprimée : modifiez le quiz pour la remplacer.">Incomplet</span>
+                                    <span class="sio-admin__badge sio-admin__badge--faux" title="Une question du quiz a été désactivée : modifiez le quiz pour la remplacer.">Incomplet</span>
                                 <?php elseif ($nbQuestions === 1): ?>
                                     1 question
                                 <?php else: ?>
@@ -148,20 +148,25 @@ foreach ($pages as $p) {
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor($urlModifier, 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver le quiz -->
+                                    <!-- Désactiver le quiz -->
                                     <?php if ($estActif): ?>
-                                        <?= form_open('floribondant/theme/quiz/supprimer/' . $quiz['id'], [
+                                        <?= form_open('floribondant/theme/quiz/desactiver/' . $quiz['id'], [
                                             'class'    => 'mots-table__delete-form',
-                                            'onsubmit' => "return confirm('Supprimer le quiz « " . esc($quiz['titre'], 'js') . " » ? Il ne sera plus proposé sur la page des quiz. Vous pourrez le réactiver depuis cette liste.');",
+                                            'onsubmit' => "return confirm('Désactiver le quiz « " . esc($quiz['titre'], 'js') . " » ? Il ne sera plus proposé sur la page des quiz. Vous pourrez le réactiver depuis cette liste.');",
                                         ]) ?>
                                         <?= form_hidden('id_quiz', (string) $quiz['id']) ?>
-                                        <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
+                                        <?= form_button(['type' => 'submit', 'content' => 'Désactiver', 'class' => 'sio-admin__btn-supprimer']) ?>
                                         <?= form_close() ?>
                                     <?php else: ?>
                                         <!-- Réactiver le quiz -->
                                         <?= view('admin/tracabilite/boutonReactiver', [
                                             'url'    => 'floribondant/theme/quiz/reactiver/' . $quiz['id'],
                                             'raison' => $raisonsReactivation[(int) $quiz['id']] ?? null,
+                                        ]) ?>
+                                        <!-- Supprimer définitivement le quiz -->
+                                        <?= view('admin/tracabilite/boutonSupprimer', [
+                                            'url'     => 'floribondant/theme/quiz/supprimer/' . $quiz['id'],
+                                            'libelle' => (string) $quiz['titre'],
                                         ]) ?>
                                     <?php endif; ?>
                                 </div>

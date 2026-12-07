@@ -1,6 +1,6 @@
 <?php
 /**
- * Bouton « Réactiver » d'un élément supprimé
+ * Bouton « Réactiver » d'un élément désactivé
  *
  * @author Raphael Bierlaire
  */
@@ -16,7 +16,7 @@
             'content'    => 'Réactiver',
             'class'      => 'sio-admin__btn-reactiver',
             'disabled'   => true,
-            'aria-label' => 'Réactiver (impossible : ' . $raison . ')',
+            'aria-label' => esc('Réactiver (impossible : ' . $raison . ')', 'attr'),
         ]) ?>
     </span>
 <?php endif; ?>

@@ -281,4 +281,25 @@ class QuestionModel extends Model
             return [];
         }
     }
+
+    /**
+     * Supprime définitivement une question de la base.
+     *
+     * Ses liaisons avec les quiz et les erreurs des élèves sont supprimées par la base (ON DELETE CASCADE).
+     *
+     * @param int $idQuestion Identifiant de la question.
+     * @return bool True si la suppression a réussi, false sinon.
+     *
+     * @author Raphael Bierlaire
+     */
+    public function deleteQuestionById(int $idQuestion): bool
+    {
+        try {
+            return (bool) $this->delete($idQuestion);
+
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de suppression d'une question : {exception}", ['exception' => $e]);
+            return false;
+        }
+    }
 }

@@ -39,7 +39,7 @@ class AdminExtraitController extends AdminController
 
         $colonnes = [
             'titre'        => ['entete' => 'Titre', 'phrase' => 'par titre', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'type'         => ['entete' => 'Type', 'phrase' => 'par type', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
+            'type'         => ['entete' => 'Type'],
             'contenu'      => ['entete' => 'Contenu'],
             'nb_questions' => ['entete' => 'Questions', 'phrase' => 'par nombre de questions', 'asc' => 'du plus petit au plus grand', 'desc' => 'du plus grand au plus petit'],
         ];
@@ -217,7 +217,7 @@ class AdminExtraitController extends AdminController
                 $errors = $this->validator->getErrors();
             }
 
-            // Deux extraits ne peuvent pas avoir le même titre (extraits supprimés compris)
+            // Deux extraits ne peuvent pas avoir le même titre (extraits désactivés compris)
             if (! isset($errors['titre'])
                 && $this->nomDejaPris($this->extrait_model, 'titre', $formData['titre'], empty($form->modifier) ? null : (int) $form->modifier)) {
                 $errors['titre'] = 'Un extrait possède déjà le même titre.';
@@ -265,14 +265,14 @@ class AdminExtraitController extends AdminController
     }
 
     /**
-     * « Suppression » d'un extrait : il passe inactif (actif = 0), avec ses questions actives.
+     * Désactivation d'un extrait : il passe inactif (actif = 0), avec ses questions actives.
      *
-     * @param int $idExtrait Identifiant de l'extrait à supprimer
+     * @param int $idExtrait Identifiant de l'extrait à désactiver
      * @return RedirectResponse Retour à la liste des extraits
      *
      * @author Arthur
      */
-    public function supprimerExtrait(int $idExtrait)
+    public function desactiverExtrait(int $idExtrait)
     {
         if (! $this->request->is('post')) {
             return redirect()->to(base_url('floribondant/theme/extrait'));
@@ -282,15 +282,15 @@ class AdminExtraitController extends AdminController
 
         if ($extrait === null) {
             return redirect()->to(base_url('floribondant/theme/extrait'))
-                ->with('error', 'Cet extrait n\'existe pas ou a déjà été supprimé.');
+                ->with('error', 'Cet extrait n\'existe pas.');
         }
 
         // L'extrait et ses questions actives passent inactifs
-        $questionsDesactivees = $this->extrait_model->deleteExtraitById($idExtrait);
+        $questionsDesactivees = $this->extrait_model->desactiverExtrait($idExtrait);
 
         if ($questionsDesactivees === false) {
             return redirect()->to(base_url('floribondant/theme/extrait'))
-                ->with('error', "L'extrait n'a pas pu être supprimé. Veuillez réessayer.");
+                ->with('error', "L'extrait n'a pas pu être désactivé. Veuillez réessayer.");
         }
 
         // Quiz de ces questions qui n'ont plus assez de questions actives : désactivés aussi
@@ -302,7 +302,7 @@ class AdminExtraitController extends AdminController
             );
         }
 
-        $message = 'Extrait « ' . $extrait['titre'] . ' » supprimé : il est désactivé et rangé à la fin de la liste.';
+        $message = 'Extrait « ' . $extrait['titre'] . ' » désactivé : il est rangé à la fin de la liste.';
         if ($questionsDesactivees !== []) {
             $message .= ' ' . count($questionsDesactivees) . ' question(s) qui l\'utilisaient sont désactivées.';
         }
@@ -315,7 +315,52 @@ class AdminExtraitController extends AdminController
     }
 
     /**
-     * Réactivation d'un extrait supprimé (désactivé), seulement s'il est valide.
+     * Suppression définitive d'un extrait désactivé.
+     *
+     * Les questions qui l'utilisent sont gardées et n'ont simplement plus d'extrait.
+     *
+     * @param int $idExtrait Identifiant de l'extrait à supprimer
+     * @return RedirectResponse Retour à la liste des extraits
+     *
+     * @author Raphael Bierlaire
+     */
+    public function supprimerExtrait(int $idExtrait)
+    {
+        if (! $this->request->is('post')) {
+            return redirect()->to(base_url('floribondant/theme/extrait'));
+        }
+
+        $extrait = $this->extrait_model->find($idExtrait);
+
+        if ($extrait === null) {
+            return redirect()->to(base_url('floribondant/theme/extrait'))
+                ->with('error', 'Cet extrait n\'existe pas.');
+        }
+
+        // Seul un extrait désactivé peut être supprimé
+        if ((int) ($extrait['actif'] ?? 1) === 1) {
+            return redirect()->to(base_url('floribondant/theme/extrait'))
+                ->with('error', 'Désactivez l\'extrait avant de le supprimer définitivement.');
+        }
+
+        $nbDetachees = $this->extrait_model->deleteExtraitById($idExtrait);
+
+        if ($nbDetachees === false) {
+            return redirect()->to(base_url('floribondant/theme/extrait'))
+                ->with('error', "L'extrait n'a pas pu être supprimé. Veuillez réessayer.");
+        }
+
+        $message = 'Extrait « ' . $extrait['titre'] . ' » supprimé définitivement.';
+        if ($nbDetachees > 0) {
+            $message .= ' ' . $nbDetachees . ' question(s) qui l\'utilisaient n\'ont plus d\'extrait.';
+        }
+
+        return redirect()->to(base_url('floribondant/theme/extrait'))
+            ->with('success', $message);
+    }
+
+    /**
+     * Réactivation d'un extrait désactivé, seulement s'il est valide.
      *
      * @param int $idExtrait Identifiant de l'extrait à réactiver
      * @return RedirectResponse Retour à la liste des extraits

@@ -42,7 +42,7 @@ class AdminLeconController extends AdminController
         // Colonnes triables
         $colonnes = [
             'titre'      => ['entete' => 'Titre', 'phrase' => 'par titre', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
-            'theme'      => ['entete' => 'Thème', 'phrase' => 'par thème', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
+            'theme'      => ['entete' => 'Thème'],
             'auteur'     => ['entete' => 'Auteur', 'phrase' => 'par auteur', 'asc' => 'de A à Z', 'desc' => 'de Z à A'],
             'date_ajout' => ['entete' => 'Ajoutée le', 'phrase' => 'par date d\'ajout', 'asc' => 'de la plus ancienne à la plus récente', 'desc' => 'de la plus récente à la plus ancienne'],
             'date_modif' => ['entete' => 'Dernière modification', 'phrase' => 'par date de modification', 'asc' => 'de la plus ancienne à la plus récente', 'desc' => 'de la plus récente à la plus ancienne'],
@@ -51,9 +51,9 @@ class AdminLeconController extends AdminController
         // -1 pour tous les thèmes
         $themeSelect = get_int('id_theme', -1);
 
-        // Seules les clés de $colonnes sont acceptées
+        // Seules les colonnes triables (avec une phrase) sont acceptées
         $tri = $this->request->getGet('tri');
-        if (! in_array($tri, array_keys($colonnes), true)) {
+        if (! is_string($tri) || ! isset($colonnes[$tri]['phrase'])) {
             $tri = null;
         }
 
@@ -132,9 +132,37 @@ class AdminLeconController extends AdminController
     }
 
     /**
-     * « Suppression » d'une leçon (la desactive)
+     * Désactivation d'une leçon : elle n'est plus affichée sur le site.
      *
      * @param int $idLecon Identifiant de la leçon à désactiver
+     * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste des leçons
+     *
+     * @author Raphael BIERLAIRE
+     */
+    public function desactiverLecon(int $idLecon)
+    {
+        // Désactivation uniquement par le formulaire (POST)
+        if (! $this->request->is('post')) {
+            return redirect()->to(base_url('floribondant/theme/lecons'));
+        }
+
+        if ($this->lecon_model->getLeconById($idLecon) === null) {
+            throw PageNotFoundException::forPageNotFound('Leçon introuvable');
+        }
+
+        if ($this->lecon_model->updateLecon(['actif' => 0], $idLecon)) {
+            return redirect()->to(site_url('floribondant/theme/lecons'))
+                ->with('success', 'Leçon désactivée : elle est rangée à la fin de la liste.');
+        }
+
+        return redirect()->to(site_url('floribondant/theme/lecons'))
+            ->with('error', "La leçon n'a pas pu être désactivée. Veuillez réessayer.");
+    }
+
+    /**
+     * Suppression définitive d'une leçon désactivée.
+     *
+     * @param int $idLecon Identifiant de la leçon à supprimer
      * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste des leçons
      *
      * @author Raphael BIERLAIRE
@@ -146,21 +174,29 @@ class AdminLeconController extends AdminController
             return redirect()->to(base_url('floribondant/theme/lecons'));
         }
 
-        if ($this->lecon_model->getLeconById($idLecon) === null) {
+        $lecon = $this->lecon_model->getLeconById($idLecon);
+
+        if ($lecon === null) {
             throw PageNotFoundException::forPageNotFound('Leçon introuvable');
         }
 
-        if ($this->lecon_model->updateLecon(['actif' => 0], $idLecon)) {
+        // Seule une leçon désactivée peut être supprimée
+        if ((int) $lecon->actif === 1) {
             return redirect()->to(site_url('floribondant/theme/lecons'))
-                ->with('success', 'Leçon supprimée : elle est désactivée et rangée à la fin de la liste.');
+                ->with('error', 'Désactivez la leçon avant de la supprimer définitivement.');
+        }
+
+        if (! $this->lecon_model->deleteLeconById($idLecon)) {
+            return redirect()->to(site_url('floribondant/theme/lecons'))
+                ->with('error', "La leçon n'a pas pu être supprimée. Veuillez réessayer.");
         }
 
         return redirect()->to(site_url('floribondant/theme/lecons'))
-            ->with('error', "La leçon n'a pas pu être supprimée. Veuillez réessayer.");
+            ->with('success', 'Leçon « ' . $lecon->titre . ' » supprimée définitivement.');
     }
 
     /**
-     * Réactivation d'une leçon supprimée (désactivée), seulement si elle est valide.
+     * Réactivation d'une leçon désactivée, seulement si elle est valide.
      *
      * @param int $idLecon Identifiant de la leçon à réactiver
      * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste des leçons
@@ -317,7 +353,7 @@ class AdminLeconController extends AdminController
                     $errors['id_theme'] = "Le thème choisi n'existe pas.";
                 }
 
-                // Deux leçons ne peuvent pas avoir le même titre (leçons supprimées comprises)
+                // Deux leçons ne peuvent pas avoir le même titre (leçons désactivées comprises)
                 if (! isset($errors['titre'])
                     && $this->nomDejaPris($this->lecon_model, 'titre', $formData['titre'], empty($form->modifier) ? null : $form->modifier)) {
                     $errors['titre'] = 'Une leçon possède déjà le même titre.';

@@ -178,6 +178,41 @@
     cursor: not-allowed;
 }
 
+/* Poubelle : supprime définitivement un élément désactivé (rouge plein, carré) */
+.sio-admin__btn-poubelle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid var(--state-error);
+    border-radius: 8px;
+    background: var(--state-error);
+    color: var(--white);
+    cursor: pointer;
+}
+
+.sio-admin__btn-poubelle:hover {
+    filter: brightness(0.9);
+}
+
+.sio-admin__btn-poubelle:focus-visible {
+    outline: 2px solid var(--state-error);
+    outline-offset: 2px;
+}
+
+.sio-admin__btn-poubelle:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: none;
+}
+
+.sio-admin__icone-poubelle {
+    display: block;
+    pointer-events: none;
+}
+
 /* ---------- Tableau ---------- */
 .sio-admin__quiz-liste {
     list-style: none;
@@ -601,6 +636,11 @@
 /* Bouton "Supprimer" un peu moins haut dans le tableau */
 .sio-admin__section .sio-admin__btn-supprimer,
 .sio-admin__section .sio-admin__btn-reactiver {
+    min-height: 32px;
+}
+
+.sio-admin__section .sio-admin__btn-poubelle {
+    width: 32px;
     min-height: 32px;
 }
 

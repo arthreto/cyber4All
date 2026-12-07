@@ -95,7 +95,6 @@ class LeconModel extends Model
         // Colonnes autorisées pour le tri
         $colonnesTri = [
             'titre'      => 'lecon.titre',
-            'theme'      => 'theme.nom',
             'date_ajout' => 'lecon.date_ajout',
             'date_modif' => 'lecon.date_modif',
         ];
@@ -223,6 +222,25 @@ class LeconModel extends Model
         } catch (DatabaseException $e) {
             log_message('error', 'Erreur getIdsThemesAvecLecon : {exception}', ['exception' => $e]);
             return [];
+        }
+    }
+
+    /**
+     * Supprime définitivement une leçon de la base.
+     *
+     * @param int $idLecon Identifiant de la leçon.
+     * @return bool True si la suppression a réussi, false sinon.
+     *
+     * @author Raphael Bierlaire
+     */
+    public function deleteLeconById(int $idLecon): bool
+    {
+        try {
+            return (bool) $this->delete($idLecon);
+
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de suppression d'une leçon : {exception}", ['exception' => $e]);
+            return false;
         }
     }
 }

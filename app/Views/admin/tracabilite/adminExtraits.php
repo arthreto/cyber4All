@@ -103,7 +103,7 @@ foreach ($pages as $p) {
                         $urlModifier = 'floribondant/theme/extrait/modifier/' . $extrait['id'];
                         $nbQuestions = (int) $extrait['nb_questions'];
 
-                        // Extrait supprimé (désactivé)
+                        // Extrait désactivé
                         $estActif = (int) ($extrait['actif'] ?? 1) === 1;
 
                         $classesLigne = 'mots-table__body-row';
@@ -114,8 +114,8 @@ foreach ($pages as $p) {
                             $classesLigne .= ' sio-admin__ligne--nouvelle';
                         }
 
-                        // Message de confirmation de la suppression
-                        $confirmation = 'Supprimer l\'extrait « ' . $extrait['titre'] . ' » ?';
+                        // Message de confirmation de la désactivation
+                        $confirmation = 'Désactiver l\'extrait « ' . $extrait['titre'] . ' » ?';
                         if ($nbQuestions > 0) {
                             $confirmation .= ' Les ' . $nbQuestions . ' question(s) qui l\'utilisent seront désactivées, et les quiz qui n\'ont plus assez de questions aussi.';
                         }
@@ -149,19 +149,27 @@ foreach ($pages as $p) {
                                 <div class="sio-admin__ligne-actions">
                                     <?= anchor($urlModifier, 'Modifier', ['class' => 'sio-admin__btn-secondaire sio-admin__btn--petit']) ?>
 
-                                    <!-- Supprimer = désactiver l'extrait -->
+                                    <!-- Désactiver l'extrait -->
                                     <?php if ($estActif): ?>
-                                    <?= form_open('floribondant/theme/extrait/supprimer/' . $extrait['id'], [
+                                    <?= form_open('floribondant/theme/extrait/desactiver/' . $extrait['id'], [
                                         'class'    => 'mots-table__delete-form',
                                         'onsubmit' => 'return confirm(\'' . $confirmation . '\');',
                                     ]) ?>
-                                    <?= form_button(['type' => 'submit', 'content' => 'Supprimer', 'class' => 'sio-admin__btn-supprimer']) ?>
+                                    <?= form_button(['type' => 'submit', 'content' => 'Désactiver', 'class' => 'sio-admin__btn-supprimer']) ?>
                                     <?= form_close() ?>
                                     <?php else: ?>
                                     <!-- Réactiver l'extrait -->
                                     <?= view('admin/tracabilite/boutonReactiver', [
                                         'url'    => 'floribondant/theme/extrait/reactiver/' . $extrait['id'],
                                         'raison' => $raisonsReactivation[(int) $extrait['id']] ?? null,
+                                    ]) ?>
+                                    <!-- Supprimer définitivement l'extrait (ses questions sont gardées, sans extrait) -->
+                                    <?= view('admin/tracabilite/boutonSupprimer', [
+                                        'url'           => 'floribondant/theme/extrait/supprimer/' . $extrait['id'],
+                                        'libelle'       => (string) $extrait['titre'],
+                                        'avertissement' => $nbQuestions > 0
+                                            ? $nbQuestions . ' question(s) qui l\'utilisent seront gardées, mais sans extrait.'
+                                            : '',
                                     ]) ?>
                                     <?php endif; ?>
                                 </div>

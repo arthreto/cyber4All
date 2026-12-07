@@ -147,12 +147,46 @@ class AdminQuizController extends AdminController
     }
 
     /**
-     * Suppression d'un quiz.
-
-     * @param int $idQuiz Identifiant du quiz à supprimer
+     * Désactivation d'un quiz : il n'est plus proposé, ses questions sont gardées.
+     *
+     * @param int $idQuiz Identifiant du quiz à désactiver
      * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz
      *
      * @author Arthur
+     */
+    public function desactiverQuiz(int $idQuiz)
+    {
+        // Désactivation uniquement en POST
+        if (! $this->request->is('post')) {
+            return redirect()->to(base_url('floribondant/theme/quiz'));
+        }
+
+        $quiz = $this->quiz_model->find($idQuiz);
+
+        if ($quiz === null) {
+            return redirect()->to(base_url('floribondant/theme/quiz'))
+                ->with('error', 'Ce quiz n\'existe pas.');
+        }
+
+        // Désactivation, les questions du quiz sont gardées
+        if (! $this->quiz_model->updateQuiz(['actif' => 0], $idQuiz)) {
+            return redirect()->to(base_url('floribondant/theme/quiz'))
+                ->with('error', "Le quiz n'a pas pu être désactivé. Veuillez réessayer.");
+        }
+
+        return redirect()->to(base_url('floribondant/theme/quiz'))
+            ->with('success', 'Quiz « ' . $quiz->titre . ' » désactivé : il est rangé à la fin de la liste.');
+    }
+
+    /**
+     * Suppression définitive d'un quiz désactivé.
+     *
+     * Ses liaisons avec les questions sont supprimées, les questions elles-mêmes sont gardées.
+     *
+     * @param int $idQuiz Identifiant du quiz à supprimer
+     * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz
+     *
+     * @author Raphael Bierlaire
      */
     public function supprimerQuiz(int $idQuiz)
     {
@@ -168,18 +202,23 @@ class AdminQuizController extends AdminController
                 ->with('error', 'Ce quiz n\'existe pas.');
         }
 
-        // Désactivation, les questions du quiz sont gardées
-        if (! $this->quiz_model->updateQuiz(['actif' => 0], $idQuiz)) {
+        // Seul un quiz désactivé peut être supprimé
+        if ((int) $quiz->actif === 1) {
+            return redirect()->to(base_url('floribondant/theme/quiz'))
+                ->with('error', 'Désactivez le quiz avant de le supprimer définitivement.');
+        }
+
+        if (! $this->quiz_model->deleteQuizById($idQuiz)) {
             return redirect()->to(base_url('floribondant/theme/quiz'))
                 ->with('error', "Le quiz n'a pas pu être supprimé. Veuillez réessayer.");
         }
 
         return redirect()->to(base_url('floribondant/theme/quiz'))
-            ->with('success', 'Quiz « ' . $quiz->titre . ' » supprimé : il est désactivé et rangé à la fin de la liste.');
+            ->with('success', 'Quiz « ' . $quiz->titre . ' » supprimé définitivement. Ses questions sont gardées.');
     }
 
     /**
-     * Réactivation d'un quiz supprimé, s'il est valide et complet.
+     * Réactivation d'un quiz désactivé, s'il est valide et complet.
      *
      * @param int $idQuiz Identifiant du quiz à réactiver
      * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz

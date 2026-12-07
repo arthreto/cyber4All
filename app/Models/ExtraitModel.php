@@ -178,7 +178,7 @@ class ExtraitModel extends Model
      * @param int $idExtrait Identifiant de l'extrait.
      * @return array|false Identifiants des questions désactivées, false en cas d'erreur.
      */
-    public function deleteExtraitById(int $idExtrait): array|false
+    public function desactiverExtrait(int $idExtrait): array|false
     {
         try {
             $this->db->transBegin();
@@ -206,13 +206,51 @@ class ExtraitModel extends Model
 
         } catch (DatabaseException $e) {
             $this->db->transRollback();
+            log_message('error', "Erreur de désactivation d'un extrait : {exception}", ['exception' => $e]);
+            return false;
+        }
+    }
+
+    /**
+     * Supprime définitivement un extrait de la base.
+     *
+     * Les questions qui l'utilisent sont d'abord détachées (id_extrait = NULL),
+     * car la clé étrangère question.id_extrait bloque la suppression (RESTRICT).
+     *
+     * @param int $idExtrait Identifiant de l'extrait.
+     * @return int|false Nombre de questions détachées, false en cas d'erreur.
+     *
+     * @author Raphael Bierlaire
+     */
+    public function deleteExtraitById(int $idExtrait): int|false
+    {
+        try {
+            $this->db->transBegin();
+
+            $this->db->table('question')
+                ->where('id_extrait', $idExtrait)
+                ->update(['id_extrait' => null]);
+            $nbDetachees = $this->db->affectedRows();
+
+            $this->delete($idExtrait);
+
+            if ($this->db->transStatus() === false) {
+                $this->db->transRollback();
+                return false;
+            }
+
+            $this->db->transCommit();
+            return $nbDetachees;
+
+        } catch (DatabaseException $e) {
+            $this->db->transRollback();
             log_message('error', "Erreur de suppression d'un extrait : {exception}", ['exception' => $e]);
             return false;
         }
     }
 
     /**
-     * Réactive un extrait supprimé (désactivé).
+     * Réactive un extrait désactivé.
      *
      * @param int $idExtrait Identifiant de l'extrait.
      * @return bool True si la réactivation a réussi, false sinon.
