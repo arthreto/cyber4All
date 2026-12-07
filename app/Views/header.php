@@ -170,6 +170,16 @@ $themeList = $themeList ?? model(\App\Models\ThemeModel::class)->getAllThemes();
                     </li>
                     <li class="menu-nav__item">
                         <?= anchor(
+                                base_url('choix'),
+                                'Ingénierie sociale',
+                                [
+                                        'title'=>"Accéder à la page de choix des quiz",
+                                        'class'=>"menu-nav__lien"
+                                ]
+                        ) ?>
+                    </li>
+                    <li class="menu-nav__item">
+                        <?= anchor(
                                 base_url('selectionMode'),
                                 'flashcard',
                                 [

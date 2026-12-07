@@ -1,6 +1,8 @@
 <?php
 
 use App\Controllers\admin\AdminLeconController;
+use App\Controllers\admin\AdminIngeSocialController;
+use App\Controllers\IngeSocialeController;
 use CodeIgniter\Router\RouteCollection;
 
 /**
@@ -184,5 +186,11 @@ $routes->match(['get', 'post'], 'apprend/(:num)', 'FlashCard\FlashcardController
 $routes->match(['get', 'post'], 'exerce/(:num)', 'FlashCard\FlashcardController::sexercer/$1');
 $routes->get('retourExercice/(:num)', 'FlashCard\FlashcardController::retourExercice/$1');
 
-
-
+// Gestion de l'espace de l'inge social
+$routes->get('choix', 'IngeSocialeController::choix');
+$routes->get('coursIngeSociale', 'IngeSocialeController::ChoixCoursInge');
+$routes->get('quizIngeSociale', 'IngeSocialeController::quizInge');
+$routes->get('ingeSociale/cours/(:num)', 'IngeSocialeController::afficherCours/$1');
+$routes->post('ingeSocial/repondre', 'IngeSocialeController::repondre');
+$routes->get('ingeSocial/detailQuizIngeSociale', 'IngeSocialeController::detailQuizIngeSociale');
+$routes->get('adminIngeSocial', 'admin\AdminIngeSocialController::index');
