@@ -122,7 +122,7 @@ foreach ($pages as $p) {
                         ?>
                         <tr class="<?= $classesLigne ?>">
                             <td class="mots-table__cell">
-                                <?= anchor('floribondant/theme/lecons/modifier/' . $lecon->id, esc($lecon->titre), ['class' => 'mots-table__link mots-table__titre']) ?>
+                                <?= anchor('floribondant/theme/lecons/modifier/' . $lecon->id, esc($lecon->titre), ['class' => 'mots-table__link mots-table__titre', 'title' => $lecon->titre]) ?>
                                 <?php if (! $estActive): ?>
                                     <span class="sio-admin__badge sio-admin__badge--faux">Inactive</span>
                                 <?php endif; ?>
@@ -166,7 +166,7 @@ foreach ($pages as $p) {
                                     <!-- Réactiver la leçon -->
                                     <?= view('admin/tracabilite/boutonReactiver', [
                                         'url'    => 'floribondant/theme/lecons/reactiver/' . $lecon->id,
-                                        'raison' => $raisonsReactivation[(int) $lecon->id] ?? null,
+                                        'raison' => null,
                                     ]) ?>
                                     <!-- Supprimer définitivement la leçon -->
                                     <?= view('admin/tracabilite/boutonSupprimer', [

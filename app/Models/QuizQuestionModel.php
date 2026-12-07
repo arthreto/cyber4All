@@ -69,22 +69,20 @@ class QuizQuestionModel extends Model
 
             $quiz =array_unique(array_map('intval', $quiz));
 
-            // Ajout des nouvelles liaisons
-            foreach ($quiz as $idQuiz) {
-                if (!in_array($idQuiz, $idsExistants)) {
-                    $builder->insert([
-                        'id_question' => $idQuestion,
-                        'id_quiz' => $idQuiz
-                    ]);
+            // Suppression des liaisons qui n'existent plus (avant les ajouts : le trigger
+            // trig_before_insert_quiz_question refuse un ajout dans un quiz plein)
+            foreach ($idsExistants as $idQuiz) {
+                if (!in_array((int) $idQuiz, $quiz)
+                    && ! $builder->where('id_question', $idQuestion)->where('id_quiz', $idQuiz)->delete()) {
+                    return false;
                 }
             }
 
-            // Suppression des liaisons qui n'existe plus
-            foreach ($idsExistants as $idQuiz) {
-                if (!in_array((int) $idQuiz, $quiz)) {
-                    $builder->where('id_question', $idQuestion)
-                        ->where('id_quiz', $idQuiz)
-                        ->delete();
+            // Ajout des nouvelles liaisons (arrêt au premier refus de la base, pour garder son message)
+            foreach ($quiz as $idQuiz) {
+                if (!in_array($idQuiz, $idsExistants)
+                    && ! $builder->insert(['id_question' => $idQuestion, 'id_quiz' => $idQuiz])) {
+                    return false;
                 }
             }
 
@@ -134,22 +132,20 @@ class QuizQuestionModel extends Model
             $idsExistants = array_map('intval', $this->getIdsQuestionsByQuiz($idQuiz));
             $questions = array_unique(array_map('intval', $questions));
 
-            // Ajout des nouvelles liaisons
-            foreach ($questions as $idQuestion) {
-                if (!in_array($idQuestion, $idsExistants, true)) {
-                    $builder->insert([
-                        'id_question' => $idQuestion,
-                        'id_quiz' => $idQuiz
-                    ]);
+            // Suppression des liaisons qui n'existent plus (avant les ajouts : le trigger
+            // trig_before_insert_quiz_question refuse un ajout dans un quiz plein)
+            foreach ($idsExistants as $idQuestion) {
+                if (!in_array($idQuestion, $questions, true)
+                    && ! $builder->where('id_quiz', $idQuiz)->where('id_question', $idQuestion)->delete()) {
+                    return false;
                 }
             }
 
-            // Suppression des liaisons qui n'existent plus
-            foreach ($idsExistants as $idQuestion) {
-                if (!in_array($idQuestion, $questions, true)) {
-                    $builder->where('id_quiz', $idQuiz)
-                        ->where('id_question', $idQuestion)
-                        ->delete();
+            // Ajout des nouvelles liaisons (arrêt au premier refus de la base, pour garder son message)
+            foreach ($questions as $idQuestion) {
+                if (!in_array($idQuestion, $idsExistants, true)
+                    && ! $builder->insert(['id_question' => $idQuestion, 'id_quiz' => $idQuiz])) {
+                    return false;
                 }
             }
 
@@ -158,40 +154,6 @@ class QuizQuestionModel extends Model
         } catch (DatabaseException $e) {
             log_message('error', "Erreur de mise à jour des liaisons quiz-question : {exception}", ['exception' => $e]);
             return false;
-        }
-    }
-
-    /**
-     * Quiz déjà complets parmi ceux où l'on veut rattacher une question.
-     *
-     * @param int|null $idQuestion Question modifiée, null pour une nouvelle question.
-     * @param array    $quiz       Identifiants des quiz cochés.
-     * @return array|null Quiz complets, null en cas d'erreur.
-     */
-    public function getQuizComplets(?int $idQuestion, array $quiz): ?array
-    {
-        $dejaRattaches = $idQuestion === null ? [] : array_map('intval', $this->getIdsQuizByQuestion($idQuestion));
-        $nouveaux = array_values(array_diff(array_unique(array_map('intval', $quiz)), $dejaRattaches));
-
-        if ($nouveaux === []) {
-            return [];
-        }
-
-        try {
-            $lignes = $this->db->table('quiz')
-                ->select('quiz.titre, quiz.nb_questions, COUNT(quiz_question.id_question) AS nb_actuel')
-                ->join('quiz_question', 'quiz_question.id_quiz = quiz.id', 'left')
-                ->whereIn('quiz.id', $nouveaux)
-                ->groupBy('quiz.id')
-                ->get()
-                ->getResultArray();
-
-            return array_values(array_filter($lignes, fn (array $l): bool
-                => (int) $l['nb_questions'] > 0 && (int) $l['nb_actuel'] >= (int) $l['nb_questions']));
-
-        } catch (DatabaseException $e) {
-            log_message('error', "Erreur de vérification des quiz complets : {exception}", ['exception' => $e]);
-            return null;
         }
     }
 
@@ -228,14 +190,16 @@ class QuizQuestionModel extends Model
     }
 
     /**
-     * Désactive les quiz actifs qui n'ont plus assez de questions actives.
+     * Identifiants des quiz actifs parmi ceux donnés.
+     * À appeler avant une modification, puis getTitresQuizInactifsByIds() après :
+     * les quiz devenus incomplets sont désactivés par les triggers de la base.
      *
-     * @param array $idsQuiz Identifiants des quiz à vérifier.
-     * @return array Titres des quiz désactivés.
+     * @param array $idsQuiz Identifiants des quiz.
+     * @return array Identifiants des quiz actifs.
      *
      * @author Raphael Bierlaire
      */
-    public function desactiverQuizIncomplets(array $idsQuiz): array
+    public function getIdsQuizActifsByIds(array $idsQuiz): array
     {
         $idsQuiz = array_values(array_unique(array_map('intval', $idsQuiz)));
 
@@ -244,33 +208,49 @@ class QuizQuestionModel extends Model
         }
 
         try {
-            // Nombre de questions actives par quiz
             $lignes = $this->db->table('quiz')
-                ->select('quiz.id, quiz.titre, quiz.nb_questions')
-                ->select('SUM(CASE WHEN question.actif = 1 THEN 1 ELSE 0 END) AS nb_actives', false)
-                ->join('quiz_question', 'quiz_question.id_quiz = quiz.id', 'left')
-                ->join('question', 'question.id = quiz_question.id_question', 'left')
-                ->whereIn('quiz.id', $idsQuiz)
-                ->where('quiz.actif', 1)
-                ->groupBy('quiz.id')
+                ->select('id')
+                ->whereIn('id', $idsQuiz)
+                ->where('actif', 1)
                 ->get()
                 ->getResultArray();
 
-            $incomplets = array_values(array_filter($lignes, fn (array $l): bool
-                => (int) $l['nb_actives'] < (int) $l['nb_questions']));
-
-            if ($incomplets === []) {
-                return [];
-            }
-
-            $this->db->table('quiz')
-                ->whereIn('id', array_column($incomplets, 'id'))
-                ->update(['actif' => 0]);
-
-            return array_column($incomplets, 'titre');
+            return array_map('intval', array_column($lignes, 'id'));
 
         } catch (DatabaseException $e) {
-            log_message('error', "Erreur de désactivation des quiz incomplets : {exception}", ['exception' => $e]);
+            log_message('error', "Erreur de récupération des quiz actifs : {exception}", ['exception' => $e]);
+            return [];
+        }
+    }
+
+    /**
+     * Titres des quiz inactifs parmi ceux donnés : ceux que la base a désactivés.
+     *
+     * @param array $idsQuiz Identifiants des quiz actifs avant la modification.
+     * @return array Titres des quiz désormais inactifs.
+     *
+     * @author Raphael Bierlaire
+     */
+    public function getTitresQuizInactifsByIds(array $idsQuiz): array
+    {
+        $idsQuiz = array_values(array_unique(array_map('intval', $idsQuiz)));
+
+        if ($idsQuiz === []) {
+            return [];
+        }
+
+        try {
+            $lignes = $this->db->table('quiz')
+                ->select('titre')
+                ->whereIn('id', $idsQuiz)
+                ->where('actif', 0)
+                ->get()
+                ->getResultArray();
+
+            return array_column($lignes, 'titre');
+
+        } catch (DatabaseException $e) {
+            log_message('error', "Erreur de récupération des quiz désactivés : {exception}", ['exception' => $e]);
             return [];
         }
     }

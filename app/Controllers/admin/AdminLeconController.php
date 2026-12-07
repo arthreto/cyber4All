@@ -102,19 +102,10 @@ class AdminLeconController extends AdminController
 
         $leconList = array_slice($lecons, ($page - 1) * $parPage, $parPage);
 
-        // Leçons inactives de la page, raison qui empêche la réactivation (null = réactivable)
-        $raisonsReactivation = [];
-        foreach ($leconList as $lecon) {
-            if ($lecon->actif != 1) {
-                $raisonsReactivation[$lecon->id] = $this->raisonNonReactivable($lecon->id);
-            }
-        }
-
         $data = [
             'onglet'       => 'lecons',
             'themeSelect'  => $themeSelect,
             'leconList'    => $leconList,
-            'raisonsReactivation' => $raisonsReactivation,
             'idNouveau'    => $idNouveau,
             'totalLecons'  => $totalLecons,
             'filtreThemes' => $this->filtreThemes($base, $this->theme_model->getAllThemes(), $themeSelect, $parametresTri),
@@ -196,7 +187,7 @@ class AdminLeconController extends AdminController
     }
 
     /**
-     * Réactivation d'une leçon désactivée, seulement si elle est valide.
+     * Réactivation d'une leçon désactivée (sa validité est garantie par la base).
      *
      * @param int $idLecon Identifiant de la leçon à réactiver
      * @return \CodeIgniter\HTTP\RedirectResponse Redirection vers la liste des leçons
@@ -205,11 +196,8 @@ class AdminLeconController extends AdminController
      */
     public function reactiverLecon(int $idLecon)
     {
-        $raison = $this->raisonNonReactivable($idLecon);
-
-        if ($raison !== null) {
-            return redirect()->to(site_url('floribondant/theme/lecons'))
-                ->with('error', 'La leçon ne peut pas être réactivée : ' . $raison);
+        if ($this->lecon_model->getLeconById($idLecon) === null) {
+            throw PageNotFoundException::forPageNotFound('Leçon introuvable');
         }
 
         if (! $this->lecon_model->updateLecon(['actif' => 1], $idLecon)) {
@@ -220,39 +208,6 @@ class AdminLeconController extends AdminController
         return redirect()->to(site_url('floribondant/theme/lecons'))
             ->with('id_nouveau', $idLecon)
             ->with('success', 'Leçon réactivée : elle est de nouveau affichée sur le site.');
-    }
-
-    /**
-     * Vérifie qu'une leçon inactive peut être réactivée
-     *
-     * @param int $idLecon Identifiant de la leçon
-     * @return string|null Raison du refus, ou null si la leçon peut être réactivée.
-     *
-     * @author Raphael BIERLAIRE
-     */
-    private function raisonNonReactivable(int $idLecon): ?string
-    {
-        $lecon = $this->lecon_model->getLeconById($idLecon);
-
-        if ($lecon === null) {
-            return "cette leçon n'existe pas.";
-        }
-        if ($lecon->actif === 1) {
-            return 'elle est déjà active.';
-        }
-        if ($this->theme_model->find($lecon->id_theme) === null) {
-            return "son thème n'existe plus : modifiez-la pour en choisir un autre.";
-        }
-
-        $longueurTitre = mb_strlen(trim($lecon->titre));
-        if ($longueurTitre < 3 || $longueurTitre > 150) {
-            return 'son titre doit contenir entre 3 et 150 caractères : modifiez-la.';
-        }
-        if (trim($lecon->contenu) === '') {
-            return 'son contenu est vide : modifiez-la.';
-        }
-
-        return null;
     }
 
     /**
@@ -322,11 +277,11 @@ class AdminLeconController extends AdminController
                     ],
                     'titre' => [
                         'label' => 'Titre',
-                        'rules' => 'required|min_length[3]|max_length[150]',
+                        'rules' => 'required|min_length[3]|max_length[50]',
                         'errors' => [
                             'required' => 'Veuillez renseigner un titre.',
                             'min_length' => 'Le titre doit contenir au moins 3 caractères.',
-                            'max_length' => 'Le titre ne peut pas dépasser 150 caractères.',
+                            'max_length' => 'Le titre ne peut pas dépasser 50 caractères.',
                         ],
                     ],
                     'contenu' => [
@@ -348,17 +303,9 @@ class AdminLeconController extends AdminController
 
                 if (!$this->validateData($formData, $rules)) {
                     $errors = $this->validator->getErrors();
-                } elseif ($this->theme_model->find($form->id_theme) === null) {
-                    // Aucun thème n'a cet id
-                    $errors['id_theme'] = "Le thème choisi n'existe pas.";
                 }
 
-                // Deux leçons ne peuvent pas avoir le même titre (leçons désactivées comprises)
-                if (! isset($errors['titre'])
-                    && $this->nomDejaPris($this->lecon_model, 'titre', $formData['titre'], empty($form->modifier) ? null : $form->modifier)) {
-                    $errors['titre'] = 'Une leçon possède déjà le même titre.';
-                }
-
+                // Thème existant et titre unique (leçons désactivées comprises) : vérifiés par la base
                 if (empty($errors)) {
                     $estModification = !empty($form->modifier);
 
@@ -385,7 +332,10 @@ class AdminLeconController extends AdminController
                                 : 'Leçon créée avec succès !');
                     }
 
-                    $errors['enregistrement'] = "La leçon n'a pas pu être enregistrée. Veuillez réessayer.";
+                    $errors = $this->erreurBase(
+                        "La leçon n'a pas pu être enregistrée. Veuillez réessayer.",
+                        ['uq_lecon_titre' => 'titre', 'lecon_theme_id_fk' => 'id_theme']
+                    );
                 }
             }
 

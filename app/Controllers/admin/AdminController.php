@@ -39,29 +39,47 @@ abstract class AdminController extends BaseController
     }
 
     /**
-     * Vérifie si un nom (titre, énoncé) est déjà pris par un autre élément de la même table.
+     * Messages des contraintes UNIQUE et des clés étrangères de la base de traçabilité.
+     */
+    private const MESSAGES_CONTRAINTES = [
+        'uq_quiz_titre'        => 'Un quiz possède déjà le même titre.',
+        'uq_extrait_titre'     => 'Un extrait possède déjà le même titre.',
+        'uq_lecon_titre'       => 'Une leçon possède déjà le même titre.',
+        'uq_question_libelle'  => 'Une question possède déjà le même énoncé.',
+        'quiz_theme_id_fk'     => "Le thème choisi n'existe pas.",
+        'lecon_theme_id_fk'    => "Le thème choisi n'existe pas.",
+        'question_theme_id_fk' => "Le thème choisi n'existe pas.",
+    ];
+
+    /**
+     * Erreur à afficher quand la base de traçabilité refuse un enregistrement.
+     * À appeler juste après l'échec, avant le rollback (qui efface l'erreur).
      *
-     * @param \CodeIgniter\Model $model   Modèle de la table
-     * @param string             $champ   Colonne du nom (titre, libelle)
-     * @param string             $valeur  Nom saisi
-     * @param int|null           $idExclu Élément en cours de modification (null pour un ajout)
-     * @return bool true si un autre élément porte déjà ce nom
+     * @param string $messageDefaut Message si l'erreur n'est pas un refus de la base
+     * @param array  $champs        Champ du formulaire de chaque contrainte (ex. ['uq_quiz_titre' => 'titre'])
+     * @return array [champ => message], avec le champ 'enregistrement' quand aucun champ n'est concerné
      *
      * @author Raphael Bierlaire
      */
-    protected function nomDejaPris(\CodeIgniter\Model $model, string $champ, string $valeur, ?int $idExclu = null): bool
+    protected function erreurBase(string $messageDefaut, array $champs = []): array
     {
-        $valeur = trim($valeur);
-        if ($valeur === '') {
-            return false;
+        $erreur = \Config\Database::connect('tracabilite')->error();
+        $message = (string) $erreur['message'];
+
+        // Refus d'un trigger (SIGNAL) : son message est rédigé pour l'administrateur
+        if ((int) $erreur['code'] === 1644) {
+            return ['enregistrement' => $message];
         }
 
-        $builder = $model->builder()->where($champ, $valeur);
-        if ($idExclu !== null && $idExclu > 0) {
-            $builder->where('id !=', $idExclu);
+        // Contrainte UNIQUE ou clé étrangère : son nom est dans le message de la base
+        if (preg_match("/(?:for key '|CONSTRAINT `)(\w+)/", $message, $resultat)
+            && isset(self::MESSAGES_CONTRAINTES[$resultat[1]])) {
+            $contrainte = $resultat[1];
+
+            return [$champs[$contrainte] ?? 'enregistrement' => self::MESSAGES_CONTRAINTES[$contrainte]];
         }
 
-        return $builder->countAllResults() > 0;
+        return ['enregistrement' => $messageDefaut];
     }
 
     /**

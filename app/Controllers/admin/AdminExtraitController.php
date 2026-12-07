@@ -121,19 +121,10 @@ class AdminExtraitController extends AdminController
 
         $extraitList = array_slice($extraits, ($page - 1) * $parPage, $parPage);
 
-        // Extraits inactifs de la page : raison qui empêche la réactivation (null = réactivable)
-        $raisonsReactivation = [];
-        foreach ($extraitList as $extrait) {
-            if ((int) ($extrait['actif'] ?? 1) !== 1) {
-                $raisonsReactivation[(int) $extrait['id']] = $this->raisonNonReactivable((int) $extrait['id']);
-            }
-        }
-
         $data = [
             'onglet'        => 'extrait',
             'typeSelect'    => $typeSelect,
             'extraitList'   => $extraitList,
-            'raisonsReactivation' => $raisonsReactivation,
             'idNouveau'     => $idNouveau,
             'totalExtraits' => $totalExtraits,
             'typesExtrait'  => ExtraitModel::TYPES,
@@ -189,10 +180,10 @@ class AdminExtraitController extends AdminController
             $rules = [
                 'titre' => [
                     'label'  => 'Titre',
-                    'rules'  => 'required|max_length[100]',
+                    'rules'  => 'required|max_length[50]',
                     'errors' => [
                         'required'   => 'Veuillez renseigner le titre de l’extrait.',
-                        'max_length' => 'Le titre de l’extrait ne peut pas dépasser 100 caractères.',
+                        'max_length' => 'Le titre de l’extrait ne peut pas dépasser 50 caractères.',
                     ],
                 ],
                 'type' => [
@@ -217,12 +208,7 @@ class AdminExtraitController extends AdminController
                 $errors = $this->validator->getErrors();
             }
 
-            // Deux extraits ne peuvent pas avoir le même titre (extraits désactivés compris)
-            if (! isset($errors['titre'])
-                && $this->nomDejaPris($this->extrait_model, 'titre', $formData['titre'], empty($form->modifier) ? null : (int) $form->modifier)) {
-                $errors['titre'] = 'Un extrait possède déjà le même titre.';
-            }
-
+            // Deux extraits ne peuvent pas avoir le même titre (extraits désactivés compris) : vérifié par la base
             if (empty($errors)) {
                 $estModification = ! empty($form->modifier);
 
@@ -242,7 +228,10 @@ class AdminExtraitController extends AdminController
                             : 'Extrait créé avec succès !');
                 }
 
-                $errors['enregistrement'] = "L'extrait n'a pas pu être enregistré. Veuillez réessayer.";
+                $errors = $this->erreurBase(
+                    "L'extrait n'a pas pu être enregistré. Veuillez réessayer.",
+                    ['uq_extrait_titre' => 'titre']
+                );
             }
         }
 
@@ -285,7 +274,18 @@ class AdminExtraitController extends AdminController
                 ->with('error', 'Cet extrait n\'existe pas.');
         }
 
-        // L'extrait et ses questions actives passent inactifs
+        // Quiz actifs des questions actives de l'extrait, avant la désactivation
+        $quizQuestionModel = new QuizQuestionModel();
+        $idsQuestionsActives = array_column(
+            array_filter($this->extrait_model->getQuestionsByExtrait($idExtrait), fn (array $q): bool => (int) $q['actif'] === 1),
+            'id'
+        );
+        $quizActifsAvant = $quizQuestionModel->getIdsQuizActifsByIds(
+            $quizQuestionModel->getIdsQuizByQuestions($idsQuestionsActives)
+        );
+
+        // L'extrait passe inactif : les triggers désactivent ses questions actives,
+        // puis les quiz qui n'ont plus assez de questions actives
         $questionsDesactivees = $this->extrait_model->desactiverExtrait($idExtrait);
 
         if ($questionsDesactivees === false) {
@@ -293,14 +293,8 @@ class AdminExtraitController extends AdminController
                 ->with('error', "L'extrait n'a pas pu être désactivé. Veuillez réessayer.");
         }
 
-        // Quiz de ces questions qui n'ont plus assez de questions actives : désactivés aussi
-        $quizDesactives = [];
-        if ($questionsDesactivees !== []) {
-            $quizQuestionModel = new QuizQuestionModel();
-            $quizDesactives = $quizQuestionModel->desactiverQuizIncomplets(
-                $quizQuestionModel->getIdsQuizByQuestions($questionsDesactivees)
-            );
-        }
+        // Quiz désactivés par la base
+        $quizDesactives = $quizQuestionModel->getTitresQuizInactifsByIds($quizActifsAvant);
 
         $message = 'Extrait « ' . $extrait['titre'] . ' » désactivé : il est rangé à la fin de la liste.';
         if ($questionsDesactivees !== []) {
@@ -335,17 +329,12 @@ class AdminExtraitController extends AdminController
                 ->with('error', 'Cet extrait n\'existe pas.');
         }
 
-        // Seul un extrait désactivé peut être supprimé
-        if ((int) ($extrait['actif'] ?? 1) === 1) {
-            return redirect()->to(base_url('floribondant/theme/extrait'))
-                ->with('error', 'Désactivez l\'extrait avant de le supprimer définitivement.');
-        }
-
+        // Seul un extrait désactivé peut être supprimé : la base refuse la suppression d'un extrait actif
         $nbDetachees = $this->extrait_model->deleteExtraitById($idExtrait);
 
         if ($nbDetachees === false) {
             return redirect()->to(base_url('floribondant/theme/extrait'))
-                ->with('error', "L'extrait n'a pas pu être supprimé. Veuillez réessayer.");
+                ->with('error', $this->erreurBase("L'extrait n'a pas pu être supprimé. Veuillez réessayer.")['enregistrement']);
         }
 
         $message = 'Extrait « ' . $extrait['titre'] . ' » supprimé définitivement.';
@@ -358,7 +347,7 @@ class AdminExtraitController extends AdminController
     }
 
     /**
-     * Réactivation d'un extrait désactivé, seulement s'il est valide.
+     * Réactivation d'un extrait désactivé (sa validité est garantie par la base).
      *
      * @param int $idExtrait Identifiant de l'extrait à réactiver
      * @return RedirectResponse Retour à la liste des extraits
@@ -367,11 +356,9 @@ class AdminExtraitController extends AdminController
      */
     public function reactiverExtrait(int $idExtrait)
     {
-        $raison = $this->raisonNonReactivable($idExtrait);
-
-        if ($raison !== null) {
+        if ($this->extrait_model->find($idExtrait) === null) {
             return redirect()->to(base_url('floribondant/theme/extrait'))
-                ->with('error', 'L\'extrait ne peut pas être réactivé : ' . $raison);
+                ->with('error', 'Cet extrait n\'existe pas.');
         }
 
         if (! $this->extrait_model->reactiverExtrait($idExtrait)) {
@@ -382,40 +369,5 @@ class AdminExtraitController extends AdminController
         return redirect()->to(base_url('floribondant/theme/extrait'))
             ->with('id_nouveau', $idExtrait)
             ->with('success', 'Extrait réactivé. Ses questions désactivées ne sont pas réactivées automatiquement : réactivez-les depuis la liste des questions.');
-    }
-
-    /**
-     * Vérifie qu'un extrait inactif peut être réactivé (mêmes règles que le formulaire).
-     *
-     * @param int $idExtrait Identifiant de l'extrait
-     * @return string|null Raison du refus, ou null si l'extrait peut être réactivé.
-     *
-     * @author Raphael Bierlaire
-     */
-    private function raisonNonReactivable(int $idExtrait): ?string
-    {
-        $extrait = $this->extrait_model->find($idExtrait);
-
-        if ($extrait === null) {
-            return "cet extrait n'existe pas.";
-        }
-        if ((int) ($extrait['actif'] ?? 1) === 1) {
-            return 'il est déjà actif.';
-        }
-
-        $longueurTitre = mb_strlen(trim((string) $extrait['titre']));
-        if ($longueurTitre === 0 || $longueurTitre > 100) {
-            return 'son titre doit contenir entre 1 et 100 caractères : modifiez-le.';
-        }
-        if (! array_key_exists((string) $extrait['type'], ExtraitModel::TYPES)) {
-            return 'son type est invalide : modifiez-le.';
-        }
-
-        $longueurContenu = mb_strlen((string) $extrait['contenu']);
-        if (trim((string) $extrait['contenu']) === '' || $longueurContenu > 5000) {
-            return 'son contenu doit contenir entre 1 et 5000 caractères : modifiez-le.';
-        }
-
-        return null;
     }
 }

@@ -124,7 +124,7 @@ foreach ($pages as $p) {
                         ?>
                         <tr class="<?= $classesLigne ?>">
                             <td class="mots-table__cell">
-                                <?= anchor($urlModifier, esc($extrait['titre']), ['class' => 'mots-table__link']) ?>
+                                <?= anchor($urlModifier, esc($extrait['titre']), ['class' => 'mots-table__link mots-table__titre', 'title' => $extrait['titre']]) ?>
                                 <?php if (! $estActif): ?>
                                     <span class="sio-admin__badge sio-admin__badge--faux">Inactif</span>
                                 <?php endif; ?>
@@ -161,7 +161,7 @@ foreach ($pages as $p) {
                                     <!-- Réactiver l'extrait -->
                                     <?= view('admin/tracabilite/boutonReactiver', [
                                         'url'    => 'floribondant/theme/extrait/reactiver/' . $extrait['id'],
-                                        'raison' => $raisonsReactivation[(int) $extrait['id']] ?? null,
+                                        'raison' => null,
                                     ]) ?>
                                     <!-- Supprimer définitivement l'extrait -->
                                     <?= view('admin/tracabilite/boutonSupprimer', [

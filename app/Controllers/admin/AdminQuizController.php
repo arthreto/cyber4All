@@ -117,11 +117,13 @@ class AdminQuizController extends AdminController
 
         $quizPage = array_slice($quizList, ($page - 1) * $parPage, $parPage);
 
-        // Raisons de non-réactivation des quiz inactifs
+        // Raisons de non-réactivation des quiz inactifs : il leur manque des questions actives
+        // (nb_questions : questions actives, nb_prevu : nombre prévu)
         $raisonsReactivation = [];
         foreach ($quizPage as $quiz) {
-            if ((int) ($quiz['actif'] ?? 1) !== 1) {
-                $raisonsReactivation[(int) $quiz['id']] = $this->raisonNonReactivable((int) $quiz['id']);
+            if ((int) $quiz['actif'] !== 1 && (int) $quiz['nb_questions'] < (int) $quiz['nb_prevu']) {
+                $raisonsReactivation[(int) $quiz['id']] = 'il n\'a que ' . $quiz['nb_questions'] . ' question(s) active(s) sur '
+                    . $quiz['nb_prevu'] . ' : complétez-le.';
             }
         }
 
@@ -216,7 +218,7 @@ class AdminQuizController extends AdminController
     }
 
     /**
-     * Réactivation d'un quiz désactivé, s'il est valide et complet.
+     * Réactivation d'un quiz désactivé : la base refuse un quiz incomplet.
      *
      * @param int $idQuiz Identifiant du quiz à réactiver
      * @return \CodeIgniter\HTTP\RedirectResponse Retour à la liste des quiz
@@ -225,92 +227,19 @@ class AdminQuizController extends AdminController
      */
     public function reactiverQuiz(int $idQuiz)
     {
-        $raison = $this->raisonNonReactivable($idQuiz);
-
-        if ($raison !== null) {
+        if ($this->quiz_model->find($idQuiz) === null) {
             return redirect()->to(base_url('floribondant/theme/quiz'))
-                ->with('error', 'Le quiz ne peut pas être réactivé : ' . $raison);
+                ->with('error', 'Ce quiz n\'existe pas.');
         }
 
         if (! $this->quiz_model->updateQuiz(['actif' => 1], $idQuiz)) {
             return redirect()->to(base_url('floribondant/theme/quiz'))
-                ->with('error', "Le quiz n'a pas pu être réactivé. Veuillez réessayer.");
+                ->with('error', $this->erreurBase("Le quiz n'a pas pu être réactivé. Veuillez réessayer.")['enregistrement']);
         }
 
         return redirect()->to(base_url('floribondant/theme/quiz'))
             ->with('id_nouveau', $idQuiz)
             ->with('success', 'Quiz réactivé : il est de nouveau proposé sur la page des quiz.');
-    }
-
-    /**
-     * Vérifie qu'un quiz inactif peut être réactivé.
-     *
-     * @param int  $idQuiz            Identifiant du quiz
-     * @param bool $ignorerInactives  Compter aussi les questions inactives
-     * @return string|null Raison du refus, ou null
-     *
-     * @author Raphael Bierlaire
-     */
-    private function raisonNonReactivable(int $idQuiz, bool $ignorerInactives = false): ?string
-    {
-        $quiz = $this->quiz_model->find($idQuiz);
-
-        if ($quiz === null) {
-            return "ce quiz n'existe pas.";
-        }
-        if ((int) ($quiz->actif ?? 1) === 1) {
-            return 'il est déjà actif.';
-        }
-
-        $idTheme = (int) $quiz->id_theme;
-        if ($this->theme_model->find($idTheme) === null) {
-            return "son thème n'existe plus : modifiez-le pour en choisir un autre.";
-        }
-
-        $longueurTitre = mb_strlen(trim((string) $quiz->titre));
-        if ($longueurTitre < 14 || $longueurTitre > 150) {
-            return 'son titre doit contenir entre 14 et 150 caractères : modifiez-le.';
-        }
-
-        $nbPrevu = (int) $quiz->nb_questions;
-        if ($nbPrevu < 5 || $nbPrevu > 20) {
-            return 'son nombre de questions doit être entre 5 et 20 : modifiez-le.';
-        }
-
-        $idsQuestions = $this->quizQuestion_model->getIdsQuestionsByQuiz($idQuiz);
-        $questions = [];
-        if ($idsQuestions !== []) {
-            $questions = $this->question_model
-                ->select('id, id_theme, actif')
-                ->whereIn('id', $idsQuestions)
-                ->asArray()
-                ->findAll();
-        }
-
-        if (count($questions) > $nbPrevu) {
-            return 'il contient ' . count($questions) . ' questions pour ' . $nbPrevu . ' prévues : modifiez-le.';
-        }
-
-        foreach ($questions as $question) {
-            if ((int) $question['id_theme'] !== $idTheme) {
-                return "il contient une question d'un autre thème : modifiez-le.";
-            }
-        }
-
-        if ($ignorerInactives) {
-            if (count($questions) < $nbPrevu) {
-                return 'il n\'a que ' . count($questions) . ' question(s) sur ' . $nbPrevu . ' : complétez-le.';
-            }
-
-            return null;
-        }
-
-        $nbActives = count(array_filter($questions, fn (array $q): bool => (int) $q['actif'] === 1));
-        if ($nbActives < $nbPrevu) {
-            return 'il n\'a que ' . $nbActives . ' question(s) active(s) sur ' . $nbPrevu . ' : complétez-le.';
-        }
-
-        return null;
     }
 
     /**
@@ -374,11 +303,11 @@ class AdminQuizController extends AdminController
                 ],
                 'titre' => [
                     'label' => 'Titre',
-                    'rules' => 'required|min_length[14]|max_length[150]',
+                    'rules' => 'required|min_length[14]|max_length[50]',
                     'errors' => [
                         'required' => 'Veuillez renseigner un titre.',
                         'min_length' => 'Le titre doit contenir au moins 14 caractères.',
-                        'max_length' => 'Le titre ne peut pas dépasser 150 caractères.',
+                        'max_length' => 'Le titre ne peut pas dépasser 50 caractères.',
                     ],
                 ],
                 'description' => [
@@ -412,70 +341,25 @@ class AdminQuizController extends AdminController
                 $errors = $this->validator->getErrors();
             }
 
-            // Le thème doit exister
-            $idTheme = (int) $formData['id_theme'];
-            if (! isset($errors['id_theme']) && $this->theme_model->find($idTheme) === null) {
-                $errors['id_theme'] = "Le thème choisi n'existe pas.";
-            }
-
-            // Titre unique
-            if (! isset($errors['titre'])
-                && $this->nomDejaPris($this->quiz_model, 'titre', $formData['titre'], empty($form->modifier) ? null : (int) $form->modifier)) {
-                $errors['titre'] = 'Un quiz possède déjà le même titre.';
-            }
-
-            // Thème et statut des questions cochées
-            $questionsCocheesInfos = [];
-            if ($form->questions !== []) {
-                $questionsCocheesInfos = $this->question_model
-                    ->select('id, id_theme, actif')
-                    ->whereIn('id', $form->questions)
-                    ->asArray()
-                    ->findAll();
-            }
-
-            // Questions cochées introuvables
-            $nbIntrouvables = count($form->questions) - count($questionsCocheesInfos);
-            if ($nbIntrouvables > 0) {
-                $errors['questions_introuvables'] = $nbIntrouvables . " question(s) cochée(s) n'existent pas : décochez-les.";
-            }
-
-            // Quiz incomplet forcé inactif
-            $nbPrevu = (int) $formData['nb_questions'];
-            $nbCochees = count($form->questions);
-            $nbActives = count(array_filter($questionsCocheesInfos, fn (array $q): bool => (int) $q['actif'] === 1));
-            $quizIncomplet = false;
-            if (! isset($errors['nb_questions'])) {
-                if ($nbCochees > $nbPrevu) {
-                    $errors['questions'] = 'Ce quiz ne peut pas contenir plus de ' . $nbPrevu . ' questions : décochez-en ' . ($nbCochees - $nbPrevu) . '.';
-                } elseif ($nbActives < $nbPrevu) {
-                    $quizIncomplet = true;
-                    $formData['actif'] = '0';
-                }
-            }
-
-            // Questions cochées du thème du quiz
-            if ($idTheme > 0) {
-                $nbAutreTheme = 0;
-                foreach ($questionsCocheesInfos as $question) {
-                    if ((int) $question['id_theme'] !== $idTheme) {
-                        $nbAutreTheme++;
-                    }
-                }
-
-                if ($nbAutreTheme > 0) {
-                    $errors['questions_theme'] = $nbAutreTheme . ' question(s) cochée(s) ne sont pas du thème du quiz : décochez-les.';
-                }
-            }
-
+            // Thème, titre unique, nombre et thème des questions : vérifiés par la base
             if (empty($errors)) {
                 $estModification = ! empty($form->modifier);
 
                 $db = \Config\Database::connect('tracabilite');
                 $db->transBegin();
 
+                // Le quiz est enregistré inactif, puis activé une fois ses questions liées :
+                // la base refuse un quiz actif incomplet.
+                $activer = $formData['actif'] === '1';
+                $formData['actif'] = '0';
+
                 if ($estModification) {
-                    $idQuiz = $this->quiz_model->updateQuiz($formData, $form->modifier)
+                    // Retire d'abord les questions décochées : la base refuse un quiz qui change
+                    // de thème ou de nombre de questions avec des questions qui ne conviennent plus
+                    $questionsGardees = array_intersect($this->quizQuestion_model->getIdsQuestionsByQuiz((int) $form->modifier), $form->questions);
+
+                    $idQuiz = $this->quizQuestion_model->updateLiaisonsQuiz((int) $form->modifier, $questionsGardees)
+                        && $this->quiz_model->updateQuiz($formData, $form->modifier)
                         ? (int) $form->modifier
                         : false;
                 } else {
@@ -489,9 +373,9 @@ class AdminQuizController extends AdminController
 
                     $message = $estModification ? 'Quiz modifié avec succès !' : 'Quiz créé avec succès !';
 
-                    if ($quizIncomplet) {
-                        $message .= ' Il contient ' . $nbActives . ' question(s) active(s) sur ' . $nbPrevu
-                            . ' : il reste inactif tant qu\'il n\'est pas complet.';
+                    // Activation : si le quiz est incomplet, la base le refuse et il reste inactif
+                    if ($activer && ! $this->quiz_model->updateQuiz(['actif' => 1], $idQuiz)) {
+                        $message .= ' ' . $this->erreurBase('Il n\'a pas pu être activé.')['enregistrement'];
                     }
 
                     return redirect()->to(base_url('floribondant/theme/quiz'))
@@ -499,8 +383,12 @@ class AdminQuizController extends AdminController
                         ->with('success', $message);
                 }
 
+                // Message du refus de la base, lu avant le rollback qui l'efface
+                $errors = $this->erreurBase(
+                    "Le quiz n'a pas pu être enregistré. Veuillez réessayer.",
+                    ['uq_quiz_titre' => 'titre', 'quiz_theme_id_fk' => 'id_theme']
+                );
                 $db->transRollback();
-                $errors['enregistrement'] = "Le quiz n'a pas pu être enregistré. Veuillez réessayer.";
             }
         }
 
@@ -545,10 +433,10 @@ class AdminQuizController extends AdminController
             ];
         }
 
-        // Raison qui empêche d'activer le quiz
+        // Raison qui empêche d'activer le quiz : il lui manque des questions
         $raisonActivation = null;
-        if ($idQuizModif !== null && $quiz->actif !== 1) {
-            $raisonActivation = $this->raisonNonReactivable($idQuizModif, true);
+        if ($idQuizModif !== null && $quiz->actif !== 1 && count($form->questions) < (int) $quiz->nb_questions) {
+            $raisonActivation = 'il n\'a que ' . count($form->questions) . ' question(s) sur ' . $quiz->nb_questions . ' : complétez-le.';
         }
 
         $data = [

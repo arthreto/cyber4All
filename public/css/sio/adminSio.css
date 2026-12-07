@@ -617,8 +617,20 @@
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
 }
+/* Titre coupé par « … » s'il est trop long (titre complet dans l'infobulle) */
 .mots-table__titre {
+    display: inline-block;
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
     font-weight: 600;
+}
+
+/* Soulignement au survol remonté : sinon il est caché par la coupure */
+.mots-table__titre::after {
+    bottom: 0;
 }
 
 /* "par arthur" sous la date de modification */
@@ -1290,11 +1302,11 @@
 }
 
 /* Question décochée dans « Dans ce quiz » : barrée, elle sera retirée à l'enregistrement */
-.sio-admin__questions--quiz .sio-admin__choix--question:not(:has(input:checked)) {
+.sio-admin__questions--dans-quiz .sio-admin__choix--question:not(:has(input:checked)) {
     border-style: dashed;
 }
 
-.sio-admin__questions--quiz .sio-admin__choix--question:not(:has(input:checked)) .sio-admin__question-libelle {
+.sio-admin__questions--dans-quiz .sio-admin__choix--question:not(:has(input:checked)) .sio-admin__question-libelle {
     color: var(--text-tertiary);
     text-decoration: line-through;
 }

@@ -134,7 +134,7 @@ $caseQuestion = function (array $question, bool $cochee): string {
                             'id'          => 'champ-titre',
                             'value'       => $form->titre ?? '',
                             'minlength'   => '14',
-                            'maxlength'   => '150',
+                            'maxlength'   => '50',
                             'placeholder' => 'Reconnaître un token valide',
                             'class'       => $classeChamp('glossary-form__input', 'titre'),
                             'required'    => true,
@@ -201,7 +201,7 @@ $caseQuestion = function (array $question, bool $cochee): string {
                         <?= form_input([
                             'type'         => 'search',
                             'id'           => 'champ-recherche',
-                            'placeholder'  => 'Un mot de l\'énoncé, par exemple : JWT',
+                            'placeholder'  => 'Rechercher une question par son énoncé',
                             'class'        => 'glossary-form__input',
                             'autocomplete' => 'off',
                         ]) ?>
@@ -222,7 +222,7 @@ $caseQuestion = function (array $question, bool $cochee): string {
 
                 <!-- Message si le quiz n'a aucune question -->
                 <p class="glossary-form__help sio-admin__quiz-vide">Aucune question pour l'instant : cochez-en ci-dessous.</p>
-                <div class="sio-admin__questions sio-admin__questions--quiz">
+                <div class="sio-admin__questions sio-admin__questions--quiz sio-admin__questions--dans-quiz">
                     <?php foreach ($questionsQuiz as $question): ?>
                         <?= $caseQuestion($question, true) ?>
                     <?php endforeach; ?>
@@ -258,7 +258,6 @@ $caseQuestion = function (array $question, bool $cochee): string {
                         'target'              => '_blank',
                         'rel'                 => 'noopener',
                         'data-modal-question' => '',
-                        'data-quiz'           => $estModification ? (string) (int) $form->modifier : '',
                     ]) ?>
                 <?= form_fieldset_close() ?>
             </div>
