@@ -122,6 +122,15 @@ main:has(.progression-ligne) {
     gap: 12px;
     margin-top: 24px;
 }
+a.carte,
+a.carte:hover,
+a.carte:focus {
+    text-decoration: none;
+}
+/* Hérite la couleur du texte, sauf si .carte en définit déjà une (spécificité nulle) */
+:where(a.carte) {
+    color: inherit;
+}
 
 /* ----- cartes cliquables (checkbox de la question) ----- */
 .carte-question {
@@ -813,4 +822,118 @@ main:has(.carte-correction) .progression-ligne {
         margin-top: 18px;
         padding-top: 18px;
     }
+}
+/* ===== Bouton « Rejouer » + formulaire dépliable ===== */
+.rejouer {
+    margin-top: 16px;
+    text-align: center;
+}
+
+.rejouer summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.rejouer summary::-webkit-details-marker {
+    display: none;
+}
+
+.rejouer[open] summary {
+    margin-bottom: 24px;
+}
+
+.rejouer-form {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* Durée + bouton sur la même ligne */
+.rejouer-ligne {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;        /* sur mobile, le bouton passe sous le choix */
+    gap: 32px;
+}
+
+.rejouer-duree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.rejouer-texte h2 {
+    margin: 0 0 4px;
+}
+
+.rejouer-texte p {
+    margin: 0 0 12px;
+}
+
+.rejouer-bouton .btn-lancer {
+    margin: 0;
+}
+
+.rejouer-choix {
+    display: flex;
+    padding: 4px;
+    border: 1px solid #243038;
+    border-radius: 6px;
+}
+
+.rejouer-choix input {
+    display: none;
+}
+
+.rejouer-choix label {
+    display: block;
+    padding: 10px 22px;
+    border-radius: 4px;
+    color: var(--blu_text);
+    cursor: pointer;
+}
+
+.rejouer-choix input:checked + label {
+    background: var(--blu_background);
+    color: black;
+    font-weight: bold;
+}
+.rejouer-ligne {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 32px;
+}
+
+.rejouer-separateur {
+    width: 1px;
+    align-self: stretch;
+    background: #243038;
+}
+
+@media (max-width: 800px) {
+    .rejouer-separateur {
+        width: 100%;
+        height: 1px;
+        align-self: auto;
+    }
+}
+
+.resultat-ligne:has(.rejouer[open]) {
+    padding-top: 22px;     /* ou margin-top : ajuste la valeur */
+}
+.rejouer[open] summary {
+    background: var(--blu_quiz);
+    color: white;
+    margin-bottom: 24px;
+}
+.rejouer[open] summary:hover {
+    background: var(--blu_quiz);
+    filter: brightness(0.95);   /* léger assombrissement, optionnel */
 }

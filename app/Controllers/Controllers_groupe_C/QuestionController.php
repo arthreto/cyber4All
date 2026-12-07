@@ -11,7 +11,7 @@ class QuestionController extends BaseController
     private const CONCEPTS = [1, 2, 3, 4];
 
     private const NOMS = [
-        1 => 'Tisponibilité',
+        1 => 'Disponibilité',
         2 => 'Intégrité',
         3 => 'Confidentialité',
         4 => 'Traçabilité',

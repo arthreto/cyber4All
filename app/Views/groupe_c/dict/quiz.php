@@ -1,4 +1,28 @@
+<?php
+/**
+ * Vue : page d'accueil du quiz « Entraînement DICT ».
+ *
+ * Affiche la présentation des 4 piliers du DICT (Disponibilité, Intégrité,
+ * Confidentialité, Traçabilité) avec, pour chacun, un lien vers le glossaire
+ * (toute la carte est cliquable)
+ * indiquant le nombre de termes associés. Contient aussi le formulaire de
+ * lancement du quiz (choix du nombre de questions : 5, 10 ou 15).
+ * Si l'utilisateur n'est pas connecté, le choix est verrouillé et un message
+ * l'invite à se connecter.
+ *
+ * Variables attendues du contrôleur :
+ * @var int $nbD Nombre de termes du glossaire liés à la Disponibilité
+ * @var int $nbI Nombre de termes liés à l'Intégrité
+ * @var int $nbC Nombre de termes liés à la Confidentialité
+ * @var int $nbT Nombre de termes liés à la Traçabilité
+ *
+ * Données de session utilisées : « utilisateur » (présence = utilisateur connecté).
+ *
+ * Formulaire : POST vers quiz/start avec le champ « duree » (5, 10 ou 15).
+ */
+?>
 <?= link_tag(base_url('/css/groupe_c_css/quiz.css')) ?>
+
 
 <body>
 <main>
@@ -18,6 +42,12 @@
 
     </div>
     <div class="image_dict">
+        <?php
+        /**
+         * Image du schéma DICT affichée sous le titre.
+         * Le tableau est passé au helper img() qui génère la balise <img>.
+         */
+        ?>
         <?php $image = ['src' => '/images/quiz/dict.png',
                 'alt' => 'schema dict',
                 'class' => 'img-dict'
@@ -33,7 +63,7 @@
 
         <div class="cartes">
 
-            <label class="carte carte--d">
+            <a href="<?= site_url('glossaire/concept/disponibilite') ?>" class="carte carte--d" style="text-decoration: none;">
                 <span class="lettre">D</span>
                 <span>
             <strong>Disponibilité</strong><br>
@@ -41,52 +71,58 @@
         </span>
                 <span class="termes">
 
-                <?= anchor('glossaire/concept/disponibilite', esc($nbD) . ' termes', ['class' => 'lien-termes']) ?>
+                <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbD) ?> termes</span>
                 </span>
-            </label>
+            </a>
 
-            <label class="carte carte--i">
+            <a href="<?= site_url('glossaire/concept/integrite') ?>" class="carte carte--i" style="text-decoration: none;">
                 <span class="lettre">I</span>
                 <span>
             <strong>Intégrité</strong><br>
             <small> Garantir que les données sont exactes, complètes et qu'elles n'ont pas été modifiées ou détruites de façon non autorisée</small>
         </span>
                 <span class="termes">
-                    <?= anchor('glossaire/concept/integrite',
-                            esc($nbI) . ' termes',
-                            ['class' => 'lien-termes']) ?></span>
-            </label>
+                    <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbI) ?> termes</span></span>
+            </a>
 
-            <label class="carte carte--c">
+            <a href="<?= site_url('glossaire/concept/confidentialite') ?>" class="carte carte--c" style="text-decoration: none;">
                 <span class="lettre">C</span>
                 <span>
             <strong>Confidentialité</strong><br>
             <small> Empêcher que les informations ne soient divulguées à des personnes, entités ou processus non autorisés . </small>
         </span>
                 <span class="termes">
-                    <?= anchor('glossaire/concept/confidentialite',
-                            esc($nbC) . ' termes',
-                            ['class' => 'lien-termes']) ?>
+                    <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbC) ?> termes</span>
                 </span>
-            </label>
+            </a>
 
-            <label class="carte carte--t">
+            <a href="<?= site_url('glossaire/concept/tracabilite') ?>" class="carte carte--t" style="text-decoration: none;">
                 <span class="lettre">T</span>
                 <span>
             <strong>Traçabilité</strong><br>
             <small> Enregistrer et journaliser les actions et événements pour pouvoir identifier qui a fait quoi et quand sur le système. </small>
         </span>
                 <span class="termes">
-                    <?= anchor('glossaire/concept/tracabilite',
-                            esc($nbT) . ' termes',
-                            ['class' => 'lien-termes']) ?>
+                    <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbT) ?> termes</span>
                 </span>
-            </label>
+            </a>
         </div>
     </div>
+    <?php
+    /**
+     * Première initialisation de $verrouille à partir de $utilisateur.
+     * Elle est écrasée juste en dessous par le calcul basé sur la session.
+     */
+    ?>
     <?php $verrouille = empty($utilisateur); ?>
 
     <?php
+    /**
+     * Détermine si l'utilisateur est connecté (clé « utilisateur » en session).
+     * - $connecte  : true si l'utilisateur est connecté
+     * - $verrouille: true si le choix du nombre de questions doit être bloqué
+     * - $bloque    : attributs HTML ajoutés aux boutons radio (disabled si verrouillé)
+     */
     $connecte = session()->has('utilisateur');
     $verrouille = !$connecte;
 
@@ -131,6 +167,13 @@
     </div>
 
     <div class="ligne-bouton">
+        <?php
+        /**
+         * Zone du bouton d'action :
+         * - non connecté : message + lien vers la page de connexion
+         * - connecté     : bouton de soumission « Lancer le quiz »
+         */
+        ?>
         <?php if ($verrouille): ?>
             <div class="msg-connexion">
                 <span class="msg-connexion-icone">🔒</span>
