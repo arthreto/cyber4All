@@ -28,3 +28,4 @@ desktop.ini
 
 # Configuration propre à chaque poste (copier .env.example en .env)
 .env
+documentation/GLOBAL/Creation_DB_General.sql
