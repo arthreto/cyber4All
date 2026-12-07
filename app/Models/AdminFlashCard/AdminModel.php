@@ -4,6 +4,9 @@ namespace App\Models\AdminFlashCard;
 
 use CodeIgniter\Model;
 
+/**
+ * Modèle de gestion des thèmes, des cartes et des mots-clés.
+ */
 class AdminModel extends Model
 {
     protected $DBGroup    = 'default2';
@@ -11,9 +14,9 @@ class AdminModel extends Model
     protected $primaryKey = 'id';
     protected $returnType = 'object';
 
-    /* =====================  THÈMES  ===================== */
+    /* ===================== THÈMES ===================== */
 
-    /** Tous les thèmes avec leur nombre de cartes (->nb_cartes). */
+    // Récupère tous les thèmes avec le nombre de cartes associées.
     public function themes(): array
     {
         return $this->db->table('theme t')
@@ -23,9 +26,8 @@ class AdminModel extends Model
             ->orderBy('t.id')
             ->get()->getResult();
     }
-    /**
-     * Récupère un thème par son identifiant.
-     */
+
+    // Récupère un thème à partir de son identifiant.
     public function theme(int $idTheme): ?object
     {
         return $this->db->table('theme')
@@ -33,13 +35,14 @@ class AdminModel extends Model
             ->get()
             ->getRow();
     }
-    /** Vrai si le thème existe. */
+
+    // Vérifie si un thème existe.
     public function themeExiste(int $idTheme): bool
     {
         return $this->db->table('theme')->where('id', $idTheme)->countAllResults() > 0;
     }
 
-    /** Crée un thème et retourne son id. */
+    // Crée un nouveau thème et retourne son identifiant.
     public function creerTheme(string $titre, string $libelle): int
     {
         $this->db->table('theme')->insert(['titre' => $titre, 'libelle' => $libelle]);
@@ -47,19 +50,21 @@ class AdminModel extends Model
     }
 
     /**
-     * Supprime le thème et ses cartes. Une carte qui appartient aussi à un autre
-     * thème est conservée : on retire seulement son lien avec celui-ci.
+     * Supprime un thème et ses cartes.
+     * Une carte liée à plusieurs thèmes est conservée si elle appartient encore à un autre thème.
      */
     public function supprimerTheme(int $idTheme): void
     {
         $this->db->transStart();
 
+        // Identifie les cartes qui ne sont associées à aucun autre thème.
         $orphelines = $this->db->table('classification_card c1')
             ->select('c1.id_card')
             ->where('c1.id_theme', $idTheme)
             ->where('NOT EXISTS (SELECT 1 FROM classification_card c2 WHERE c2.id_card = c1.id_card AND c2.id_theme <> ' . $idTheme . ')', null, false)
             ->get()->getResult();
 
+        // Supprime les cartes qui ne seront plus associées à aucun thème.
         foreach ($orphelines as $o) {
             $this->supprimerCarte((int) $o->id_card);
         }
@@ -70,10 +75,9 @@ class AdminModel extends Model
         $this->db->transComplete();
     }
 
-    /* =====================  CARTES  ===================== */
+    /* ===================== CARTES ===================== */
 
-    /** Cartes d'un thème, chacune avec ->motsCles (objets id, libelle). */
-    /** Une carte avec son thème (->id_theme) et ses mots (->motsCles). */
+    // Récupère une carte avec son thème et ses mots-clés.
     public function carte(int $idCarte): ?object
     {
         $carte = $this->db->table('flash_card f')
@@ -95,6 +99,8 @@ class AdminModel extends Model
 
         return $carte;
     }
+
+    // Récupère toutes les cartes d'un thème avec leurs mots-clés.
     public function cartesDuTheme(int $idTheme): array
     {
         $cartes = $this->db->table('flash_card f')
@@ -108,6 +114,7 @@ class AdminModel extends Model
             return [];
         }
 
+        // Récupère les mots-clés de toutes les cartes en une seule requête.
         $ids  = array_map(static fn($c) => (int) $c->id, $cartes);
         $mots = $this->db->table('verifie_mots v')
             ->select('v.id_card, m.id, m.mot AS libelle')
@@ -116,35 +123,38 @@ class AdminModel extends Model
             ->orderBy('m.mot')
             ->get()->getResult();
 
+        // Regroupe les mots-clés par identifiant de carte.
         $parCarte = [];
         foreach ($mots as $m) {
             $parCarte[(int) $m->id_card][] = (object) ['id' => $m->id, 'libelle' => $m->libelle];
         }
+
         foreach ($cartes as $c) {
             $c->motsCles = $parCarte[(int) $c->id] ?? [];
         }
+
         return $cartes;
     }
 
     /**
-     * Crée (ou modifie si $idCarte > 0) une carte, la range dans le thème
-     * et remplace la liste de ses bons mots. Retourne l'id de la carte.
-     *
-     * @param array    $donnees question, expication, nb_mots_mini, ex_temps
-     * @param string[] $mots    mots déjà nettoyés et sans doublons
+     * Crée ou modifie une carte, l'associe à un thème
+     * et remplace la liste de ses mots-clés.
      */
     public function enregistrerCarte(int $idCarte, int $idTheme, array $donnees, array $mots): int
     {
         $this->db->transStart();
 
         if ($idCarte > 0) {
+            // Met à jour une carte existante.
             $this->db->table('flash_card')->where('id', $idCarte)->update($donnees);
         } else {
+            // Crée une nouvelle carte et l'associe au thème choisi.
             $this->db->table('flash_card')->insert($donnees);
             $idCarte = (int) $this->db->insertID();
             $this->db->table('classification_card')->insert(['id_theme' => $idTheme, 'id_card' => $idCarte]);
         }
 
+        // Remplace les anciens mots-clés par la nouvelle liste.
         $this->db->table('verifie_mots')->where('id_card', $idCarte)->delete();
         foreach ($mots as $mot) {
             $this->db->table('verifie_mots')->insert([
@@ -157,7 +167,7 @@ class AdminModel extends Model
         return $idCarte;
     }
 
-    /** Supprime la carte et ses liaisons (thème + bons mots). */
+    // Supprime une carte ainsi que ses associations avec les thèmes et les mots-clés.
     public function supprimerCarte(int $idCarte): void
     {
         $this->db->transStart();
@@ -167,19 +177,22 @@ class AdminModel extends Model
         $this->db->transComplete();
     }
 
-    /* =====================  MOTS-CLÉS  ===================== */
+    /* ===================== MOTS-CLÉS ===================== */
 
-    /** Id du mot-clé ; il est créé s'il n'existe pas encore (comparaison insensible à la casse). */
+    // Récupère l'identifiant d'un mot-clé ou le crée s'il n'existe pas.
     private function idMot(string $mot): int
     {
         $existant = $this->db->table('mots_cle')->where('mot', $mot)->get()->getRow();
+
         if ($existant) {
             return (int) $existant->id;
         }
+
         $this->db->table('mots_cle')->insert(['mot' => $mot]);
         return (int) $this->db->insertID();
     }
-    /** Vrai si un thème porte déjà ce titre (insensible à la casse et aux accents, selon la collation de la base). */
+
+    // Vérifie si un thème portant ce titre existe déjà.
     public function titreThemeExiste(string $titre): bool
     {
         return $this->db->table('theme')->where('titre', $titre)->countAllResults() > 0;

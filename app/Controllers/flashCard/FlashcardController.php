@@ -5,16 +5,21 @@ namespace App\Controllers\FlashCard;
 use App\Controllers\BaseController;
 use App\Models\FlashCard\ThemeModel;
 
+/**
+ * Contrôleur de gestion des FlashCards.
+ * Gère la sélection des thèmes, le mode entraînement et le mode exercice.
+ */
 class FlashcardController extends BaseController
 {
-
+    // Affiche la page de sélection du mode de jeu.
     public function selection(): string
     {
-
         return view('header')
             . view('flashcard/selectionMode')
             . view('footer');
     }
+
+    // Enregistre le mode choisi par l'utilisateur.
     public function choisirMode($mode)
     {
         session()->set('mode', $mode);
@@ -22,6 +27,7 @@ class FlashcardController extends BaseController
         return redirect()->to(base_url('selectionTheme'));
     }
 
+    // Affiche tous les thèmes et réinitialise les cartes déjà vues.
     public function theme(): string
     {
         foreach (array_keys(session()->get() ?? []) as $cle) {
@@ -29,15 +35,18 @@ class FlashcardController extends BaseController
                 session()->remove($cle);
             }
         }
+
         $model_theme = new ThemeModel();
 
         $data['themes'] = $model_theme->getThemes();
         $data['mode'] = session()->get('mode');
 
         return view('header')
-            . view('flashcard/selectionTheme',$data)
+            . view('flashcard/selectionTheme', $data)
             . view('footer');
     }
+
+    // Affiche uniquement les thèmes contenant des questions.
     public function themes(): string
     {
         foreach (array_keys(session()->get() ?? []) as $cle) {
@@ -55,8 +64,8 @@ class FlashcardController extends BaseController
             . view('flashcard/selectionTheme', $data)
             . view('footer');
     }
-    // À mettre dans FlashcardController (propriété $helpers déjà déclarée en haut de la classe)
 
+    // Réinitialise la progression d'un exercice et retourne à la sélection des thèmes.
     public function retourExercice($idTheme)
     {
         session()->remove([
@@ -67,20 +76,26 @@ class FlashcardController extends BaseController
         return redirect()->to(base_url('selectionTheme'));
     }
 
-//    claude
+    /**
+     * Gère le mode exercice :
+     * - Sélectionne les cartes aléatoirement sans répétition.
+     * - Propose les mots-clés corrects et des mots pièges.
+     * - Vérifie les réponses de l'utilisateur.
+     * - Gère le chronomètre et la progression.
+     */
     public function sexercer($idTheme)
     {
-
         $model = new ThemeModel();
 
         $theme  = $model->getTheme($idTheme);
         $cartes = $model->getClassificationCard($idTheme);
 
-        $cleEtat = 'exo_etat_' . $idTheme;    // question en cours + mots + heure de début
-        $cleVues = 'exo_vues_' . $idTheme;    // questions déjà faites
-        $cleFini = 'exo_fini_' . $idTheme;    // valide / timeout
+        // Clés de session permettant de conserver l'état de l'exercice.
+        $cleEtat = 'exo_etat_' . $idTheme;
+        $cleVues = 'exo_vues_' . $idTheme;
+        $cleFini = 'exo_fini_' . $idTheme;
 
-        // Aucune carte dans ce thème
+        // Affiche une page vide si le thème ne contient aucune carte.
         if (! $cartes) {
             return view('header')
                 . view('FlashCard/exerce', [
@@ -101,14 +116,14 @@ class FlashcardController extends BaseController
 
         $action = $this->request->getPost('action');
 
-        // ---- Recommencer ----
+        // Réinitialise la progression pour recommencer l'exercice.
         if ($this->request->is('post') && $action === 'recommencer') {
             session()->remove([$cleEtat, $cleVues, $cleFini]);
 
             return redirect()->to(base_url('exerce/' . $idTheme));
         }
 
-        // ---- Question suivante : on efface la question ET son chrono ----
+        // Enregistre la question terminée et prépare la suivante.
         if ($this->request->is('post') && $action === 'suivante') {
             $etat = session()->get($cleEtat);
 
@@ -123,34 +138,42 @@ class FlashcardController extends BaseController
             return redirect()->to(base_url('exerce/' . $idTheme));
         }
 
-        // ---- Pas de question en cours : on en prépare une ----
+        // Récupère l'état actuel de l'exercice.
         $etat = session()->get($cleEtat);
         $vues = session()->get($cleVues) ?? [];
 
+        // Prépare une nouvelle question si aucune question n'est en cours.
         if (! $etat) {
             $restantes = [];
+
             foreach ($cartes as $c) {
                 if (! in_array($c->id_card, $vues)) {
                     $restantes[] = $c->id_card;
                 }
             }
 
-            // tout est fait : retour aux thèmes
+            // Retourne à la sélection des thèmes lorsque toutes les cartes sont faites.
             if (empty($restantes)) {
                 session()->remove([$cleVues, $cleFini]);
 
                 return redirect()->to(base_url('selectionTheme'));
             }
 
+            // Sélectionne une carte parmi celles qui n'ont pas encore été vues.
             $idCarte = $restantes[array_rand($restantes)];
 
-            // bons mots
+            // Récupère les mots-clés corrects de la carte.
             $motsCles = [];
+
             foreach ($model->getVerifieMot($idCarte) as $mot) {
-                $motsCles[] = ['id' => $mot->id, 'libelle' => $mot->mot, 'correct' => 1];
+                $motsCles[] = [
+                    'id' => $mot->id,
+                    'libelle' => $mot->mot,
+                    'correct' => 1
+                ];
             }
 
-            // on complète avec de faux mots jusqu'à 8
+            // Ajoute des mots pièges pour obtenir huit propositions.
             $tousLesMots = $model->getTousLesMots();
             shuffle($tousLesMots);
 
@@ -160,6 +183,7 @@ class FlashcardController extends BaseController
                 }
 
                 $existe = false;
+
                 foreach ($motsCles as $motCle) {
                     if ($motCle['id'] == $mot->id) {
                         $existe = true;
@@ -167,60 +191,73 @@ class FlashcardController extends BaseController
                 }
 
                 if (! $existe) {
-                    $motsCles[] = ['id' => $mot->id, 'libelle' => $mot->mot, 'correct' => 0];
+                    $motsCles[] = [
+                        'id' => $mot->id,
+                        'libelle' => $mot->mot,
+                        'correct' => 0
+                    ];
                 }
             }
 
+            // Mélange les propositions pour varier leur ordre d'affichage.
             shuffle($motsCles);
 
-            // Le chrono de CETTE question démarre ici
+            // Enregistre la carte, les mots et l'heure de début dans la session.
             $etat = [
                 'idCarte' => $idCarte,
                 'mots'    => $motsCles,
                 'debut'   => time(),
             ];
+
             session()->set($cleEtat, $etat);
             session()->remove($cleFini);
         }
 
-        // Question sans heure de début (ancienne session) : on la crée maintenant
+        // Initialise le chronomètre si la session ne possède pas encore d'heure de début.
         if (! isset($etat['debut'])) {
             $etat['debut'] = time();
             session()->set($cleEtat, $etat);
         }
 
+        // Récupère la question et ses mots-clés.
         $carte    = $model->getQuestionParId($etat['idCarte']);
         $motsCles = array_map(fn($m) => (object) $m, $etat['mots']);
 
-        // ---- Durée : uniquement celle de la base (ex_temps) ----
+        // Détermine si la carte possède une durée limitée.
         $duree   = (int) ($carte->ex_temps ?? 0);
         $aChrono = $duree > 0;
 
-        // ---- Validation / temps écoulé ----
+        // Initialise les variables utilisées pour la validation de la réponse.
         $selection = [];
         $resultat  = null;
         $horsDelai = false;
 
+        // Vérifie les mots sélectionnés par l'utilisateur.
         if ($this->request->is('post') && $action === 'valider') {
-            $horsDelai = $aChrono && ((time() - $etat['debut']) > ($duree + 2));   // 2 s de tolérance
+            $horsDelai = $aChrono && ((time() - $etat['debut']) > ($duree + 2));
 
             $selection = array_map('strval', $this->request->getPost('mots') ?? []);
 
+            // Récupère les identifiants des mots corrects.
             $bonsIds = [];
+
             foreach ($motsCles as $mot) {
                 if ($mot->correct == 1) {
                     $bonsIds[] = (string) $mot->id;
                 }
             }
 
+            // Trie les deux listes pour comparer les réponses sans tenir compte de l'ordre.
             sort($selection);
             sort($bonsIds);
 
+            // La réponse est correcte si les sélections correspondent et que le temps n'est pas dépassé.
             $resultat = ($selection === $bonsIds) && ! $horsDelai;
+
             session()->set($cleFini, $horsDelai ? 'timeout' : 'valide');
 
         } elseif ($aChrono) {
-            // Page affichée en GET : le temps est-il écoulé ?
+            // Vérifie si le temps est écoulé lors de l'affichage de la page.
             $fini = session()->get($cleFini);
 
             if ($fini === 'timeout' || (time() - $etat['debut']) >= $duree) {
@@ -230,12 +267,12 @@ class FlashcardController extends BaseController
             }
         }
 
-        // ---- Temps restant ----
+        // Calcule le temps restant et programme le rafraîchissement de la page.
         $restant = 0;
+
         if ($aChrono && $resultat === null) {
             $restant = max(0, $duree - (time() - $etat['debut']));
 
-            // Rechargement automatique seulement s'il reste du temps (évite la boucle)
             if ($restant > 0) {
                 $this->response->setHeader(
                     'Refresh',
@@ -244,8 +281,10 @@ class FlashcardController extends BaseController
             }
         }
 
+        // Détermine si la question affichée est la dernière de l'exercice.
         $dernier = (count($vues) + 1) >= count($cartes);
 
+        // Transmet les informations nécessaires à la vue de l'exercice.
         return view('header')
             . view('FlashCard/exerce', [
                 'theme'     => $theme,
@@ -263,11 +302,17 @@ class FlashcardController extends BaseController
             . view('footer');
     }
 
+    /**
+     * Gère le mode entraînement :
+     * - Affiche les cartes du thème dans un ordre aléatoire.
+     * - Évite de présenter plusieurs fois la même carte.
+     * - Permet de recommencer la progression.
+     */
     public function apprendre($idTheme)
     {
         $cle = 'cartes_vues_' . $idTheme;
 
-        // Bouton "Recommencer" : on efface les cartes déjà vues
+        // Réinitialise les cartes déjà vues lorsque l'utilisateur recommence.
         if ($this->request->is('post') && $this->request->getPost('action') === 'recommencer') {
             session()->remove($cle);
 
@@ -276,27 +321,33 @@ class FlashcardController extends BaseController
 
         $modele = new ThemeModel();
 
+        // Récupère les cartes associées au thème.
         $classification = $modele->getClassificationCard($idTheme);
 
         $idsCartes = [];
+
         if ($classification) {
             foreach ($classification as $ligne) {
                 $idsCartes[] = $ligne->id_card;
             }
         }
 
+        // Compare les cartes du thème avec celles déjà consultées.
         $vues      = session()->get($cle) ?? [];
         $restantes = array_values(array_diff($idsCartes, $vues));
 
+        // Affiche à nouveau la dernière carte si toutes les cartes ont été vues.
         if (empty($restantes)) {
-            // Plus de carte : pas de redirection, on réaffiche la dernière carte vue
             $idCarte = end($vues);
         } else {
+            // Sélectionne une carte parmi celles qui n'ont pas encore été vues.
             $idCarte = $restantes[array_rand($restantes)];
             $vues[]  = $idCarte;
+
             session()->set($cle, $vues);
         }
 
+        // Transmet les informations de la carte et du thème à la vue.
         return view('header')
             . view('flashcard/apprend', [
                 'carte'    => $modele->getQuestionParId($idCarte),
@@ -308,7 +359,4 @@ class FlashcardController extends BaseController
             ])
             . view('footer');
     }
-
-
 }
-
