@@ -160,7 +160,7 @@ foreach ($pages as $p) {
                                     <?= form_close() ?>
                                     <?php else: ?>
                                     <!-- Réactiver la leçon -->
-                                    <?= view('admin/tracabilite/boutonReactiver', [
+                                    <?= view('admin/tracabilite/bouton_reactiver', [
                                         'url'    => 'floribondant/theme/lecons/reactiver/' . $lecon->id,
                                         'raison' => $raisonsReactivation[(int) $lecon->id] ?? null,
                                     ]) ?>

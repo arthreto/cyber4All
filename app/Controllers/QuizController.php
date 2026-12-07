@@ -165,7 +165,7 @@ class QuizController extends BaseController
 
         return view('header', $data)
             . view('notice')
-            . view('quiz/selectionQuiz', $data)
+            . view('quiz/selection_quiz', $data)
             . view('footer');
     }
 

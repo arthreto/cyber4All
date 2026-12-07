@@ -138,7 +138,7 @@
         var themeCoche = document.querySelector('input[name="id_theme"]:checked');
         var autreTheme = themeCoche !== null && themeCoche.value !== String(question.id_theme);
 
-        // Carte de la question, comme dans formQuiz.php
+        // Carte de la question, comme dans form_quiz.php
         var etiquette = document.createElement('label');
         etiquette.htmlFor = 'question-' + id;
         etiquette.className = 'sio-admin__choix sio-admin__choix--carte sio-admin__choix--question'

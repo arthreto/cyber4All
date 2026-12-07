@@ -414,7 +414,7 @@
 }
 
 /* ==========================================
-   Leçons : liste (adminLecons.php) et formulaire (formLecon.php)
+   Leçons : liste (admin_lecons.php) et formulaire (form_lecon.php)
    Auteur : Raphael Bierlaire
    Réutilise les classes existantes : .mots-table (tableMots.css),
    .glossary-form (formMot.css), .notification (notifications.css)
@@ -946,7 +946,7 @@
 }
 
 /* ==========================================
-   Questions : liste (adminQuestions.php) et formulaire (formQuestion.php)
+   Questions : liste (admin_questions.php) et formulaire (form_question.php)
    Auteur : Arthur
    Réutilise les classes de la section « Leçons »
    ========================================== */
@@ -1416,7 +1416,7 @@ body.sio-admin-modal {
     border-color: var(--state-success);
 }
 /* ==========================================
-   Extraits : formulaire (formExtrait.php)
+   Extraits : formulaire (form_extrait.php)
    Auteur : Arthur
    ========================================== */
 

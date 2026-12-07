@@ -147,7 +147,7 @@ class AdminExtraitController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/adminExtraits', $data)
+            . view('admin/tracabilite/admin_extraits', $data)
             . view('footer');
     }
 
@@ -260,7 +260,7 @@ class AdminExtraitController extends AdminController
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/formExtrait', $data)
+            . view('admin/tracabilite/form_extrait', $data)
             . view('footer');
     }
 

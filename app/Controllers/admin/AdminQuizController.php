@@ -142,7 +142,7 @@ class AdminQuizController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/adminQuiz', $data)
+            . view('admin/tracabilite/admin_quiz', $data)
             . view('footer');
     }
 
@@ -525,7 +525,7 @@ class AdminQuizController extends AdminController
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/formQuiz', $data)
+            . view('admin/tracabilite/form_quiz', $data)
             . view('footer');
     }
 }

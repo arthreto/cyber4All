@@ -127,7 +127,7 @@ class AdminLeconController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/adminLecons', $data)
+            . view('admin/tracabilite/admin_lecons', $data)
             . view('footer');
     }
 
@@ -365,7 +365,7 @@ class AdminLeconController extends AdminController
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/formLecon', $data)
+            . view('admin/tracabilite/form_lecon', $data)
             . view('footer');
     }
 

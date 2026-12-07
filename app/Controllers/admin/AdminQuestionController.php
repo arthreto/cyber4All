@@ -150,7 +150,7 @@ class AdminQuestionController extends AdminController
         return view('header')
             . view('notice')
             . view('admin/tracabilite/onglets', $data)
-            . view('admin/tracabilite/adminQuestions', $data)
+            . view('admin/tracabilite/admin_questions', $data)
             . view('footer');
     }
 
@@ -617,8 +617,8 @@ class AdminQuestionController extends AdminController
 
 
                         if ($modal) {
-                            return view('admin/tracabilite/modalDebut')
-                                . view('admin/tracabilite/questionEnregistree', [
+                            return view('admin/tracabilite/modal_debut')
+                                . view('admin/tracabilite/question_enregistree', [
                                     'question' => [
                                         'id'            => $idQuestion,
                                         'libelle'       => $formData['libelle'],
@@ -627,7 +627,7 @@ class AdminQuestionController extends AdminController
                                         'quiz'          => array_map('intval', $form->quiz),
                                     ],
                                 ])
-                                . view('admin/tracabilite/modalFin');
+                                . view('admin/tracabilite/modal_fin');
                         }
 
                         return redirect()->to(base_url('floribondant/theme'))
@@ -722,14 +722,14 @@ class AdminQuestionController extends AdminController
         ];
 
         if ($modal) {
-            return view('admin/tracabilite/modalDebut')
-                . view('admin/tracabilite/formQuestion', $data)
-                . view('admin/tracabilite/modalFin');
+            return view('admin/tracabilite/modal_debut')
+                . view('admin/tracabilite/form_question', $data)
+                . view('admin/tracabilite/modal_fin');
         }
 
         return view('header')
             . view('notice')
-            . view('admin/tracabilite/formQuestion', $data)
+            . view('admin/tracabilite/form_question', $data)
             . view('footer');
     }
 
