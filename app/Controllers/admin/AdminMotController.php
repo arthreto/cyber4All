@@ -301,7 +301,6 @@ class AdminMotController extends BaseController
         $data['nbSignalements'] = $this->motCle_model->getNbSignalementsByMotId($idMotCle);
 
 
-        // Pré-cochage des catégories déjà liées
         $data['categoriesSelect'] = array_column($categories, 'id');
 
         if ($this->request->getPost('actionMot') === 'Modifier') {
@@ -666,7 +665,15 @@ class AdminMotController extends BaseController
                 mkdir($uploadPath, 0755, true);
                 log_message('debug', 'Created upload directory: {path}', ['path' => $uploadPath]);
             }
-            $newName = $file->getName();
+            // Images uniquement, 5 Mo maximum
+            if (!in_array($file->guessExtension(), ['png', 'jpg', 'jpeg', 'gif', 'webp'], true)
+                || $file->getSizeByUnit('mb') > 5) {
+                log_message('warning', 'Upload refusé : {name}', ['name' => $file->getName()]);
+                return false;
+            }
+
+            // Nom aléatoire
+            $newName = $file->getRandomName();
             if (!$file->move($uploadPath, $newName)) {
                 log_message('error', 'Failed to move file: {error}', ['error' => $file->getErrorString()]);
                 return false;

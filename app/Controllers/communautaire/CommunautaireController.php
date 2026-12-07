@@ -246,6 +246,12 @@ class CommunautaireController extends BaseController
         ]);
 
         $motCle = $this->motCle_model->getMotCleById($idMotCle);
+
+        // Un contributeur ne modifie que ses propres mots
+        if (!$motCle || (int) $motCle->id_auteur !== (int) $this->utilisateur->id) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
         $data['motCle'] = $motCle;
         $data['images'] = $this->image_model->getImagesByMotId($idMotCle);
         $data['categoriesOptions'] = $this->optionsCategories();
@@ -438,7 +444,15 @@ class CommunautaireController extends BaseController
                 mkdir($uploadPath, 0755, true);
                 log_message('debug', 'Created upload directory: {path}', ['path' => $uploadPath]);
             }
-            $newName = $file->getName();
+            // Images uniquement (type réel du fichier), 5 Mo au maximum
+            if (!in_array($file->guessExtension(), ['png', 'jpg', 'jpeg', 'gif', 'webp'], true)
+                || $file->getSizeByUnit('mb') > 5) {
+                log_message('warning', 'Upload refusé : {name}', ['name' => $file->getName()]);
+                return false;
+            }
+
+            // Nom aléatoire : le nom envoyé par le client n'est jamais utilisé
+            $newName = $file->getRandomName();
             if (!$file->move($uploadPath, $newName)) {
                 log_message('error', 'Failed to move file: {error}', ['error' => $file->getErrorString()]);
                 return false;

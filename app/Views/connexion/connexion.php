@@ -2,9 +2,7 @@
 /**
  * Page de connexion.
  */
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
+
 if (session()->has('utilisateur')) {
     $utilisateur = session()->get('utilisateur');
 }
