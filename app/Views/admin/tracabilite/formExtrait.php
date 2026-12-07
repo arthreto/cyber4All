@@ -36,7 +36,7 @@ $nbQuestions = count($questions);
         <!-- Titre et lien de retour -->
         <div class="sio-admin__entete-form">
             <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier l\'extrait' : 'Nouvel extrait' ?></h2>
-            <?= anchor('floribondant/theme/extrait', '← Retour aux extraits', ['class' => 'sio-admin__retour']) ?>
+            <?= anchor('floribondant/theme/extrait', 'Retour aux extraits', ['class' => 'sio-admin__retour']) ?>
         </div>
 
         <?php if (! empty($errors)): ?>

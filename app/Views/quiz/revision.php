@@ -6,7 +6,7 @@ $nbQuestions = count($questions);
 ?>
 <div class="quiz-page quiz-revision" data-quiz-revision data-csrf-nom="<?= esc(csrf_token(), 'attr') ?>">
 
-    <?= anchor(base_url('quiz-tracabilite/erreurs'), '← Retour à mes erreurs', ['class' => 'quiz-page__retour']) ?>
+    <?= anchor(base_url('quiz-tracabilite/erreurs'), 'Retour à mes erreurs', ['class' => 'quiz-page__retour']) ?>
 
     <header class="quiz-page__entete">
         <h1 class="quiz-page__titre">Retravailler mes erreurs</h1>
@@ -99,7 +99,7 @@ $nbQuestions = count($questions);
                 <div class="quiz-revision__pied">
                     <button type="submit" class="quiz-bouton quiz-bouton--valider" data-revision-valider>Valider ma réponse</button>
                     <button type="button" class="quiz-bouton" data-revision-suivant hidden>
-                        <?= $num < $nbQuestions ? 'Question suivante <span aria-hidden="true">→</span>' : 'Voir le bilan <span aria-hidden="true">→</span>' ?>
+                        <?= $num < $nbQuestions ? 'Question suivante' : 'Voir le bilan' ?>
                     </button>
                 </div>
             <?= form_close() ?>
@@ -121,7 +121,7 @@ $nbQuestions = count($questions);
             <a href="<?= site_url('quiz-tracabilite/erreurs') ?>" class="quiz-bouton quiz-bouton--secondaire">Retour à mes erreurs</a>
             <!-- Relance la révision -->
             <a href="<?= site_url('quiz-tracabilite/erreurs/jouer' . ($idTheme !== null ? '/' . (int) $idTheme : '')) ?>"
-               class="quiz-bouton" data-bilan-rejouer hidden>Retravailler les erreurs restantes <span aria-hidden="true">→</span></a>
+               class="quiz-bouton" data-bilan-rejouer hidden>Retravailler les erreurs restantes</a>
         </div>
     </section>
 </div>

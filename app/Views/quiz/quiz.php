@@ -14,7 +14,7 @@ $champsCaches = $champsCaches ?? [];
 $envoyerOrdre = $envoyerOrdre ?? false;
 $afficherTheme = $afficherTheme ?? false;
 $urlRetour = $urlRetour ?? base_url('/quiz-tracabilite/' . $themeId);
-$libelleRetour = $libelleRetour ?? '← Retour aux quiz';
+$libelleRetour = $libelleRetour ?? 'Retour aux quiz';
 $urlRecommencer = $urlRecommencer ?? base_url('/quiz-tracabilite/' . $themeId . '/' . $quizNum);
 $libelleRecommencer = $libelleRecommencer ?? 'Recommencer le quiz';
 $urlErreurs = $urlErreurs ?? site_url('quiz-tracabilite/erreurs/jouer/' . $themeId);
@@ -38,7 +38,7 @@ $urlErreurs = $urlErreurs ?? site_url('quiz-tracabilite/erreurs/jouer/' . $theme
 
             <?php if ($nbErreursTheme > 0): ?>
                 <a href="<?= $urlErreurs ?>" class="quiz-bouton quiz-resultat__action">
-                    Retravailler mes erreurs (<?= $nbErreursTheme ?>) <span aria-hidden="true">→</span>
+                    Retravailler mes erreurs (<?= $nbErreursTheme ?>)
                 </a>
             <?php endif; ?>
         </div>
@@ -120,9 +120,9 @@ $urlErreurs = $urlErreurs ?? site_url('quiz-tracabilite/erreurs/jouer/' . $theme
                 <?php endif; ?>
 
                 <div class="quiz-question__pied">
-                    <button type="button" class="quiz-bouton quiz-bouton--secondaire" data-quiz-precedent <?= $num === 1 ? 'disabled' : '' ?>>← Précédent</button>
+                    <button type="button" class="quiz-bouton quiz-bouton--secondaire" data-quiz-precedent <?= $num === 1 ? 'disabled' : '' ?>>Précédent</button>
                     <?php if ($num < $nbQuestions): ?>
-                        <button type="button" class="quiz-bouton" data-quiz-suivant>Suivant →</button>
+                        <button type="button" class="quiz-bouton" data-quiz-suivant>Suivant</button>
                     <?php elseif (! $corrige): ?>
                         <button type="submit" class="quiz-bouton quiz-bouton--valider">Valider mes réponses</button>
                     <?php endif; ?>

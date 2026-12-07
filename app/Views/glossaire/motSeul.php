@@ -17,7 +17,7 @@ $utilisateur = session()->get("utilisateur");
                     Désolé, aucun terme ne correspond à votre recherche.
                 </p>
                 <a href="<?= base_url('glossaire') ?>" class="btn-retour">
-                    <i class="fa-solid fa-arrow-left"></i> Retour au glossaire
+                    Retour au glossaire
                 </a>
             </div>
 
@@ -121,7 +121,6 @@ $utilisateur = session()->get("utilisateur");
                 <!-- Pied de page avec boutons d'action -->
                 <footer class="mot-seul-footer">
                     <a href="<?= base_url('glossaire') ?>" class="btn-tertiaire">
-                        <i class="fa-solid fa-arrow-left"></i>
                         Retour au glossaire
                     </a>
 

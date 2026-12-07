@@ -74,7 +74,7 @@ endif;
                 Désolé, aucun terme ne correspond à votre recherche.
             </p>
             <a href="<?= base_url('glossaire') ?>" class="btn-retour">
-                <i class="fa-solid fa-arrow-left"></i> Retour au glossaire
+                Retour au glossaire
             </a>
         </div>
     <?php else : ?>
@@ -208,7 +208,7 @@ endif;
                                     <footer class="btn-more">
                                         <?= anchor(
                                                 base_url('glossaire/mot/' . $mot->id),
-                                                'En savoir plus <i class="fa-solid fa-arrow-right"></i>',
+                                                'En savoir plus',
                                         ) ?>
                                     </footer>
                                 <?php endif; ?>

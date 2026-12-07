@@ -74,7 +74,7 @@ $nbTotal = array_sum($nbParTheme);
                 </fieldset>
 
                 <div class="quiz-aleatoire__pied">
-                    <button type="submit" class="quiz-bouton">Lancer le quiz <span aria-hidden="true">→</span></button>
+                    <button type="submit" class="quiz-bouton">Lancer le quiz</button>
                 </div>
             </form>
         <?php endif; ?>

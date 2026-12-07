@@ -79,7 +79,7 @@ $caseQuestion = function (array $question, bool $cochee): string {
         <!-- Titre et lien de retour -->
         <div class="sio-admin__entete-form">
             <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier le quiz' : 'Nouveau quiz' ?></h2>
-            <?= anchor('floribondant/theme/quiz', '← Retour aux quiz', ['class' => 'sio-admin__retour']) ?>
+            <?= anchor('floribondant/theme/quiz', 'Retour aux quiz', ['class' => 'sio-admin__retour']) ?>
         </div>
 
         <?php if (! empty($errors)): ?>

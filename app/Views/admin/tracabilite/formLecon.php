@@ -23,7 +23,7 @@ $actionFormulaire = $estModification
         <!-- Titre et lien de retour -->
         <div class="sio-admin__entete-form">
             <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier la leçon' : 'Nouvelle leçon' ?></h2>
-            <?= anchor('floribondant/theme/lecons', '← Retour aux leçons', ['class' => 'sio-admin__retour']) ?>
+            <?= anchor('floribondant/theme/lecons', 'Retour aux leçons', ['class' => 'sio-admin__retour']) ?>
         </div>
 
         <?php if ($estModification): ?>

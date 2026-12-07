@@ -27,7 +27,7 @@
                     <footer class="btn-more">
                         <?= anchor(
                                 base_url('glossaire/mot/' . $mot->id),
-                                'Découvrir <i class="fa-solid fa-arrow-right"></i>',
+                                'Découvrir',
                         )?>
                     </footer>
                 </div>
@@ -52,7 +52,7 @@
                         <footer class="btn-more">
                             <?= anchor(
                                     base_url('glossaire/mot/' . $mot->id),
-                                    'Découvrir <i class="fa-solid fa-arrow-right"></i>',
+                                    'Découvrir',
                             )?>
                         </footer>
                     </div>

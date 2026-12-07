@@ -122,7 +122,7 @@ $couleurTheme = ((max(1, (int) $idTheme) - 1) % 6) + 1;
                 <nav class="lecon-suite" aria-label="Leçon suivante">
                     <?= anchor(
                             url_to('lecon', $idTheme, $leconSuivante->position),
-                            'Leçon suivante : ' . esc($leconSuivante->titre) . ' →',
+                            'Leçon suivante : ' . esc($leconSuivante->titre),
                             ['class' => 'lecon-suite__lien']
                     ) ?>
                 </nav>

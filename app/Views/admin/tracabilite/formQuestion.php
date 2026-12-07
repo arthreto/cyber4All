@@ -40,7 +40,7 @@ $erreurChamp = fn (string $champ): string
         <?php if (! $modal): ?>
             <div class="sio-admin__entete-form">
                 <h2 class="glossary-form__dialog-title"><?= $estModification ? 'Modifier la question' : 'Nouvelle question' ?></h2>
-                <?= anchor('floribondant/theme', '← Retour aux questions', ['class' => 'sio-admin__retour']) ?>
+                <?= anchor('floribondant/theme', 'Retour aux questions', ['class' => 'sio-admin__retour']) ?>
             </div>
         <?php endif; ?>
 
