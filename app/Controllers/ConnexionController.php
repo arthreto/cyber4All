@@ -184,7 +184,7 @@ class ConnexionController extends BaseController
 
         // Admin : page Traçabilité (liste des questions)
         if ($utilisateur->role === 'admin') {
-            return redirect()->to(base_url('floribondant/theme'));
+            return redirect()->to(base_url('/compte'));
         }
 
         // Contributeur : page du compte (Post/Redirect/Get, rafraîchir ne renvoie pas le formulaire)

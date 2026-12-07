@@ -66,6 +66,8 @@ class OwaspQuizModel extends Model
     /** Recherche une proposition.
      * @param int $id l'id de la proposition
      * @param bool $question indique si la recherche est pour une question ou une proposition
+     * @return array Proposition trouvée
+     * @return null si non trouvée.
      * @author Zackariya Bounadja
      * @since 1.2.2
      * @package cyber4all
@@ -86,6 +88,15 @@ class OwaspQuizModel extends Model
         ]);
     }
 
+    /** Retire une proposition.
+     * @param int $questionId l'id de la question
+     * @param int $propositionId l'id de la proposition
+     * @return bool true si la proposition a été retirée, false sinon.
+     * @return null si non trouvée.
+     * @author Zackariya Bounadja
+     * @since 1.2.2
+     * @package cyber4all
+     */
     public function retirerReponse(int $questionId, int $propositionId): bool
     {
         return $this->db->table('bonne_reponse')
