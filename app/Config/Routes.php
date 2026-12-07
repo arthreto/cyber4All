@@ -46,19 +46,19 @@ $routes->group('floribondant', static function ($routes) {
     $routes->match(['GET', 'POST'], 'mots/validation/decision/(:num)', 'admin\AdminMotController::decisionMotCle/$1');
     $routes->post('signalement/supprimer', 'SignalementController::supprimerSignalement');
     $routes->match(['GET','POST'], 'utilisateurs', 'admin\AdminUtilisateurController::index');
-    $routes->get('flashcard', 'admin\AdminFlashcard\AdminFlashcardController::index');
-    $routes->get('flashcard/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::index/$1');
+    $routes->get('flashcard', 'admin\adminFlashcard\AdminFlashcardController::index');
+    $routes->get('flashcard/(:num)', 'admin\adminFlashcard\AdminFlashcardController::index/$1');
 
 // Thèmes
-    $routes->get('flashcard/ajoutTheme', 'admin\AdminFlashcard\AdminFlashcardController::ajoutTheme');
-    $routes->post('flashcard/creer', 'admin\AdminFlashcard\AdminFlashcardController::creer');
-    $routes->post('flashcard/supprimer/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::supprimer/$1');
+    $routes->get('flashcard/ajoutTheme', 'admin\adminFlashcard\AdminFlashcardController::ajoutTheme');
+    $routes->post('flashcard/creer', 'admin\adminFlashcard\AdminFlashcardController::creer');
+    $routes->post('flashcard/supprimer/(:num)', 'admin\adminFlashcard\AdminFlashcardController::supprimer/$1');
 
 // Cartes (questions)
-    $routes->get('flashcard/modifieQuestion/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::modifiQuestion/$1');
-    $routes->get('flashcard/ajoutQuestion/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::ajoutQuestion/$1');
-    $routes->post('flashcard/carte/enregistrer', 'admin\AdminFlashcard\AdminFlashcardController::enregistrerCarte');
-    $routes->post('flashcard/carte/supprimer/(:num)', 'admin\AdminFlashcard\AdminFlashcardController::supprimerCarte/$1');
+    $routes->get('flashcard/modifieQuestion/(:num)', 'admin\adminFlashcard\AdminFlashcardController::modifiQuestion/$1');
+    $routes->get('flashcard/ajoutQuestion/(:num)', 'admin\adminFlashcard\AdminFlashcardController::ajoutQuestion/$1');
+    $routes->post('flashcard/carte/enregistrer', 'admin\adminFlashcard\AdminFlashcardController::enregistrerCarte');
+    $routes->post('flashcard/carte/supprimer/(:num)', 'admin\adminFlashcard\AdminFlashcardController::supprimerCarte/$1');
 
 
 });

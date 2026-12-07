@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers\admin\AdminFlashcard;
+namespace App\Controllers\admin\adminFlashcard;
 use App\Controllers\BaseController;
 use App\Models\AdminFlashCard\AdminModel;
 
