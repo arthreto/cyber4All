@@ -33,6 +33,7 @@ $routes->group('quiz', static function ($routes) {
         $routes->post('question', 'Controllers_groupe_C\QuestionController::Repondre');
     $routes->get('correction', 'Controllers_groupe_C\QuestionController::AfficherCorrection');
 
+
 });
 
 //Gestion de l'espace de connexion

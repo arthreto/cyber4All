@@ -70,7 +70,7 @@ if ($pourcentage === 100) {
                 </div>
                 <div class="stat stat-ko">
                     <strong><?= esc($total - $score) ?></strong>
-                    <span>Erreurs<?= ($total - $score) > 1 ? 's' : '' ?></span>
+                    <span>Erreur<?= ($total - $score) > 1 ? 's' : '' ?></span>
                 </div>
             </div>
 
