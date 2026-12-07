@@ -29,6 +29,22 @@ class QuizController extends BaseController
 
     public function Demarrer()
     {
+        // 1) Seul un utilisateur connecté peut lancer un quiz (le verrou de la vue est cosmétique)
+        if (! session()->has('utilisateur')) {
+            return redirect()->to(base_url('connexion'));
+        }
+
+        // 2) Uniquement en POST (un accès direct par l'URL est refusé)
+        if (! $this->request->is('post')) {
+            return redirect()->to(base_url('quiz'));
+        }
+
+        // 3) Liste blanche stricte : seules 5, 10 et 15 sont acceptées
+        $duree = $this->request->getPost('duree');
+        if (! in_array($duree, ['5', '10', '15'], true)) {
+            return redirect()->to(base_url('quiz'));
+        }
+        $nb = (int) $duree;
 
         $model = new \App\Models\Model_groupe_C\ModelQuiz();
         $total = $model->compterQuestions();
@@ -38,14 +54,11 @@ class QuizController extends BaseController
             return redirect()->to(base_url('quiz'));
         }
 
-
-
-        $duree = $this->request->getPost('duree');
-        $nb    = (int) $duree;
-        $nb    = max(1, min($nb, $total));
-
+        // Jamais plus de questions que disponibles
+        $nb  = min($nb, $total);
         $ids = $model->tirerIds($nb);
 
+        // Tout l'état du quiz reste côté serveur
         session()->set('quiz', ['ids' => $ids, 'current' => 0, 'score' => 0]);
 
         return redirect()->to(base_url('quiz/question'));

@@ -112,12 +112,24 @@ class DictConceptAdminController extends DictAdminBaseController
      */
     public function GroupeC_Modifier(): RedirectResponse
     {
+
         // Données invalides (id absent ou incorrect) : retour à la page sans message
         if (! $this->validate(self::REGLES_ID_MOT)) {
+            // Logger CI4 : les {cles} du message sont remplacées par les valeurs du tableau de contexte
+            log_message('error', 'DICT modifier : données invalides ({erreurs})', [
+                'erreurs' => implode(' ; ', $this->validator->getErrors()),
+            ]);
             return redirect()->to(site_url('floribondant/DICT'));
         }
 
         $idMot = (int) $this->request->getPost('id_mot_cle'); // champ caché du formulaire
+
+        // Le terme doit exister ET être classé (id modifié à la main, terme supprimé entre-temps...)
+        $mot = (new MotCleModel())->find($idMot);
+        if ($mot === null || ! (new ConceptCyberModel())->estClasse($idMot)) {
+            log_message('error', 'DICT modifier : terme {id} introuvable ou non classé', ['id' => $idMot]);
+            return redirect()->to(site_url('floribondant/DICT'));
+        }
 
         // Une case cochée est envoyée ("1"), une case décochée n'est PAS envoyée : on la traduit en 0
         $valeurs = [];
@@ -129,13 +141,18 @@ class DictConceptAdminController extends DictAdminBaseController
         // puis recalcule les bonnes réponses des questions liées. Renvoie true si tout a réussi.
         if ((new ConceptCyberModel())->modifierCases($idMot, $valeurs)) {
 
-            $mot = (new MotCleModel())->find($idMot);
+            log_message('info', 'DICT modifier : terme {id} « {mot} » modifié', [
+                'id'  => $idMot,
+                'mot' => $mot['mot'],
+            ]);
 
             return redirect()->to(site_url('floribondant/DICT'))
                     ->with('succes', 'Le terme « ' . $mot['mot'] . ' » a bien été modifié.');
         }
 
         // Échec : on redirige SANS message de succès, donc pas de pop-up
+        // Ici la validation a réussi : c'est la transaction qui a échoué (le validateur n'a aucune erreur à afficher)
+        log_message('error', 'DICT modifier : échec de la transaction pour le terme {id}', ['id' => $idMot]);
         return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot);
     }
 

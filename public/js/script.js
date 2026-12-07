@@ -23,6 +23,11 @@ function fermerModal(idModal) {
     const btnClose = document.querySelector('.btn-close-modal');
     const hiddenMotId = document.getElementById('hidden-mot-id');
 
+    // Pas de fenêtre de signalement sur cette page (quiz, admin...) : rien à brancher
+    if (!modal) {
+        return;
+    }
+
     // Gérer tous les boutons "Signaler"
     document.querySelectorAll('.btn-signaler').forEach(function(btn) {
         btn.addEventListener('click', function(e) {

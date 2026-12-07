@@ -119,7 +119,7 @@ $this->section('contenu');
                                         <?= form_button([
                                                 'type'    => 'submit',
                                                 'class'   => 'bouton bouton-supprimer',
-                                                'onclick' => "return confirm('Suppression de la question\\n\\n" . addslashes($q['question']) . "\\n\\nCette action est définitive. Continuer ?')",
+                                                'onclick' => "return confirm('Suppression de la question\\n\\n" . esc($q['question'], 'js') . "\\n\\nCette action est définitive. Continuer ?')",
                                                 'content' => 'Supprimer',
                                         ]) ?>
                                         <?= form_close() ?>
@@ -174,7 +174,7 @@ $this->section('contenu');
                     </div>
 
                     <div class="champ">
-                        <?= form_label('Explication (feedback)', 'explication', ['class' => 'etiquette']) ?>
+                        <?= form_label('Explication (Affichée après la réponse du quiz)', 'explication', ['class' => 'etiquette']) ?>
                         <?= form_textarea([
                                 'name'  => 'explication',
                                 'id'    => 'explication',
@@ -183,7 +183,7 @@ $this->section('contenu');
                                 'cols'  => '20',
                                 'rows'  => '2',
                         ]) ?>
-                        <p class="aide">Affichée après la réponse du quiz (1 à 2 phrases).</p>
+
 
                     </div>
 
@@ -236,13 +236,14 @@ $this->section('contenu');
                     </div>
 
                     <div class="champ">
-                        <?= form_label('Explication (feedback)', 'explication', ['class' => 'etiquette']) ?>
+                        <?= form_label('Explication (Affichée après la réponse du quiz)', 'explication', ['class' => 'etiquette']) ?>
                         <?= form_textarea([
                                 'name'        => 'explication',
                                 'id'          => 'explication',
                                 'class'       => 'zone-texte',
                                 'cols'        => '20',
                                 'rows'        => '2',
+                                'value'       => session('explication_saisie') ?? '',
                                 'placeholder' => 'Ex. : Un pare-feu filtre le trafic selon des règles…',
                         ]) ?>
                         <p class="aide">

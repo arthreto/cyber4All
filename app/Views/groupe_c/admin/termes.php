@@ -119,7 +119,7 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
                                     <?= form_button([
                                             'type'    => 'submit',
                                             'class'   => 'bouton bouton-supprimer',
-                                            'onclick' => "return confirm('Supprimer le terme : " . addslashes($motCle['mot']) . " ?')",
+                                            'onclick' => "return confirm('Supprimer le terme : " . esc($motCle['mot'], 'js') . " ?')",
                                             'content' => 'Supprimer',
                                     ]) ?>
 

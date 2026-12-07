@@ -17,11 +17,6 @@
 @import 'admin/tableMots.css';
 @import 'admin/modifOwasp.css';
 
-@import 'quiz/finishQuiz.css';
-@import 'quiz/quiz.css';
-@import 'quiz/questionsQuiz.css';
-@import 'quiz/reviserQuiz.css';
-
 @import "flashcard/selectionMode.css";
 @import "flashcard/selectionTheme.css";
 @import "flashcard/entainement.css";
@@ -31,8 +26,6 @@
 @import 'communautaire.css';
 @import 'signalement.css';
 
-@import "groupe_c_css/admin.css";
-@import "groupe_c_css/quiz.css";
 @import 'owasp/stylePresentation.css';
 
 /* Légende placée avant chaque formulaire qui a des champs « * » */

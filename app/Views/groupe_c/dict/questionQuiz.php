@@ -1,3 +1,22 @@
+<?php
+/**
+ * Vue : affichage d'une question du quiz DICT.
+ *
+ * Montre la progression (numéro de question, score, barre), le mot à
+ * classer et un formulaire de 4 cases à cocher (D, I, C, T). Plusieurs
+ * réponses peuvent être justes. Le bouton « Valider » reste désactivé tant
+ * qu'aucune case n'est cochée (script JavaScript en bas de page).
+ *
+ * Variables attendues du contrôleur :
+ * @var int   $numero   Numéro de la question en cours
+ * @var int   $total    Nombre total de questions du quiz
+ * @var int   $score    Score actuel de l'utilisateur
+ * @var array $question Question courante, clés utilisées : 'mot' (terme) et 'question' (énoncé)
+ *
+ * Formulaire : POST vers quiz/question avec le tableau « reponses[] »
+ * (1 = Disponibilité, 2 = Intégrité, 3 = Confidentialité, 4 = Traçabilité).
+ */
+?>
 <?= link_tag(base_url('/css/groupe_c_css/quiz.css')) ?>
 
 <body>
@@ -7,6 +26,10 @@
         <div class="retour-question">
             <!-- bouton retour avec l image -->
             <?php
+            /**
+             * Image du bouton de retour vers la page d'accueil du quiz.
+             * Passée au helper img() puis encadrée par un lien (anchor) vers /quiz.
+             */
             $image = ['src' => '/images/quiz/dict.png',
                     'alt' => 'Bouton retour',
                     'class' => 'btn-image_retour'];
@@ -38,6 +61,13 @@
             <p><?= esc($question['question']) ?></p>
             <p>Plusieurs réponses peuvent être justes</p>
         </div>
+        <?php
+        /**
+         * Ouverture du formulaire de réponse (POST vers quiz/question).
+         * Chaque carte ci-dessous contient une case à cocher (reponses[]) et
+         * son label associé par l'attribut id.
+         */
+        ?>
         <?= form_open('quiz/question', ['id' => 'form-question']) ?>
 
         <div class="cartes">
@@ -86,10 +116,19 @@
     </div>
     <!-- script en java pour desactivez le bouton si il n y a pas au moin une case coche -->
     <script>
+        /**
+         * Références DOM : le formulaire, le bouton de validation et les cases à cocher.
+         */
         const form   = document.getElementById('form-question');
         const bouton = document.getElementById('btn-valider');
         const cases  = form.querySelectorAll('input[type="checkbox"]');
 
+        /**
+         * Active le bouton « Valider » si au moins une case est cochée,
+         * le désactive sinon.
+         *
+         * @returns {void}
+         */
         function majBouton() {
             const auMoinsUne = Array.from(cases).some(c => c.checked);
             bouton.disabled = !auMoinsUne;
