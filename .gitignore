@@ -1,3 +1,5 @@
+.env
+
 # Configuration propre à chaque poste
 app/Config/Database.php
 
