@@ -164,6 +164,7 @@ C'est un trigger `AFTER UPDATE` sur `conceptcyber` (le nom est hérité d'une pr
 | Données invalides | `$this->validate()` sur chaque formulaire (`required`, `is_natural_no_zero`…), liste blanche sur la durée du quiz, valeurs de cases hors 1 à 4 ignorées, au moins un pilier obligatoire pour un terme classé. |
 | Triche sur le score | Le score et les questions sont stockés uniquement en session côté serveur. |
 | Cohérence des données | Transactions dans les modèles, clé UNIQUE sur `conceptcyber.id_mot_cle`, clés étrangères et trigger de synchronisation. |
+| Base de données injoignable | `app/Config/Exceptions.php` (méthode `handler()`) envoie toute `DatabaseException` vers `app/Libraries/ErreurBaseDeDonnees.php`. Cette classe renvoie un code **503** et la page `app/Views/errors/html/error_bdd.php` (« Le site est momentanément indisponible »), au lieu de la page « Whoops! » de CodeIgniter. Le détail de l'erreur n'est jamais montré : il est écrit dans `writable/logs`. |
 | Journalisation | `log_message()` écrit dans `writable/logs` : la modification réussie d'un terme, les données invalides ou le terme introuvable lors d'une modification, et chaque échec d'enregistrement (ajout de terme, création, modification ou suppression de question). |
 
 
