@@ -13,6 +13,7 @@ $routes->group('glossaire', static function ($routes) {
     $routes->get('/', 'GlossaireController::afficherGlossaire');
     $routes->post('recherche', 'GlossaireController::rechercherGlossaire');
     $routes->match(['GET', 'POST'], 'mot/(:num)', 'GlossaireController::afficherMot/$1');
+    $routes->match(['GET', 'POST'], 'owasp/(:num)', 'GlossaireController::afficherOWASP/$1');
     $routes->match(['GET', 'POST'], 'categorie/(:num)', 'GlossaireController::afficherCategorie/$1');
     $routes->match(['GET', 'POST'], 'categorie/(:num)', 'GlossaireController::afficherCategorie/$1');
 });

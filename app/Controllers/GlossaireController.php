@@ -163,12 +163,36 @@ class GlossaireController extends BaseController
 
         $data['categories'] = $this->categorie_model->getAllCategories();
         return view('header', $data)
+            . view ('recherche')
             . view('notice')
-            . view('owasp/motSeul')
+            . view('glossaire/motSeul')
             . view('footer');
     }
 
+    public function afficherOWASP($idMot)
+    {
+        $data = [
+            'mot' => $this->motCle_model->getMotCleById($idMot),
+            'categoriesMot' => $this->categorie_model->getCategoriesMotcle($idMot),
+            'images' => $this->image_model->getImagesByMotId($idMot),
+            'from' => base_url('glossaire'),
+            'contenu' => 'mot_seul',
+        ];
 
+        if ($this->utilisateur) {
+            $data['tab_id_mots'] = $this->vote_model->getIdMotCleVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
+            $data['nb_votes'] = $this->vote_model->getNbVotesSemaineActuelleByUtilisateurId($this->utilisateur->id);
+            $data = array_merge($data, $this->setDataGlossaire()); // Permet de fusionner les $data
+            // ids des mots déjà signalés par l'utilisateur
+            $data['motsSignales'] = $this->signalement_model->getSignalementIdsUtilisateur($this->utilisateur->id);
+        }
+
+        $data['categories'] = $this->categorie_model->getAllCategories();
+        return view('header', $data)
+            . view('notice')
+            . view('owasp/presentationView')
+            . view('footer');
+    }
 
     // ==============================
     // MÉTHODES PRIVÉES UTILITAIRES
