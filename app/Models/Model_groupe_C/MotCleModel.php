@@ -33,13 +33,15 @@ class MotCleModel extends Model
     }
 
     /**
-     * Termes déjà classés (liste "Terme associé" de la page des questions), en ordre alphabétique.
-     * Utilisée par Dict_Question_Admin_Controller::GroupeC_Questions().
+     * Termes déjà classés (liste "Terme associé" de la page des questions), en ordre alphabétique,
+     * avec leurs cases D/I/C/T pour les afficher dans la liste : "Adresse IP (D I C)".
+     * Utilisée par DictQuestionAdminController::GroupeC_Questions().
      */
     public function getMotsClasses(): array
     {
         return $this->db->table('mot_cle')
-            ->select('mot_cle.id, mot_cle.mot')
+            ->select('mot_cle.id, mot_cle.mot, conceptcyber.disponibilite, conceptcyber.integrite,'
+                . ' conceptcyber.confidentialite, conceptcyber.tracabilite')
             ->join('conceptcyber', 'conceptcyber.id_mot_cle = mot_cle.id') // seulement les termes classés
             ->orderBy('mot_cle.mot', 'ASC')
             ->get()->getResultArray();

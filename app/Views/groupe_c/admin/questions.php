@@ -42,7 +42,7 @@
  * @var array<int, array<string, mixed>> $questions  toutes les questions (dict_quiz + colonne "mot" de mot_cle)
  * @var array<string, mixed>|null        $edition    question en cours de modification (mode 1)
  * @var bool                             $creation   true si on est en mode création (mode 2)
- * @var array<int, array<string, mixed>> $mots       termes classés proposés dans la liste "Terme associé" (mode 1)
+ * @var array<int|string, string>          $optionsMots options de la liste "Terme associé" (modes 1 et 2) : id => "Adresse IP (D I C)"
  */
 
 helper('form'); // charge les fonctions form_open(), form_textarea(), etc. (sans effet si déjà chargé)
@@ -135,12 +135,11 @@ $this->section('contenu');
             <!-- ============================================================
                  COLONNE DROITE : modification / création / écran vide
                  ============================================================ -->
+            <?php
+            // $optionsMots vient du contrôleur : '' => "Aucun terme", puis id => "Adresse IP (D I C)" (déjà échappé).
+            // Elle sert aux deux formulaires (création et modification).
+            ?>
             <?php if (! empty($edition)): ?>
-
-                <?php
-                // Options de la liste "Terme associé" : '' = "Aucun terme", puis id => mot (échappé)
-                $optionsMots = ['' => '— Aucun terme —'] + array_map('esc', array_column($mots, 'mot', 'id'));
-                ?>
 
                 <!-- MODE 1 : modification de la question, de l'explication et du terme associé -->
                 <div class="carte" id="formulaire">
@@ -187,7 +186,7 @@ $this->section('contenu');
 
                     </div>
 
-                    <!-- Liste déroulante : $mots = termes classés.
+                    <!-- Liste déroulante : les termes classés avec leurs concepts, ex. "Adresse IP (D I C)".
                          Le terme actuel de la question est présélectionné (3e paramètre).
                          "Aucun terme" (valeur vide) retire l'association. -->
                     <div class="champ">
@@ -196,7 +195,14 @@ $this->section('contenu');
                                 'id'    => 'id_mot_cle',
                                 'class' => 'filtre',
                         ]) ?>
+                        <p class="aide">Entre parenthèses : les concepts du terme, qui deviennent les bonnes réponses.</p>
                     </div>
+
+                    <?php if (session()->has('erreur')): ?>
+                        <div class="popup-erreur">
+                            ✖ <?= esc(session('erreur')) ?>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="boutons-formulaire">
                         <?= anchor(current_url(), 'Annuler', ['class' => 'bouton bouton-annuler']) ?>
@@ -211,14 +217,14 @@ $this->section('contenu');
 
             <?php elseif (! empty($creation)): ?>
 
-                <!-- MODE 2 : création. Question + explication seulement, le terme se choisit après -->
+                <!-- MODE 2 : création. Question, explication et terme associé (facultatif) -->
                 <div class="carte" id="formulaire">
                     <div class="carte-titre">
                         <h2>Nouvelle question</h2>
                     </div>
 
                     <!-- Envoi (POST) vers la route "questions/ajouter".
-                         Après la création, le contrôleur ouvre la question en mode modification. -->
+                         Avec un terme : retour à la liste. Sans terme : la question s'ouvre en modification. -->
                     <?= form_open('floribondant/groupe_c/admin/questions/ajouter', ['class' => 'formulaire']) ?>
                     <?= csrf_field() ?>
 
@@ -231,6 +237,7 @@ $this->section('contenu');
                                 'cols'        => '20',
                                 'rows'        => '2',
                                 'required'    => 'required',
+                                'value'       => session('question_saisie') ?? '', // réaffichée après une erreur
                                 'placeholder' => 'Ex. : Un équipement filtre le trafic réseau… Quels critères protège-t-il ?',
                         ]) ?>
                     </div>
@@ -250,6 +257,20 @@ $this->section('contenu');
                             Affichée après la réponse du quiz (1 à 2 phrases).
                         </p>
                     </div>
+
+                    <!-- Terme associé dès la création (facultatif) : mêmes options que la modification -->
+                    <div class="champ">
+                        <?= form_label('Terme associé', 'id_mot_cle', ['class' => 'etiquette']) ?>
+                        <?= form_dropdown('id_mot_cle', $optionsMots, (string) (session('mot_saisi') ?? ''), [
+                                'id'    => 'id_mot_cle',
+                                'class' => 'filtre',
+                        ]) ?>
+                        <p class="aide">
+                            Entre parenthèses : les concepts du terme, qui deviennent les bonnes réponses.
+                            Sans terme, la question n'apparaît pas dans le quiz.
+                        </p>
+                    </div>
+
                     <?php if (session()->has('erreur')): ?>
                         <div class="popup-erreur">
                             ✖ <?= esc(session('erreur')) ?>
@@ -280,6 +301,21 @@ $this->section('contenu');
                     </div>
                 </div>
 
+            <?php endif; ?>
+
+            <!-- MESSAGE D'ERREUR sans formulaire ouvert (ex. suppression impossible) :
+                 sinon, l'erreur est déjà affichée dans le formulaire. -->
+            <?php if (session()->has('erreur') && empty($edition) && empty($creation)): ?>
+                <div class="popup-erreur">
+                    ✖ <?= esc(session('erreur')) ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- MESSAGE DE SUCCÈS : SOUS LA CARTE DE DROITE (comme sur la page des termes) -->
+            <?php if (session()->has('succes')): ?>
+                <div class="popup-succes">
+                    ✔ <?= esc(session('succes')) ?>
+                </div>
             <?php endif; ?>
 
         </div>

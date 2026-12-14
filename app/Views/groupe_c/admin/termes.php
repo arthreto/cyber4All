@@ -152,7 +152,7 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
 
                     <?= form_open(
                             'floribondant/groupe_c/admin/modifier',
-                            ['class' => 'formulaire'],
+                            ['class' => 'formulaire', 'id' => 'form-concepts'],
                             ['id_mot_cle' => $edition['id']]
                     ) ?>
 
@@ -182,7 +182,15 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
                             <?php endforeach; ?>
 
                         </div>
+
+                        <p class="aide">Coche au moins un concept.</p>
                     </div>
+
+                    <?php if (session()->has('erreur')): ?>
+                        <div class="popup-erreur">
+                            ✖ <?= esc(session('erreur')) ?>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="boutons-formulaire">
 
@@ -196,6 +204,7 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
                                 'type'    => 'submit',
                                 'class'   => 'bouton bouton-principal',
                                 'content' => 'Enregistrer',
+                                'id'      => 'btn-concepts',
                         ]) ?>
 
                     </div>
@@ -238,7 +247,7 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
 
                         <?= form_open(
                                 'floribondant/groupe_c/admin/ajouter',
-                                ['class' => 'formulaire']
+                                ['class' => 'formulaire', 'id' => 'form-concepts']
                         ) ?>
 
                         <?= csrf_field() ?>
@@ -254,12 +263,43 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
                             <?= form_dropdown('id_mot_cle', $optionsMots, '', [
                                     'id'       => 'id_mot_cle',
                                     'class'    => 'filtre',
-                                    'onchange' => 'if (this.value) this.form.submit()',
+                                    'required' => 'required',
                             ]) ?>
 
-                            <p class="aide">Ajouter un terme sans catégorie</p>
-
                         </div>
+
+                        <!-- Concepts cyber du terme : au moins une case obligatoire -->
+                        <div class="champ">
+                            <p class="etiquette">Concepts cyber</p>
+
+                            <div class="choix">
+
+                                <?php foreach ($categories as $cle => $libelle): ?>
+                                    <?php $lettre = strtoupper($cle[0]); ?>
+
+                                    <label class="choix-case choix-<?= strtolower($lettre) ?>">
+
+                                        <?= form_checkbox(['name' => $cle, 'value' => '1']) ?>
+
+                                        <span class="choix-contenu">
+                                            <span class="lettre"><?= $lettre ?></span>
+                                            <?= esc($libelle) ?>
+                                        </span>
+
+                                    </label>
+
+                                <?php endforeach; ?>
+
+                            </div>
+
+                            <p class="aide">Coche au moins un concept.</p>
+                        </div>
+
+                        <?php if (session()->has('erreur')): ?>
+                            <div class="popup-erreur">
+                                ✖ <?= esc(session('erreur')) ?>
+                            </div>
+                        <?php endif; ?>
 
                         <div class="boutons-formulaire">
 
@@ -268,6 +308,13 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
                                     'Annuler',
                                     ['class' => 'bouton bouton-annuler']
                             ) ?>
+
+                            <?= form_button([
+                                    'type'    => 'submit',
+                                    'class'   => 'bouton bouton-principal',
+                                    'content' => 'Ajouter',
+                                    'id'      => 'btn-concepts',
+                            ]) ?>
 
                         </div>
 
@@ -322,5 +369,43 @@ $optionsFiltre = ['' => 'Toutes les catégories'] + array_map('esc', $categories
     </div>
 
 </div>
+
+<!-- Formulaire d'ajout ou de modification (un seul des deux est affiché à la fois) :
+     le bouton reste grisé tant qu'aucune case D/I/C/T n'est cochée.
+     Ce n'est qu'un confort : le contrôleur refait la vérification côté serveur. -->
+<script>
+    const formConcepts = document.getElementById('form-concepts');
+    const btnConcepts  = document.getElementById('btn-concepts');
+
+    // Le script ne fait rien si aucun des deux formulaires n'est affiché (écran vide)
+    if (formConcepts && btnConcepts) {
+
+        // Les 4 cases à cocher D, I, C, T du formulaire
+        const casesConcepts = formConcepts.querySelectorAll('input[type="checkbox"]');
+
+        /**
+         * Active le bouton si au moins une case est cochée, le grise sinon.
+         */
+        function majBoutonConcepts() {
+            let auMoinsUne = false;
+
+            for (let i = 0; i < casesConcepts.length; i++) {
+                if (casesConcepts[i].checked) {
+                    auMoinsUne = true;
+                }
+            }
+
+            btnConcepts.disabled = !auMoinsUne;
+        }
+
+        // À chaque clic sur une case, on remet le bouton à jour
+        for (let i = 0; i < casesConcepts.length; i++) {
+            casesConcepts[i].addEventListener('change', majBoutonConcepts);
+        }
+
+        // Et une première fois au chargement de la page
+        majBoutonConcepts();
+    }
+</script>
 
 <?php $this->endSection() ?>
