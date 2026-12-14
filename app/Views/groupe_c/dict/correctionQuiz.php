@@ -54,14 +54,14 @@ $bonnesCochees = array_intersect($correction['coches'], $correction['bonnes']);
  * $statut sert de suffixe à la classe CSS « msg-... ».
  */
 // affichage apres avoir repondu varie en fonction des reponse
-if ($correction['juste']) {
+if ($correction['points']) {
     $statut = 'ok';
     $texte  = 'Bonne réponse ✅';
     $message = '1 point gagné';
 } elseif (count($bonnesCochees) > 0) {
     $statut = 'partiel';
     $texte  = 'Réponse partiellement correcte ⚠️';
-    $message = 'Vous ne gagnez pas de point';
+    $message = 'Vous gagnez un demi point';
 } else {
     $statut = 'ko';
     $texte  = 'Mauvaise réponse ❌';
@@ -81,10 +81,6 @@ if ($correction['juste']) {
                     'alt' => 'Bouton retour',
                     'class' => 'btn-image_retour'];
             ?>
-
-            <?= anchor(base_url() . 'quiz', img($image));
-            ?>
-
 
         </div>
     </div>

@@ -30,7 +30,7 @@
              * Image du bouton de retour vers la page d'accueil du quiz.
              * Passée au helper img() puis encadrée par un lien (anchor) vers /quiz.
              */
-            $image = ['src' => '/images/quiz/dict.png',
+            $image = ['src' => '/images/quiz/dict_retour.png',
                     'alt' => 'Bouton retour',
                     'class' => 'btn-image_retour'];
             ?>

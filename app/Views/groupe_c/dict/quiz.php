@@ -62,48 +62,97 @@
 
 
         <div class="cartes">
-
+            <!-- DISPONIBILITÉ -->
             <a href="<?= site_url('glossaire/concept/disponibilite') ?>" class="carte carte--d" style="text-decoration: none;">
                 <span class="lettre">D</span>
-                <span>
-            <strong>Disponibilité</strong><br>
-            <small> Assurer que les données et les services sont accessibles et utilisables au moment voulu par les personnes autorisées.</small>
-        </span>
+                <div class="contenu-carte">
+                    <strong>Disponibilité</strong>
+
+                    <p>
+                        Assurer que les données et les services sont accessibles
+                        et utilisables au moment voulu par les personnes autorisées.
+                    </p>
+
+                    <small>
+                        <strong>Exemple :</strong>
+                        <br>Un site de banque reste accessible
+                        à ses clients 24h/24 pour consulter leurs comptes et effectuer
+                        des virements.
+                    </small>
+                </div>
+
                 <span class="termes">
 
-                <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbD) ?> termes</span>
+                <span class="lien-termes" ><?= esc($nbD) ?> termes</span>
                 </span>
             </a>
 
+
+            <!-- INTÉGRITÉ -->
             <a href="<?= site_url('glossaire/concept/integrite') ?>" class="carte carte--i" style="text-decoration: none;">
                 <span class="lettre">I</span>
-                <span>
-            <strong>Intégrité</strong><br>
-            <small> Garantir que les données sont exactes, complètes et qu'elles n'ont pas été modifiées ou détruites de façon non autorisée</small>
-        </span>
-                <span class="termes">
-                    <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbI) ?> termes</span></span>
-            </a>
 
+                <div class="contenu-carte">
+                    <strong>Intégrité</strong>
+
+                    <p>
+                        Garantir que les données sont exactes, complètes et qu'elles
+                        n'ont pas été modifiées ou détruites de façon non autorisée.
+                    </p>
+
+                    <small>
+                        <strong>Exemple :</strong>
+                        <br>Les notes d'un élève ne peuvent pas
+                        être modifiées par une personne non autorisée.
+                    </small>
+                </div>
+
+                <span class="termes">
+                    <span class="lien-termes" ><?= esc($nbI) ?> termes</span>
+                </span>
+            <!-- COnfidentialite -->
             <a href="<?= site_url('glossaire/concept/confidentialite') ?>" class="carte carte--c" style="text-decoration: none;">
                 <span class="lettre">C</span>
-                <span>
-            <strong>Confidentialité</strong><br>
-            <small> Empêcher que les informations ne soient divulguées à des personnes, entités ou processus non autorisés . </small>
-        </span>
+                <div class="contenu-carte">
+                    <strong>Confidentialité</strong>
+
+                    <p>
+                        Empêcher que les informations ne soient divulguées à des
+                        personnes, entités ou processus non autorisés.
+                    </p>
+
+                    <small>
+                        <strong>Exemple :</strong>
+                        <br>Seul le médecin autorisé peut
+                        consulter le dossier médical d'un patient.
+                    </small>
+                </div>
                 <span class="termes">
-                    <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbC) ?> termes</span>
+                    <span class="lien-termes" ><?= esc($nbC) ?> termes</span>
                 </span>
             </a>
 
+
+            <!-- Tracabilite -->
             <a href="<?= site_url('glossaire/concept/tracabilite') ?>" class="carte carte--t" style="text-decoration: none;">
                 <span class="lettre">T</span>
-                <span>
-            <strong>Traçabilité</strong><br>
-            <small> Enregistrer et journaliser les actions et événements pour pouvoir identifier qui a fait quoi et quand sur le système. </small>
-        </span>
+                <div class="contenu-carte">
+                    <strong>Traçabilité</strong>
+
+                    <p>
+                        Enregistrer et journaliser les actions et événements pour
+                        pouvoir identifier qui a fait quoi et quand sur le système.
+                    </p>
+
+                    <small>
+                        <strong>Exemple :</strong>
+                        <br>Une entreprise conserve un historique
+                        des connexions pour savoir quel employé s'est connecté et à
+                        quelle heure.
+                    </small>
+                </div>
                 <span class="termes">
-                    <span class="lien-termes" style="text-decoration: underline;"><?= esc($nbT) ?> termes</span>
+                    <span class="lien-termes" ><?= esc($nbT) ?> termes</span>
                 </span>
             </a>
         </div>
@@ -137,36 +186,9 @@
 
 
 
-    <div class="quiz-form-corps">
-        <div class="intro-quiz">
-            <p class="sous_titre">Teste ta compréhension des piliers de la sécurité.</p>
-            <p class="sous_titre">Plusieurs réponses peuvent être justes.</p>
-            <p class="sous_titre">Une réponse partielle ne donne pas de points</p>
-        </div>
 
-        <div class="ligne-duree">
-            <div class="texte-duree">
-                <h2>Nombre de questions</h2>
-                <p>Combien de questions voulez-vous ?</p>
-            </div>
 
-            <!-- La classe --verrouillee est ajoutée si l'utilisateur n'est pas connecté -->
-            <div class="duree <?= $verrouille ? 'duree--verrouillee' : '' ?>">
-                <!--form_radio() génère un <input type="radio">, $bloque ajoute des attributs (ex. disabled) si verrouillé -->
-                <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree5', 'value' => '5', 'checked' => true], $bloque)) ?>
-                <!-- form_label() génère un <label> relié au radio via son id -->
-                <?= form_label('5', 'duree5') ?>
 
-                <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree10', 'value' => '10', 'checked' => false], $bloque)) ?>
-                <?= form_label('10', 'duree10') ?>
-
-                <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree15', 'value' => '15', 'checked' => false], $bloque)) ?>
-                <?= form_label('15', 'duree15') ?>
-            </div>
-        </div>
-    </div>
-
-    <div class="ligne-bouton">
         <?php
         /**
          * Zone du bouton d'action :
@@ -175,6 +197,15 @@
          */
         ?>
         <?php if ($verrouille): ?>
+            <div class="quiz-form-corps">
+                <div class="intro-quiz">
+                    <p class="sous_titre">Testez votre compréhension des piliers de la sécurité.</p>
+                    <p class="sous_titre">Connectez vous pour faire le quiz.</p>
+                </div>
+
+
+            </div>
+    <div class="ligne-bouton">
             <div class="msg-connexion">
                 <span class="msg-connexion-icone">🔒</span>
                 <p>Connectez-vous pour faire le quiz →</p>
@@ -182,8 +213,40 @@
                         'title' => "Se connecter ou s'inscrire",
                         'class' => 'btn-connex-quiz',
                 ]) ?>
+
+
             </div>
         <?php else: ?>
+            <div class="quiz-form-corps">
+                <div class="intro-quiz">
+                    <p class="sous_titre">Teste ta compréhension des piliers de la sécurité.</p>
+
+
+                    <p class="sous_titre">Plusieurs réponses peuvent être justes.</p>
+                    <p class="sous_titre">Une réponse partielle ne donne pas de points</p>
+                </div>
+
+                <div class="ligne-duree">
+                    <div class="texte-duree">
+                        <h2>Nombre de questions</h2>
+                        <p>Combien de questions voulez-vous ?</p>
+                    </div>
+
+                    <!-- La classe --verrouillee est ajoutée si l'utilisateur n'est pas connecté -->
+                    <div class="duree <?= $verrouille ? 'duree--verrouillee' : '' ?>">
+                        <!--form_radio() génère un <input type="radio">, $bloque ajoute des attributs (ex. disabled) si verrouillé -->
+                        <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree5', 'value' => '5', 'checked' => true], $bloque)) ?>
+                        <!-- form_label() génère un <label> relié au radio via son id -->
+                        <?= form_label('5', 'duree5') ?>
+
+                        <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree10', 'value' => '10', 'checked' => false], $bloque)) ?>
+                        <?= form_label('10', 'duree10') ?>
+
+                        <?= form_radio(array_merge(['name' => 'duree', 'id' => 'duree15', 'value' => '15', 'checked' => false], $bloque)) ?>
+                        <?= form_label('15', 'duree15') ?>
+                    </div>
+                </div>
+            </div>
             <?= form_button([
                     'type'    => 'submit',
                     'content' => 'Lancer le quiz →',

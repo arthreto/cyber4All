@@ -23,7 +23,7 @@ class QuestionController extends BaseController
         $total = $model->countAllResults();
 
         $duree = $this->request->getPost('duree');
-        $nb    = ($duree === 'tout') ? $total : (int) $duree;
+        $nb    =  (int) $duree;
         $nb    = max(1, min($nb, $total));
 
         $ids = array_column($model->select('id')->orderBy('RAND()')->findAll($nb), 'id');
@@ -96,22 +96,6 @@ class QuestionController extends BaseController
         if (empty($post)) {
             return redirect()->to(base_url('quiz/question'));
         }
-        $dispo = in_array('1', $post) ? 1 : 0;
-        $inte = in_array('2', $post) ? 1 : 0;
-        $conf = in_array('3', $post) ? 1 : 0;
-        $traca = in_array('4', $post) ? 1 : 0;
-
-        $juste = $cc
-            && $dispo === (int) $cc['disponibilite']
-            && $inte === (int) $cc['integrite']
-            && $conf === (int) $cc['confidentialite']
-            && $traca === (int) $cc['tracabilite'];
-
-        //dd($post, $cc, $d, $i, $c, $t);
-        if ($juste) {
-            $quiz['score']++;
-        }
-
         // Mémorise la correction pour la page suivante
         $cochesIds = array_map('intval', $post);
 
@@ -123,13 +107,33 @@ class QuestionController extends BaseController
             if ((int) $cc['tracabilite'])     $bonnesIds[] = 4;
         }
 
+        #region Calcul des points
+        $oublis  = array_diff($bonnesIds, $cochesIds);   //  réponses non cochées
+        $erreurs = array_diff($cochesIds, $bonnesIds);   // mauvaises réponses cochées
+
+        $points = 0.0;
+        if ($cc && count($erreurs) === 0) {
+            if (count($oublis) === 0) {
+                $points = 1.0;          // parfait
+            } elseif (count($oublis) === 1) {
+                $points = 0.5;          // un seul oubli
+            }
+        }
+
+        $quiz['score'] += $points;
+
+// Pour l'affichage de la correction
+        $partiel = ($points === 0.5);
+
+        #endregion
         session()->set('correction', [
-            'juste'       => $juste,
+            'points'       => $points,
             'mot'         => $question['mot'],
             'question'    => $question['question'],
             'explication' => $question['explication'],
             'coches'      => $cochesIds,
             'bonnes'      => $bonnesIds,
+            'partiel' => $partiel,
         ]);
 
         $quiz['current']++;
