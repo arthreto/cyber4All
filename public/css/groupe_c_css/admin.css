@@ -91,6 +91,27 @@
     box-shadow: 0 6px 16px rgba(118, 75, 162, .28);
 }
 .quiz-concept .bouton-principal:hover { opacity: .9; }
+.quiz-concept .bouton-principal:disabled { /* aucune case D/I/C/T cochée */
+    opacity: .45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.quiz-concept .popup-succes {           /* confirmation sous la carte de droite */
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #e8f7ee;
+    color: #1a7f45;
+    font-size: 14px;
+}
+.quiz-concept .popup-erreur {           /* message d'erreur sous le formulaire */
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fdecec;
+    color: #b42318;
+    font-size: 14px;
+}
 .quiz-concept .bouton-annuler {         /* blanc avec contour : Annuler */
     color: var(--violet-1);
     background: transparent;

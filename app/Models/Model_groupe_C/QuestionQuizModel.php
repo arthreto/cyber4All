@@ -37,6 +37,37 @@ class QuestionQuizModel extends Model
     }
 
     /**
+     * Crée une question (reliée ou non à un terme) puis calcule ses bonnes réponses.
+     * Renvoie l'id de la nouvelle question, ou 0 si quelque chose a échoué.
+     *
+     * Transaction : si une des requêtes échoue, tout est annulé (pas de question sans ses réponses).
+     */
+    public function creerQuestion(string $question, ?string $explication, ?int $idMot): int
+    {
+        $this->db->transStart(); // début de la transaction
+
+        // 1. On ajoute la question. insert() renvoie l'id de la nouvelle ligne.
+        $idQuestion = $this->insert([
+            'question'    => $question,
+            'explication' => $explication,
+            'id_mot_cle'  => $idMot, // null = pas encore de terme
+        ]);
+
+        // 2. On crée ses bonnes réponses d'après les cases D/I/C/T du terme
+        //    (si la question n'a pas de terme, synchroniser() ne crée aucune réponse)
+        (new QuestionReponseModel())->synchroniser((int) $idQuestion, $idMot);
+
+        $this->db->transComplete(); // fin de la transaction
+
+        // transStatus() vaut false si une requête a échoué
+        if ($this->db->transStatus() === false) {
+            return 0;
+        }
+
+        return (int) $idQuestion;
+    }
+
+    /**
      * Enregistre une question et son terme associé, puis recalcule ses bonnes réponses.
      * Renvoie true si tout a réussi.
      */

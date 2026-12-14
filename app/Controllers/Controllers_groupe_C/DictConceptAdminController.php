@@ -24,7 +24,7 @@ use CodeIgniter\HTTP\RedirectResponse;
  * --------------
  *  GroupeC_Admin()      GET  : affiche la page (liste + formulaire de droite)
  *  GroupeC_Modifier()   POST : enregistre les cases D/I/C/T d'un terme
- *  GroupeC_Ajouter()    POST : classe un terme existant (toutes les cases à 0)
+ *  GroupeC_Ajouter()    POST : classe un terme existant avec ses cases D/I/C/T (au moins une)
  *  GroupeC_Supprimer()  POST : retire un terme du classement
  *
  * VALIDATION : chaque méthode POST vérifie les données avec $this->validate().
@@ -49,6 +49,61 @@ class DictConceptAdminController extends DictAdminBaseController
     private const REGLES_ID_MOT = [
         'id_mot_cle' => 'required|is_natural_no_zero',
     ];
+
+    /**
+     * Lit les 4 cases D/I/C/T envoyées par le formulaire (utilisée pour l'ajout ET la modification).
+     * Une case cochée est envoyée avec la valeur "1", une case décochée n'est PAS envoyée du tout :
+     * dans ce cas getPost() renvoie null, donc on met 0.
+     *
+     * Exemple de résultat : ['disponibilite' => 1, 'integrite' => 0, 'confidentialite' => 1, 'tracabilite' => 0]
+     */
+    private function lireCases(): array
+    {
+        $valeurs = [];
+
+        foreach (self::CATEGORIES as $colonne => $libelle) {
+            if ($this->request->getPost($colonne)) {
+                $valeurs[$colonne] = 1; // case cochée
+            } else {
+                $valeurs[$colonne] = 0; // case décochée
+            }
+        }
+
+        return $valeurs;
+    }
+
+    /**
+     * Renvoie true si au moins une des 4 cases est cochée.
+     * Règle du projet : un terme du quiz doit toujours appartenir à au moins un concept.
+     */
+    private function auMoinsUneCase(array $valeurs): bool
+    {
+        foreach ($valeurs as $valeur) {
+            if ($valeur === 1) {
+                return true; // on a trouvé une case cochée, pas besoin de regarder la suite
+            }
+        }
+
+        return false; // aucune case cochée
+    }
+
+    /**
+     * Construit la liste des concepts cochés pour l'afficher dans un message.
+     * Exemple : ['disponibilite' => 1, 'integrite' => 1, ...] donne "Disponibilité, Intégrité"
+     */
+    private function nomsDesCasesCochees(array $valeurs): string
+    {
+        $noms = [];
+
+        foreach (self::CATEGORIES as $colonne => $libelle) {
+            if ($valeurs[$colonne] === 1) {
+                $noms[] = $libelle; // on garde le nom du concept ("Disponibilité"...)
+            }
+        }
+
+        // implode() colle les noms avec une virgule entre chaque
+        return implode(', ', $noms);
+    }
 
     /**
      * AFFICHE la page des termes (route GET /floribondant/QuizzConcept)
@@ -131,10 +186,15 @@ class DictConceptAdminController extends DictAdminBaseController
             return redirect()->to(site_url('floribondant/DICT'));
         }
 
-        // Une case cochée est envoyée ("1"), une case décochée n'est PAS envoyée : on la traduit en 0
-        $valeurs = [];
-        foreach (array_keys(self::CATEGORIES) as $colonne) {
-            $valeurs[$colonne] = $this->request->getPost($colonne) ? 1 : 0;
+        // On lit les 4 cases du formulaire
+        $valeurs = $this->lireCases();
+
+        // Un terme doit avoir au moins un concept : si les 4 cases sont décochées, on refuse
+        // et on revient sur le formulaire de modification avec un message d'erreur (rouge)
+        if (! $this->auMoinsUneCase($valeurs)) {
+            return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot)
+                    ->with('erreur', 'Les concepts de « ' . $mot['mot'] . ' » n\'ont pas été enregistrés : '
+                            . 'coche au moins un concept cyber (D, I, C ou T).');
         }
 
         // modifierCases() fait tout en une transaction : enregistre les cases du terme (conceptcyber)
@@ -146,8 +206,10 @@ class DictConceptAdminController extends DictAdminBaseController
                 'mot' => $mot['mot'],
             ]);
 
+            // Message de confirmation (vert) qui rappelle les concepts enregistrés
             return redirect()->to(site_url('floribondant/DICT'))
-                    ->with('succes', 'Le terme « ' . $mot['mot'] . ' » a bien été modifié.');
+                    ->with('succes', 'Les concepts de « ' . $mot['mot'] . ' » ont été enregistrés : '
+                            . $this->nomsDesCasesCochees($valeurs) . '.');
         }
 
         // Échec : on redirige SANS message de succès, donc pas de pop-up
@@ -158,40 +220,59 @@ class DictConceptAdminController extends DictAdminBaseController
 
     /**
      * CLASSE un terme existant dans le quiz (route POST groupe_c/admin/ajouter)
-     * Appelée par la liste déroulante "Terme à ajouter" de la vue.
-     * Le terme est ajouté avec les 4 cases à 0 : on les coche ensuite via "Modifier".
+     * Appelée par le formulaire "Ajouter un terme" de la vue (terme + cases D/I/C/T).
+     * Au moins une case doit être cochée : un terme classé appartient toujours à un concept.
      */
     public function GroupeC_Ajouter(): RedirectResponse
     {
+        // Adresse du formulaire d'ajout : on y revient à chaque erreur
+        $urlAjout = site_url('floribondant/DICT') . '?creer=1';
+
+        // ÉTAPE 1 : un terme a-t-il été choisi dans la liste ? (id obligatoire et > 0)
         if (! $this->validate(self::REGLES_ID_MOT)) {
-            return redirect()->to(site_url('floribondant/DICT'));
+            return redirect()->to($urlAjout)
+                    ->with('erreur', 'Choisis un terme dans la liste avant de cliquer sur « Ajouter ».');
         }
 
-        $idMot        = (int) $this->request->getPost('id_mot_cle');
-        $modelConcept = new ConceptCyberModel(); // table conceptcyber
+        $idMot        = (int) $this->request->getPost('id_mot_cle'); // id du terme choisi
+        $modelConcept = new ConceptCyberModel();                     // table conceptcyber
+        $modelMot     = new MotCleModel();                           // table mot_cle
 
-        // Deux vérifications : le mot existe bien, et il n'est pas déjà classé
-        $motExiste   = (new MotCleModel())->find($idMot) !== null; // table mot_cle
-        $dejaPresent = $modelConcept->estClasse($idMot);
+        // ÉTAPE 2 : le terme existe-t-il dans le glossaire ? (l'id a pu être modifié avec F12)
+        $mot = $modelMot->find($idMot); // null si aucun terme ne porte cet id
+        if ($mot === null) {
+            return redirect()->to($urlAjout)
+                    ->with('erreur', 'Ce terme n\'existe pas dans le glossaire : choisis-en un dans la liste.');
+        }
 
-        if ($motExiste && ! $dejaPresent) {
-            $modelConcept->insert([
-                'id_mot_cle'      => $idMot,
-                'disponibilite'   => 0,
-                'integrite'       => 0,
-                'confidentialite' => 0,
-                'tracabilite'     => 0,
-            ]);
-
-            // Ajout réussi : message flash => pop-up
-            $mot = (new MotCleModel())->find($idMot);
-
+        // ÉTAPE 3 : le terme est-il déjà dans le quiz ? Si oui, on ouvre sa fiche pour modifier ses concepts
+        if ($modelConcept->estClasse($idMot)) {
             return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot)
-                    ->with('succes', 'Le terme « ' . $mot['mot'] . ' » a bien été ajouté.');
+                    ->with('erreur', '« ' . $mot['mot'] . ' » fait déjà partie du quiz : tu peux modifier ses concepts ci-dessous.');
         }
 
-        // Le mot n'existe pas ou est déjà classé : pas de message de succès
-        return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot);
+        // ÉTAPE 4 : au moins un concept doit être coché
+        $valeurs = $this->lireCases();
+        if (! $this->auMoinsUneCase($valeurs)) {
+            return redirect()->to($urlAjout)
+                    ->with('erreur', '« ' . $mot['mot'] . ' » n\'a pas été ajouté : coche au moins un concept cyber (D, I, C ou T).');
+        }
+
+        // ÉTAPE 5 : enregistrement dans conceptcyber (l'id du terme + ses 4 cases)
+        $valeurs['id_mot_cle'] = $idMot;
+        $ok = $modelConcept->insert($valeurs); // insert() renvoie false si l'enregistrement échoue
+
+        if (! $ok) {
+            log_message('error', 'DICT ajouter : échec de l\'insertion du terme {id}', ['id' => $idMot]);
+
+            return redirect()->to($urlAjout)
+                    ->with('erreur', 'Une erreur est survenue : « ' . $mot['mot'] . ' » n\'a pas été ajouté. Réessaie.');
+        }
+
+        // Tout s'est bien passé : on ouvre la fiche du terme avec un message de confirmation (vert)
+        return redirect()->to(site_url('floribondant/DICT') . '?modifier=' . $idMot)
+                ->with('succes', '« ' . $mot['mot'] . ' » a été ajouté au quiz avec : '
+                        . $this->nomsDesCasesCochees($valeurs) . '.');
     }
 
     /**

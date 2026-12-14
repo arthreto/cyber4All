@@ -26,7 +26,7 @@ app/
 ├── Models/Model_groupe_C/
 │   ├── ModelQuiz.php                   Lecture des questions pour le quiz (dict_quiz)
 │   ├── ConceptCyberModel.php           Piliers D/I/C/T d'un terme (conceptcyber)
-│   ├── MotCleModel.php                 Termes du glossaire (mot_cle), classés ou non
+│   ├── MotCleModel.php                 Termes du glossaire (mot_cle), classés ou non, avec leurs concepts
 │   ├── QuestionQuizModel.php           Questions côté admin (dict_quiz)
 │   └── QuestionReponseModel.php        Bonnes réponses d'une question (dict_reponse)
 └── Views/groupe_c/
@@ -56,10 +56,10 @@ documentation/DICT/    Documentation et script SQL
 |---|---|---|---|
 | GET | `/floribondant/DICT` | `DictConceptAdminController::GroupeC_Admin` | Liste des termes classés, recherche, filtre, formulaire |
 | POST | `/floribondant/groupe_c/admin/modifier` | `…::GroupeC_Modifier` | Enregistre les cases D/I/C/T d'un terme |
-| POST | `/floribondant/groupe_c/admin/ajouter` | `…::GroupeC_Ajouter` | Classe un terme (4 cases à 0) |
+| POST | `/floribondant/groupe_c/admin/ajouter` | `…::GroupeC_Ajouter` | Classe un terme avec ses cases D/I/C/T (au moins une) |
 | POST | `/floribondant/groupe_c/admin/supprimer` | `…::GroupeC_Supprimer` | Retire un terme du classement |
 | GET | `/floribondant/Questions` | `DictQuestionAdminController::GroupeC_Questions` | Liste des questions et formulaire |
-| POST | `/floribondant/groupe_c/admin/questions/ajouter` | `…::GroupeC_AjouterQuestion` | Crée une question (sans terme) |
+| POST | `/floribondant/groupe_c/admin/questions/ajouter` | `…::GroupeC_AjouterQuestion` | Crée une question, reliée ou non à un terme |
 | POST | `/floribondant/groupe_c/admin/questions/modifier` | `…::GroupeC_ModifierQuestion` | Modifie une question et son terme associé |
 | POST | `/floribondant/groupe_c/admin/questions/supprimer` | `…::GroupeC_SupprimerQuestion` | Supprime une question et ses bonnes réponses |
 
@@ -141,18 +141,24 @@ C'est un trigger `AFTER UPDATE` sur `conceptcyber` (le nom est hérité d'une pr
 ### 4.2 Administration des termes (`/floribondant/DICT`)
 
 - **Liste :** seuls les termes présents dans `conceptcyber`, triés de A à Z, avec des puces D/I/C/T. Recherche sur le mot (`LIKE`) et filtre par pilier. Le pilier est vérifié contre une liste blanche, car il sert de nom de colonne dans la requête.
+- **Règle commune à l'ajout et à la modification :** un terme classé appartient toujours à **au moins un pilier**. Si les 4 cases sont décochées, le contrôleur refuse l'enregistrement et renvoie le message flash `erreur` « Coche au moins un concept cyber (D, I, C ou T). ». Dans la page, le bouton reste grisé tant qu'aucune case n'est cochée, mais ce n'est qu'un confort : le contrôle qui compte est fait côté serveur. Les cases sont lues par la méthode privée `lireCases()`, partagée par les deux actions.
 - **Modifier :** `ConceptCyberModel::modifierCases()` enregistre les 4 cases puis recalcule les bonnes réponses de **toutes** les questions du terme, dans **une transaction** (tout ou rien). Avant l'enregistrement, le contrôleur vérifie que le terme existe et qu'il est bien classé.
-- **Ajouter :** classe un terme du glossaire qui n'est pas encore classé, avec les 4 cases à 0. Le doublon est refusé.
+- **Ajouter :** le formulaire contient le terme à classer (termes du glossaire pas encore classés) **et** ses cases D/I/C/T. Le terme est enregistré directement avec les cases cochées, puis ouvert en modification. Le doublon est refusé.
 - **Supprimer :** retire le terme du classement. Le terme reste dans le glossaire.
 
   > ⚠️ À cause de la clé étrangère `ON DELETE CASCADE`, les questions liées à ce terme sont supprimées aussi.
 
 ### 4.3 Administration des questions (`/floribondant/Questions`)
 
-- **Créer :** la question est créée **sans terme**, puis ouverte directement en modification. Une question vide ou déjà existante est refusée avec un message.
-- **Modifier :** `QuestionQuizModel::modifierQuestion()` enregistre l'énoncé, l'explication et le terme associé, puis appelle `QuestionReponseModel::synchroniser()`. Cette méthode recalcule les bonnes réponses d'après les cases du terme, le tout dans une transaction.
+- **Liste « Terme associé » :** elle propose les termes classés, avec leurs concepts entre parenthèses (ex. « Adresse IP (D I C) »). `MotCleModel::getMotsClasses()` renvoie le terme et ses 4 cases ; le contrôleur construit le libellé (méthode privée `libelleTerme()`). La même liste sert à la création et à la modification.
+- **Créer :** le formulaire contient l'énoncé, l'explication et, de façon facultative, le terme associé. `QuestionQuizModel::creerQuestion()` insère la question puis calcule ses bonnes réponses avec `QuestionReponseModel::synchroniser()`, dans **une transaction**.
+  - Avec un terme : la question est prête pour le quiz, on revient à la liste.
+  - Sans terme : la question s'ouvre en modification pour choisir son terme plus tard.
+  - Refus avec un message : énoncé vide, question déjà existante, terme qui n'est pas classé (id modifié à la main). Ce qui a été saisi est réaffiché.
+- **Modifier :** `QuestionQuizModel::modifierQuestion()` enregistre l'énoncé, l'explication et le terme associé, puis appelle `QuestionReponseModel::synchroniser()`. Cette méthode recalcule les bonnes réponses d'après les cases du terme, le tout dans une transaction. Avant l'enregistrement, le contrôleur vérifie que la question existe, que l'énoncé n'est pas vide et que le terme est bien classé.
   - Choisir « Aucun terme » enregistre `id_mot_cle = NULL` et supprime les bonnes réponses : la question ne sort plus dans le quiz.
-- **Supprimer :** supprime les bonnes réponses puis la question, dans une transaction.
+- **Supprimer :** vérifie que la question existe, puis supprime ses bonnes réponses et la question, dans une transaction.
+- **Messages :** chaque opération renvoie un message flash, `succes` (vert, sous la carte de droite) ou `erreur` (rouge, dans le formulaire ouvert, sinon sous la carte). Les confirmations rappellent le numéro de la question et le terme relié, par exemple « La question n° 12 a été créée et reliée au terme « Pare-feu (D I C) ». ».
 
 ## 5. Sécurité
 
@@ -164,7 +170,7 @@ C'est un trigger `AFTER UPDATE` sur `conceptcyber` (le nom est hérité d'une pr
 | Compte SQL trop puissant | L'application ne se connecte pas avec `root` mais avec `User@tests1scb!`, limité à `SELECT, INSERT, UPDATE, DELETE` sur la seule base `2026_cyber4all`. Il ne peut ni créer, ni modifier, ni supprimer de table, ni accéder aux autres bases. |
 | Injection SQL | Requêtes faites avec le Query Builder (requêtes préparées). Le pilier choisi dans le filtre est contrôlé par liste blanche. |
 | XSS | Toutes les données affichées passent par `esc()`, y compris dans le JavaScript inline (`esc(..., 'js')`). |
-| Données invalides | `$this->validate()` sur chaque formulaire (`required`, `is_natural_no_zero`…), liste blanche sur la durée du quiz, valeurs de cases hors 1 à 4 ignorées. |
+| Données invalides | `$this->validate()` sur chaque formulaire (`required`, `is_natural_no_zero`…), liste blanche sur la durée du quiz, valeurs de cases hors 1 à 4 ignorées, au moins un pilier obligatoire pour un terme classé. |
 | Triche sur le score | Le score et les questions sont stockés uniquement en session côté serveur. |
 | Cohérence des données | Transactions dans les modèles, clé UNIQUE sur `conceptcyber.id_mot_cle`, clés étrangères et trigger de synchronisation. |
 | Journalisation | Les modifications et les tentatives invalides sont écrites dans `../../../writable/logs` (`log_message`). |
