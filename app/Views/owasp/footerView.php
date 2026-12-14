@@ -6,8 +6,6 @@ $classeRetour = $estApi ? 'back-button-api' : 'back-button';
 <?php if (!empty($autresTops)): ?>
     <section class="mot-seul-section top10-choix">
         <p class="top10-eyebrow">Consulter l'autre classement</p>
-        <h2 class="section-title">Voir aussi</h2>
-
         <div class="top10-cards">
             <?php foreach ($autresTops as $autre):
                 $carte = '<span class="top10-tag">' . esc($autre->id_top) . ' · ' . esc($autre->edition_top) . '</span>'

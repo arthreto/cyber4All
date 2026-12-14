@@ -15,15 +15,4 @@ if(isset($Top)): ?>
         </div>
     </header>
 
-    <section class="release-introduction">
-        <div class="release-lead">
-            <p>L'OWASP <?= esc($nom) ?> Security Top 10 sensibilise les équipes de développement et sécurité
-                aux principales faiblesses rencontrées dans la conception, l'implémentation et l'exploitation de ces dernières.</p>
-        </div>
-        <div class="release-note">
-            <span>Edition <?= esc($edition) ?></span>
-            <p>Sélectionnez un risque pour ouvrir sa page dédiée.
-                Les informations détaillées seront ajoutées progressivement</p>
-        </div>
-    </section>
 <?php endif;?>
