@@ -68,6 +68,7 @@ class OwaspController extends BaseController
         $data = $this->chargerTop($top);
         $data['utilisateur'] = session()->get('utilisateur');
         $data['quizAutorise'] = QuizAccess::contributeur();
+        $data['navigationEnHaut'] = true;
 
         return view('header', $data) .
             view('owasp/headerView', $data) .

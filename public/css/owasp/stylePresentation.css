@@ -408,6 +408,80 @@ body.web {
     margin-bottom: 12px;
 }
 
+/* Navigation entre les pages publiques OWASP */
+.owasp-page-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 30px;
+}
+
+.owasp-page-navigation__other,
+.owasp-page-navigation__back {
+    display: flex;
+    min-height: 120px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid var(--accent-hover);
+    border-radius: 14px;
+    padding: 18px 22px;
+    text-decoration: none;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.owasp-page-navigation__other {
+    border-left: 4px solid var(--accent);
+    color: #34465d;
+    background: linear-gradient(135deg, var(--accent-bg), #fff);
+}
+
+.owasp-page-navigation__other:hover,
+.owasp-page-navigation__back:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(49, 58, 104, 0.12);
+}
+
+.owasp-page-navigation__eyebrow {
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.owasp-page-navigation__title {
+    color: #34465d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.owasp-page-navigation__action {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.owasp-page-navigation__back {
+    align-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, var(--grad-2), var(--grad-3));
+    box-shadow: 0 8px 20px var(--mark-shadow);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.owasp-page-navigation__back--api {
+    border-color: transparent;
+}
+
+.owasp-page-navigation__other:focus-visible,
+.owasp-page-navigation__back:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
 /* Pied de page et boutons */
 .detail-footer-actions {
     display: flex;
@@ -480,6 +554,18 @@ body.web {
 @media (max-width: 800px) {
     .detail-page {
         padding: 24px 16px;
+    }
+
+    .owasp-page-navigation {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .owasp-page-navigation__other,
+    .owasp-page-navigation__back {
+        min-height: 84px;
+        padding: 16px;
     }
 
     .detail-layout {

@@ -15,6 +15,8 @@ foreach ($menaces as $position => $item) {
 ?>
 <main class="detail-preview">
     <article class="detail-page">
+        <?= view('owasp/navigationView', ['Top' => $Top, 'autresTops' => $autresTops]) ?>
+
         <p class="eyebrow">Classement officiel</p>
 
         <section class="top-ten">
