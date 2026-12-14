@@ -1,4 +1,4 @@
-# 03 – Conventions de nommage
+# Conventions de nommage
 
 Ce document décrit les règles suivies par le groupe C. Elles complètent les conventions communes du projet, données dans le `../../../README.md` du dépôt.
 
@@ -8,13 +8,13 @@ Ce document décrit les règles suivies par le groupe C. Elles complètent les c
 
 | Élément | Règle | Exemples |
 |---|---|---|
-| Tables | minuscules, `snake_case`, au singulier. Préfixe **`dict_`** pour les tables propres au quiz | `dict_quiz`, `dict_reponse`, `conceptcyber`, `mot_cle` |
+| Tables | minuscules, `snake_case`, au singulier. Préfixe **`dict_`** pour les tables propres au quiz | `dict_quiz`, `dict_reponse`, `mot_cle` (exception : `conceptcyber`, voir partie 5) |
 | Colonnes | minuscules, `snake_case`, mots entiers et sans accents | `id_mot_cle`, `explication`, `confidentialite` |
 | Clé primaire | `id`, entier auto-incrémenté. Pour une table d'association, clé composée | `dict_quiz.id`, (`id_question`, `id_concept`) |
 | Clé étrangère (colonne) | `id_` + nom de la table visée | `id_mot_cle` → `mot_cle.id`, `id_question` → `dict_quiz.id` |
-| Contrainte de clé étrangère | `fk_<table>_<cible>` ou `<table>_<cible>_id_fk` | `fk_quiz_conceptcyber`, `fk_reponse_question`, `conceptcyber_mot_cle_id_fk` |
+| Contrainte de clé étrangère | `fk_<table>_<cible>` ou `<table>_<cible>_id_fk` | `fk_quiz_conceptcyber`, `fk_reponse_question`, `conceptcyber_mot_cle_id_fk` (exception : contrainte `1`, voir partie 5) |
 | Contrainte d'unicité | `uq_<table>_<colonne>` | `uq_conceptcyber_mot` |
-| Trigger | `<moment>_<action>_<table>` | `before_update_concept_cyber` |
+| Trigger | `<moment>_<action>_<table>` | `after_update_conceptcyber` (exception : le trigger actuel, voir partie 5) |
 | Booléens | `INT(1)` ou `TINYINT(1)` : `1` = oui, `0` = non | `disponibilite`, `integrite`… |
 | Commentaires | chaque colonne non évidente a un `COMMENT` qui explique ses valeurs | `id_concept` : « 1 = DISPONIBILITE, 2 = INTEGRITE… » |
 | Encodage | `utf8mb4`, moteur `InnoDB` (nécessaire pour les clés étrangères et les transactions) | – |
@@ -63,9 +63,18 @@ Ce document décrit les règles suivies par le groupe C. Elles complètent les c
 | Élément | Règle | Exemples |
 |---|---|---|
 | Fichiers de vue | `camelCase`, nom de l'écran | `questionQuiz.php`, `correctionQuiz.php`, `layoutAdmin.php` |
-| Formulaires | helpers CodeIgniter (`form_open`, `form_radio`…) : le jeton CSRF est ajouté automatiquement | – |
+| Formulaires | helpers CodeIgniter (`form_open`, `form_checkbox`, `form_dropdown`…) : le jeton CSRF est ajouté automatiquement | – |
 | Fichiers CSS | un fichier par espace, dans `../../../public/css/groupe_c_css` | `quiz.css`, `admin.css` |
 | Classes CSS | `kebab-case`, modificateurs façon BEM (`--`) | `.carte-question`, `.msg-ok`, `.duree--verrouillee` |
 | Champs de formulaire | noms des colonnes de la base | `id_mot_cle`, `question`, `explication`, `reponses[]` |
 
+## 5. Écarts connus
 
+Ces éléments existaient avant la mise en place des règles. Ils ont été gardés tels quels : les renommer obligerait à modifier la base, les clés étrangères et le code qui les utilise.
+
+| Élément | Règle non respectée | Explication |
+|---|---|---|
+| Table `conceptcyber` | Préfixe `dict_` et `snake_case` | Créée au début du projet, avant le choix du préfixe. Le nom correct serait `dict_concept_cyber`. |
+| Contrainte `1` sur `dict_quiz.id_mot_cle` | Nom `fk_<table>_<cible>` | Nom donné automatiquement par l'outil de création. Le nom correct serait `fk_quiz_mot_cle`. |
+| Trigger `before_update_concept_cyber` | `<moment>_<action>_<table>` | C'est un trigger `AFTER UPDATE` : le nom vient d'une première version qui s'exécutait avant la mise à jour. |
+| Méthodes en `PascalCase` | `camelCase` demandé par le README | Voir la remarque de la partie 2. |

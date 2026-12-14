@@ -1,17 +1,14 @@
-# 02 – Documentation technique du module Quiz DICT (groupe C)
+# Documentation technique du module Quiz DICT (groupe C)
 
 ## 1. Environnement
 
 | Élément | Choix |
 |---|---|
-| Langage | PHP 8.1 minimum |
-| Framework | CodeIgniter 4 (architecture MVC) |
+| Langage | PHP 8.1 minimum (site testé en PHP 8.2 sous Apache) |
+| Framework | CodeIgniter 4.6.3 (architecture MVC) |
 | Base de données | MariaDB (relationnelle), base `2026_cyber4all`, port 3307 |
 | Compte SQL de l'application | `User@tests1scb!`@`localhost`, droits `SELECT, INSERT, UPDATE, DELETE` sur `2026_cyber4all` uniquement |
 | Serveur | Apache (WampServer en local) |
-| Front | Vues PHP, CSS dédié, un peu de JavaScript (activation du bouton Valider, confirmation de suppression) |
-
-
 
 ### Fichiers du groupe C
 
@@ -72,12 +69,6 @@ Paramètres GET utilisés par les pages admin :
 
 Le module s'appuie sur la table `mot_cle` du glossaire (commune à tous les groupes) et ajoute 3 tables.
 
-```
-utilisateurs 1──n mot_cle 1──0..1 conceptcyber
-                     │                 │
-                     └──────1──n dict_quiz 1──n dict_reponse
-```
-
 ### `conceptcyber` : piliers D/I/C/T d'un terme
 
 | Colonne | Type | Rôle |
@@ -115,7 +106,7 @@ C'est un trigger `AFTER UPDATE` sur `conceptcyber` (le nom est hérité d'une pr
 
 **Ce qu'il fait :** quand les cases d'un terme changent, il supprime les lignes de `dict_reponse` de la question liée, puis recrée une ligne par case à 1. Les bonnes réponses restent donc à jour, même après une modification faite directement en SQL.
 
-**Limite :** il ne traite que la première question du terme (`LIMIT 1`). C'est pour cela que l'application synchronise aussi les réponses côté PHP (voir 5.3).
+**Limite :** il ne traite que la première question du terme (`LIMIT 1`). C'est pour cela que l'application synchronise aussi les réponses côté PHP (voir 4.2, « Modifier »).
 
 ## 4. Fonctionnement détaillé
 
@@ -141,7 +132,7 @@ C'est un trigger `AFTER UPDATE` sur `conceptcyber` (le nom est hérité d'une pr
 ### 4.2 Administration des termes (`/floribondant/DICT`)
 
 - **Liste :** seuls les termes présents dans `conceptcyber`, triés de A à Z, avec des puces D/I/C/T. Recherche sur le mot (`LIKE`) et filtre par pilier. Le pilier est vérifié contre une liste blanche, car il sert de nom de colonne dans la requête.
-- **Règle commune à l'ajout et à la modification :** un terme classé appartient toujours à **au moins un pilier**. Si les 4 cases sont décochées, le contrôleur refuse l'enregistrement et renvoie le message flash `erreur` « Coche au moins un concept cyber (D, I, C ou T). ». Dans la page, le bouton reste grisé tant qu'aucune case n'est cochée, mais ce n'est qu'un confort : le contrôle qui compte est fait côté serveur. Les cases sont lues par la méthode privée `lireCases()`, partagée par les deux actions.
+- **Règle commune à l'ajout et à la modification :** un terme classé appartient toujours à **au moins un pilier**. Si les 4 cases sont décochées, le contrôleur refuse l'enregistrement et renvoie un message flash `erreur` qui se termine par « coche au moins un concept cyber (D, I, C ou T). ». Dans la page, le bouton reste grisé tant qu'aucune case n'est cochée, mais ce n'est qu'un confort : le contrôle qui compte est fait côté serveur. Les cases sont lues par la méthode privée `lireCases()`, partagée par les deux actions.
 - **Modifier :** `ConceptCyberModel::modifierCases()` enregistre les 4 cases puis recalcule les bonnes réponses de **toutes** les questions du terme, dans **une transaction** (tout ou rien). Avant l'enregistrement, le contrôleur vérifie que le terme existe et qu'il est bien classé.
 - **Ajouter :** le formulaire contient le terme à classer (termes du glossaire pas encore classés) **et** ses cases D/I/C/T. Le terme est enregistré directement avec les cases cochées, puis ouvert en modification. Le doublon est refusé.
 - **Supprimer :** retire le terme du classement. Le terme reste dans le glossaire.
@@ -173,7 +164,7 @@ C'est un trigger `AFTER UPDATE` sur `conceptcyber` (le nom est hérité d'une pr
 | Données invalides | `$this->validate()` sur chaque formulaire (`required`, `is_natural_no_zero`…), liste blanche sur la durée du quiz, valeurs de cases hors 1 à 4 ignorées, au moins un pilier obligatoire pour un terme classé. |
 | Triche sur le score | Le score et les questions sont stockés uniquement en session côté serveur. |
 | Cohérence des données | Transactions dans les modèles, clé UNIQUE sur `conceptcyber.id_mot_cle`, clés étrangères et trigger de synchronisation. |
-| Journalisation | Les modifications et les tentatives invalides sont écrites dans `../../../writable/logs` (`log_message`). |
+| Journalisation | `log_message()` écrit dans `writable/logs` : la modification réussie d'un terme, les données invalides ou le terme introuvable lors d'une modification, et chaque échec d'enregistrement (ajout de terme, création, modification ou suppression de question). |
 
 
 ## 6. Comptes de test

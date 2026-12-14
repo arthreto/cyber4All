@@ -8,7 +8,7 @@ use CodeIgniter\Model;
  * MODÈLE : table dict_quiz (les questions du quiz Concept).
  * Fichier : app/Models/Model_groupe_C/QuestionQuizModel.php
  *
- * Les 2 méthodes modifierQuestion() et supprimerQuestion() gèrent leur propre transaction
+ * Les 3 méthodes creerQuestion(), modifierQuestion() et supprimerQuestion() gèrent leur propre transaction
  * ("tout ou rien") : le contrôleur n'a plus besoin de toucher à la base.
  */
 class QuestionQuizModel extends Model

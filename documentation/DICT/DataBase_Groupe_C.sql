@@ -1,9 +1,23 @@
-/*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.20-13.0.2-MariaDB, for Win64 (AMD64)
 --
 -- Host: 127.0.0.1    Database: 2026_cyber4all
 -- ------------------------------------------------------
 -- Server version	13.0.2-MariaDB
+
+-- ------------------------------------------------------
+-- Création de la base et du compte SQL du site
+-- A importer avec le compte root (phpMyAdmin > onglet Importer, sans sélectionner de base)
+-- ------------------------------------------------------
+
+-- 1) La base de données du site
+CREATE DATABASE IF NOT EXISTS `2026_cyber4all` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `2026_cyber4all`;
+
+-- 2) Le compte utilisé par le site (le même que dans app/Config/Database.php)
+--    Il peut seulement lire, ajouter, modifier et supprimer des données de cette base.
+CREATE USER IF NOT EXISTS 'User@tests1scb!'@'localhost' IDENTIFIED BY '98&7!S10_1scb';
+GRANT SELECT, INSERT, UPDATE, DELETE ON `2026_cyber4all`.* TO 'User@tests1scb!'@'localhost';
+FLUSH PRIVILEGES;
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -132,7 +146,7 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `before_update_concept_cyber` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 trigger before_update_concept_cyber
+/*!50003 CREATE*/ /*!50003 trigger before_update_concept_cyber
     after update
     on conceptcyber
     for each row
@@ -457,7 +471,7 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `trig_before_insert_mot_cle` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trig_before_insert_mot_cle` BEFORE INSERT ON `mot_cle` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trig_before_insert_mot_cle` BEFORE INSERT ON `mot_cle` FOR EACH ROW BEGIN
 	DECLARE role VARCHAR(12);
 
     -- Récupère le role de l'utilisateur
@@ -488,7 +502,7 @@ DELIMITER ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `trig_after_insert_mot_cle` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trig_after_insert_mot_cle` AFTER INSERT ON `mot_cle` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trig_after_insert_mot_cle` AFTER INSERT ON `mot_cle` FOR EACH ROW BEGIN
     DECLARE role VARCHAR(12);
 
     SELECT utilisateurs.role
@@ -517,7 +531,7 @@ DELIMITER ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `trig_after_update_mot_cle` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trig_after_update_mot_cle` BEFORE UPDATE ON `mot_cle` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trig_after_update_mot_cle` BEFORE UPDATE ON `mot_cle` FOR EACH ROW BEGIN
 	 SET NEW.date_modif = NOW();
 END 
 */;;
@@ -536,7 +550,7 @@ DELIMITER ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `trig_before_delete_motcle` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trig_before_delete_motcle` BEFORE DELETE ON `mot_cle` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trig_before_delete_motcle` BEFORE DELETE ON `mot_cle` FOR EACH ROW BEGIN
 	DECLARE current DATETIME;
     SET current = NOW();
 	INSERT INTO mot_cle_archive VALUES (old.id,old.mot,old.definition, old.definition_complete,old.id_auteur,old.date_ajout,current,1);
@@ -748,7 +762,7 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `trig_after_insert_signalement` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trig_after_insert_signalement` AFTER INSERT ON `mot_cle_signalement` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trig_after_insert_signalement` AFTER INSERT ON `mot_cle_signalement` FOR EACH ROW BEGIN
  -- Si le nombe de signalement sur le mot est > 3 alors on change son statut
 	DECLARE nbSignalement INT;
 
@@ -815,7 +829,7 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 /*!50032 DROP TRIGGER IF EXISTS `trig_before_update_mot_cle_validation` */;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trig_before_update_mot_cle_validation` BEFORE UPDATE ON `mot_cle_validation` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trig_before_update_mot_cle_validation` BEFORE UPDATE ON `mot_cle_validation` FOR EACH ROW BEGIN
 	SET new.date_decision = NOW();
 END 
 */;;
