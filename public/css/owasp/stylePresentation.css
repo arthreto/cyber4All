@@ -92,6 +92,32 @@ body.web {
     gap: 20px;
 }
 
+.detail-header__back {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--grad-2), var(--grad-3));
+    box-shadow: 0 8px 20px var(--mark-shadow);
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.detail-header__back:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 24px var(--mark-shadow);
+}
+
+.detail-header__back:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
 .release-mark {
     position: absolute;
     top: 4px;
@@ -174,6 +200,11 @@ body.web {
     border-top: 2px solid #edf0fb;
 }
 
+.detail-page > .top-ten {
+    margin-top: 12px;
+    padding-top: 14px;
+}
+
 .section-heading h2 {
     display: inline-block;
     margin: 0 0 12px;
@@ -198,6 +229,10 @@ body.web {
     margin: 24px 0 0;
     padding: 0;
     list-style: none;
+}
+
+.detail-page > .top-ten > .risk-list {
+    margin-top: 12px;
 }
 
 .risk-card {
@@ -416,6 +451,10 @@ body.web {
     margin: 0 0 30px;
 }
 
+.owasp-page-navigation--list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .owasp-page-navigation__other,
 .owasp-page-navigation__back {
     display: flex;
@@ -556,6 +595,10 @@ body.web {
         padding: 24px 16px;
     }
 
+    .release-title-row {
+        align-items: flex-start;
+    }
+
     .owasp-page-navigation {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -601,6 +644,14 @@ body.web {
     .back-button,
     .back-button-api {
         text-align: center;
+    }
+}
+
+@media (max-width: 560px) {
+    .release-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
     }
 }
 

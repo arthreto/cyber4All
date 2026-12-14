@@ -8,6 +8,9 @@ if(isset($Top)): ?>
 
     <header class="detail-header">
         <div class="release-title-row">
+            <?php if ($navigationEnHaut ?? false): ?>
+                <?= anchor('glossaire/mot/21', 'Retour à OWASP', ['class' => 'detail-header__back']) ?>
+            <?php endif; ?>
             <div>
                 <h1>OWASP Top 10 <?= esc($nom) ?> : <?= esc($edition) ?></h1>
                 <p class="detail-intro"><?= esc($libelle) ?></p>

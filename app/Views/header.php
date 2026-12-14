@@ -117,7 +117,7 @@ endif;
                     </li>
                         <li class="menu-nav__item">
                             <?= anchor(
-                                    base_url('glossaire/mot/21'),
+                                    base_url('glossaire/mot/72'),
                                     'OWASP',
                                     [
                                             'title'=>"L'espace OWASP",

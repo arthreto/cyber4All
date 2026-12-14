@@ -113,37 +113,14 @@ $utilisateur = session()->get("utilisateur");
                             <i class="fa-solid fa-align-left"></i> Explication détaillée
                         </h2>
                         <div class="mot-seul-definition-complete">
-                            <?= nl2br(esc($mot->definition_complete)) ?>
+                            <?= nl2br(auto_link(esc($mot->definition_complete))) ?>
                         </div>
                     </section>
                 <?php endif; ?>
 
                 <?php if ($mot->id == 21): ?>
-                    <!-- Choix du Top 10 -->
-                    <section class="mot-seul-section top10-choix">
-                        <p class="top10-eyebrow">Consulter les classements</p>
-                        <h2 class="section-title">Choisissez un Top 10</h2>
-                        <p class="top10-intro">Retrouvez pour chaque risque une explication en français et une contre-mesure applicable.</p>
 
-                        <div class="top10-cards">
-                            <a href="<?= base_url('top10/WEB') ?>" class="top10-card top10-card--web">
-                                <span class="top10-tag">Web · 2025</span>
-                                <h3>Top 10 Vulnérabilités Web</h3>
-                                <span class="top10-link">Consulter le classement</span>
-                            </a>
-
-                            <a href="<?= base_url('top10/API') ?>" class="top10-card top10-card--api">
-                                <span class="top10-tag">API · 2023</span>
-                                <h3>Top 10 Vulnérabilités API</h3>
-                                <span class="top10-link">Consulter le classement</span>
-                            </a>
-                        </div>
-                        <?php
-                        if(isset($utilisateur) && $utilisateur->role === "contributeur"):
-                            echo view('owasp/choixQuizView');
-                        endif;
-                        ?>
-                    </section>
+                        <?= anchor('#', '<i class="fa-solid fa-circle-info"></i> En savoir plus sur les différents Top 10', ['class' => 'btn-tertiaire']) ?>
                 <?php endif; ?>
 
                 <!-- Pied de page avec boutons d'action -->

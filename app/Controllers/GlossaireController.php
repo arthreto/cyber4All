@@ -164,8 +164,7 @@ class GlossaireController extends BaseController
         $data['categories'] = $this->categorie_model->getAllCategories();
         return view('header', $data)
             . view('notice')
-            . view('recherche')
-            . view('glossaire/motSeul')
+            . view('owasp/motSeul')
             . view('footer');
     }
 
